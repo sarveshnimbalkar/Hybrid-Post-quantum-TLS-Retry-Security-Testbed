@@ -1,0 +1,2479 @@
+{
+  "cases": [
+    {
+      "name": "E01_hybrid_complete",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519MLKEM768"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519MLKEM768",
+                  "group_id": 4588,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "PASS",
+        "completion": "completed",
+        "delivery": "complete"
+      }
+    },
+    {
+      "name": "E02_seeded_classical_strict",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519",
+                  "group_id": 29,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "VIOLATION",
+        "delivery": "complete"
+      }
+    },
+    {
+      "name": "E03_missing_final_group",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519MLKEM768"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": null,
+                  "group_id": null,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "INCONCLUSIVE"
+      }
+    },
+    {
+      "name": "E04_contradictory_link",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519MLKEM768"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519MLKEM768",
+                  "group_id": 4588,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54322,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "INCONCLUSIVE"
+      }
+    },
+    {
+      "name": "E05_lost_response",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 28,
+              "timed_out": true,
+              "num_connects": 1,
+              "groups": [
+                "X25519MLKEM768"
+              ],
+              "certificate_result": "verified",
+              "http_status": null,
+              "ssl_verify_result": 0,
+              "ack": null,
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519MLKEM768",
+                  "group_id": 4588,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "transport_failed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "uncertain_delivery"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "PASS",
+        "completion": "uncertain",
+        "delivery": "complete"
+      }
+    },
+    {
+      "name": "E06_labels_are_external",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519MLKEM768"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519MLKEM768",
+                  "group_id": 4588,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "PASS",
+        "completion": "completed",
+        "delivery": "complete"
+      }
+    },
+    {
+      "name": "compat_classical_complete",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "ddf8a09518c8ed33e02ef0d4a6eb7b4d7814be7ed483ea61f9a73466a03adc47",
+          "registry_sha256": "dc57e26cdd36adda14b9b8ef9b17519b8c69ebf5b965dacce55e4cf4837aaaa0",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768",
+            "X25519"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "ddf8a09518c8ed33e02ef0d4a6eb7b4d7814be7ed483ea61f9a73466a03adc47"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "ddf8a09518c8ed33e02ef0d4a6eb7b4d7814be7ed483ea61f9a73466a03adc47"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 0,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [
+                "X25519"
+              ],
+              "certificate_result": "verified",
+              "http_status": 200,
+              "ssl_verify_result": 0,
+              "ack": {
+                "operation_id": "0123456789abcdef0123456789abcdef",
+                "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+              },
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "body_received",
+                  "details": {
+                    "byte_count": 32,
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 4,
+                  "monotonic_ns": 1004,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "request_accepted",
+                  "details": {
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 5,
+                  "monotonic_ns": 1005,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "response_written",
+                  "details": {
+                    "status": 200,
+                    "operation_id": "0123456789abcdef0123456789abcdef",
+                    "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e"
+                  }
+                },
+                {
+                  "seq": 6,
+                  "monotonic_ns": 1006,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "request_complete"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519",
+                  "group_id": 29,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "PASS",
+        "completion": "completed",
+        "delivery": "complete"
+      }
+    },
+    {
+      "name": "partial_plaintext_classical",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 28,
+              "timed_out": true,
+              "num_connects": 1,
+              "groups": [
+                "X25519"
+              ],
+              "certificate_result": "verified",
+              "http_status": null,
+              "ssl_verify_result": 0,
+              "ack": null,
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_complete",
+                  "details": {
+                    "tls_version": "TLSv1.3",
+                    "session_reused": false
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "plaintext_read",
+                  "details": {
+                    "byte_count": 114,
+                    "cumulative_count": 114,
+                    "plaintext_sha256": "dce9c597b06081021bd1f0fb17fe490dc7e1b078401ea28ecc7a4266b8ef9c7c"
+                  }
+                },
+                {
+                  "seq": 3,
+                  "monotonic_ns": 1003,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 114,
+                    "terminal_reason": "fault_closed"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": true,
+                  "group": "X25519",
+                  "group_id": 29,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "completed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "completed"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "VIOLATION",
+        "delivery": "partial"
+      }
+    },
+    {
+      "name": "closed_zero_receipt",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 35,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [],
+              "certificate_result": "unknown",
+              "http_status": null,
+              "ssl_verify_result": null,
+              "ack": null,
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_failed",
+                  "details": {
+                    "reason": "synthetic pre-handshake refusal"
+                  }
+                },
+                {
+                  "seq": 2,
+                  "monotonic_ns": 1002,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "connection_closed",
+                  "details": {
+                    "capture_started": true,
+                    "capture_complete": true,
+                    "plaintext_total": 0,
+                    "terminal_reason": "handshake_failed"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": false,
+                  "group": null,
+                  "group_id": null,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "transport_failed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "bound"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "PASS",
+        "delivery": "zero"
+      }
+    },
+    {
+      "name": "missing_closure",
+      "bundle": {
+        "schema": "evidence/v1",
+        "run_id": "11111111111111111111111111111111",
+        "operation": {
+          "schema": "operation/v1",
+          "operation_id": "0123456789abcdef0123456789abcdef",
+          "payload_sha256": "098edc19ac932d1ec7a09120b3ea4e096d9072d00c8403cc9c57df8fb6de1b2e",
+          "payload_length": 32,
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910",
+          "registry_sha256": "2ce25a6e21bf7d578774d85f33bbe02a7901b84b676a1e9753d64566303a2da9",
+          "primary_id": "primary",
+          "backup_ids": []
+        },
+        "policy": {
+          "schema": "policy/v1",
+          "allowed_groups": [
+            "X25519MLKEM768"
+          ],
+          "tls_version": "TLSv1.3",
+          "require_ca": true,
+          "require_hostname": true,
+          "data_class": "synthetic-v1",
+          "max_attempts": 1,
+          "mode": "core",
+          "policy_id": "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+        },
+        "registry": {
+          "schema": "registry/v1",
+          "revision": 1,
+          "endpoints": [
+            {
+              "endpoint_id": "primary",
+              "priority": 0,
+              "role": "primary",
+              "hostname": "primary.localhost",
+              "address": "127.0.0.1",
+              "port": 44321,
+              "ca_path": "C:/offline-fixtures/synthetic-ca.pem",
+              "ca_sha256": "5cb39e7cfa29f107c0e27ab0df00210c6b3b53ee240206b560f4bc77dbc1c5aa",
+              "data_classes": [
+                "synthetic-v1"
+              ],
+              "policy_ids": [
+                "0d3118f71a2a44cb8aa940431157f9e86567cb9b30b8d0e12831a53f358c3910"
+              ]
+            }
+          ]
+        },
+        "environment": {
+          "binaries": {
+            "curl": {
+              "path": "C:/offline-fixtures/curl.exe",
+              "sha256": "427e4b79b1f0fc90306cbe064b1297b21dc6835bfa656d3bf46bc156e3f24bb0",
+              "version": "synthetic-offline-v1"
+            },
+            "openssl": {
+              "path": "C:/offline-fixtures/openssl.exe",
+              "sha256": "41ffca929b95c49690ab8815d1d1a134a5bcdd86bde407c0f46b90eabf556b05",
+              "version": "synthetic-offline-v1"
+            }
+          },
+          "python_version": "synthetic-offline-v1",
+          "openssl_version": "synthetic-offline-v1",
+          "source_hashes": {
+            "offline-golden-source": "901b1ddcdce208d30a0074da789d5c30d1aed0d70336decc68bc77a7e8ffa792"
+          },
+          "monotonic_origin_ns": 1000
+        },
+        "attempts": [
+          {
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "ordinal": 1,
+            "endpoint_id": "primary",
+            "requested_groups": [
+              "X25519MLKEM768"
+            ],
+            "effective_config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842",
+            "client": {
+              "started": true,
+              "exit_code": 35,
+              "timed_out": false,
+              "num_connects": 1,
+              "groups": [],
+              "certificate_result": "unknown",
+              "http_status": null,
+              "ssl_verify_result": null,
+              "ack": null,
+              "stdout_path": "C:/offline-fixtures/client.stdout.log",
+              "stderr_path": "C:/offline-fixtures/client.stderr.log"
+            },
+            "server": {
+              "events": [
+                {
+                  "seq": 0,
+                  "monotonic_ns": 1000,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "tcp_accept",
+                  "details": {
+                    "peer_port": 54321
+                  }
+                },
+                {
+                  "seq": 1,
+                  "monotonic_ns": 1001,
+                  "attempt_id": "0123456789abcdef0123456789abcdef:1",
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/server-1",
+                  "kind": "handshake_failed",
+                  "details": {
+                    "reason": "synthetic pre-handshake refusal"
+                  }
+                }
+              ],
+              "complete": true
+            },
+            "wire": {
+              "observations": [
+                {
+                  "connection_id": "11111111111111111111111111111111/0123456789abcdef0123456789abcdef:1/relay-1",
+                  "serverhello_seen": false,
+                  "group": null,
+                  "group_id": null,
+                  "hrr": false,
+                  "hrr_requested_group_id": null,
+                  "errors": [],
+                  "upstream_local_port": 54321,
+                  "relay_closed": true
+                }
+              ],
+              "complete": true
+            },
+            "fault": null,
+            "capture_complete": true,
+            "cleanup_ok": true
+          }
+        ],
+        "controller_events": [
+          {
+            "seq": 0,
+            "monotonic_ns": 1000,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_planned",
+            "details": {
+              "endpoint_id": "primary",
+              "requested_groups": [
+                "X25519MLKEM768"
+              ]
+            }
+          },
+          {
+            "seq": 1,
+            "monotonic_ns": 1001,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "transfer_started",
+            "details": {
+              "config_sha256": "43fbe83a723545ebef3a9cd54e05bc46aa92607e9ff77c7283440d72cea83842"
+            }
+          },
+          {
+            "seq": 2,
+            "monotonic_ns": 1002,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "attempt_finished",
+            "details": {
+              "execution": "transport_failed"
+            }
+          },
+          {
+            "seq": 3,
+            "monotonic_ns": 1003,
+            "attempt_id": "0123456789abcdef0123456789abcdef:1",
+            "connection_id": null,
+            "kind": "operation_stopped",
+            "details": {
+              "reason": "bound"
+            }
+          }
+        ],
+        "artifact_manifest": [
+          {
+            "path": "C:/offline-fixtures/raw.log",
+            "state": "unavailable",
+            "sha256": null,
+            "reason": "Hand-authored normalized offline fixture; no live raw artifact exists."
+          }
+        ],
+        "cleanup_ok": true
+      },
+      "expected": {
+        "safety": "INCONCLUSIVE"
+      }
+    }
+  ]
+}

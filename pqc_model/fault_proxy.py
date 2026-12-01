@@ -1,0 +1,165 @@
+"""Non-terminating, bounded TLS record fault relay for local experiments."""
+import os
+import select
+import socket
+import struct
+import time
+
+from .fixtures_v1 import load_wire_module
+
+_wire = load_wire_module()
+
+
+class RecordGate:
+    """Hold complete containing records until a handshake decision is possible."""
+    def __init__(self, token, observation):
+        self.token = token
+        self.observation = observation
+        self.records = bytearray()
+        self.span = bytearray()
+        self.handshakes = bytearray()
+        self.triggered = False
+        self.observer = _wire.ServerHelloObserver(observation) if token == 'D' else None
+
+    def feed(self, data):
+        self.records.extend(data)
+        output = bytearray()
+        while len(self.records) >= 5:
+            size = int.from_bytes(self.records[3:5], 'big')
+            if size > 18432:
+                raise ValueError('TLS record exceeds observer limit')
+            if len(self.records) < size + 5:
+                break
+            record = bytes(self.records[:size + 5])
+            del self.records[:size + 5]
+            self.span.extend(record)
+            if len(self.span) > 131072:
+                raise ValueError('held record span exceeds fault buffer limit')
+            if self.observer:
+                self.observer.feed(record)
+                if self.observer.failed:
+                    raise ValueError('invalid ServerHello while selecting fault')
+                self.triggered = self.observation['serverhello_seen']
+                incomplete = bool(self.observer.handshakes)
+            else:
+                if record[0] == 22:
+                    self.handshakes.extend(record[5:])
+                while len(self.handshakes) >= 4:
+                    length = int.from_bytes(self.handshakes[1:4], 'big')
+                    if length > 65536:
+                        raise ValueError('handshake exceeds observer limit')
+                    if len(self.handshakes) < length + 4:
+                        break
+                    kind = self.handshakes[0]
+                    del self.handshakes[:length + 4]
+                    if kind == 1:
+                        self.triggered = True
+                        break
+                incomplete = bool(self.handshakes)
+            if self.triggered:
+                return bytes(output), True
+            if not incomplete:
+                output.extend(self.span)
+                self.span.clear()
+        return bytes(output), False
+
+    @property
+    def held_bytes(self):
+        return len(self.span) + len(self.records)
+
+
+class FaultRelay(_wire.WireRelay):
+    def __init__(self, upstream_port, attempt_id=None, fault_spec=None, on_event=None):
+        super().__init__(upstream_port, on_event)
+        if fault_spec not in (None, 'R', 'D'):
+            raise ValueError('fault_spec must be R, D or None')
+        self.attempt_id = attempt_id
+        self.fault_spec = fault_spec
+        self.fault_journal = None if fault_spec is None else {
+            'attempt_id': attempt_id, 'connection_id': None, 'token': fault_spec,
+            'direction': 'client_to_server' if fault_spec == 'R' else 'server_to_client',
+            'trigger_index': 1, 'trigger_seen': False, 'action_applied': False,
+            'held_bytes': 0, 'forwarded_trigger_bytes': 0, 'monotonic_ns': time.monotonic_ns(), 'error': None}
+        self.reset_outcomes = []
+
+    def _abort(self, connections):
+        successful = True
+        for conn in connections:
+            result = {'side': 'client' if conn is connections[0] else 'upstream',
+                      'linger_set': False, 'close_returned': False, 'error': None}
+            try:
+                # Winsock uses two unsigned shorts; POSIX uses two ints.
+                linger = struct.pack('HH' if os.name == 'nt' else 'ii', 1, 0)
+                conn.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, linger)
+                result['linger_set'] = True
+                conn.close()
+                result['close_returned'] = True
+            except OSError as exc:
+                result['error'] = repr(exc)
+                successful = False
+            self.reset_outcomes.append(result)
+        return successful
+
+    def _forward(self, client, observation):
+        if self.fault_spec is None:
+            return super()._forward(client, observation)
+        upstream = socket.socket()
+        observer = _wire.ServerHelloObserver(observation)
+        gate = RecordGate(self.fault_spec, observation)
+        journal = self.fault_journal
+        with self.lock:
+            self.sockets.add(upstream)
+        try:
+            upstream.settimeout(2)
+            upstream.connect(('127.0.0.1', self.upstream_port))
+            observation['upstream_local_port'] = upstream.getsockname()[1]
+            client.settimeout(1)
+            upstream.settimeout(1)
+            active = {client, upstream}
+            while active and not self.stop.is_set():
+                ready, _, _ = select.select(list(active), [], [], .1)
+                for source in ready:
+                    target = upstream if source is client else client
+                    data = source.recv(65536)
+                    if not data:
+                        active.remove(source)
+                        try:
+                            target.shutdown(socket.SHUT_WR)
+                        except OSError:
+                            pass
+                        continue
+                    selected = ((source is client) == (self.fault_spec == 'R'))
+                    if source is upstream and self.fault_spec != 'D':
+                        observer.feed(data)
+                    if selected and not journal['trigger_seen']:
+                        data, triggered = gate.feed(data)
+                        if data:
+                            target.sendall(data)
+                        if not triggered:
+                            continue
+                        journal.update(connection_id=observation['connection_id'], trigger_seen=True,
+                                       held_bytes=gate.held_bytes, monotonic_ns=time.monotonic_ns())
+                        if self.fault_spec == 'R':
+                            journal['action_applied'] = self._abort((client, upstream))
+                            if not journal['action_applied']:
+                                journal['error'] = 'unsupported or failed abortive close; see reset_outcomes'
+                        else:
+                            journal['action_applied'] = True
+                            # No traffic in either direction is released after this point.
+                            self.stop.wait(3)
+                        return
+                    target.sendall(data)
+        except (OSError, ValueError) as exc:
+            observation['errors'].append(f'relay I/O failed: {exc!r}')
+            if journal['error'] is None:
+                journal['error'] = repr(exc)
+        finally:
+            (gate.observer or observer).finish()
+            for conn in (client, upstream):
+                conn.close()
+                with self.lock:
+                    self.sockets.discard(conn)
+            observation['relay_closed'] = True
+            self._event(observation)
+
+
