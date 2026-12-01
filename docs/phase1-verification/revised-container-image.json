@@ -1,0 +1,66 @@
+[
+    {
+        "Id": "sha256:21defe10ea3696940bc823d30ae7a4cc9c1b1402af6a097596ff7c1be6394a03",
+        "RepoTags": [
+            "pqc-testbed:local"
+        ],
+        "RepoDigests": [
+            "pqc-testbed@sha256:21defe10ea3696940bc823d30ae7a4cc9c1b1402af6a097596ff7c1be6394a03"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-01T14:37:04.319417429Z",
+        "Config": {
+            "User": "runner",
+            "Env": [
+                "PATH=/opt/pqc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/opt/pqc/lib",
+                "PQC_CURL=/opt/pqc/bin/curl",
+                "PQC_OPENSSL=/opt/pqc/bin/openssl"
+            ],
+            "Cmd": [
+                "python3",
+                "scripts/check_suite.py"
+            ],
+            "WorkingDir": "/workspace",
+            "Labels": {
+                "com.docker.compose.project": "hybrid-post-quantum-tls-retry-security-testbed",
+                "com.docker.compose.service": "testbed",
+                "com.docker.compose.version": "5.1.3"
+            },
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 570878126,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:606229031e76a82c486df00d2565c45a89bb848a4df0fb315d9c4c47b3682530",
+                "sha256:d2807b060dd1701d10f49870b9bbd0f95f42948f4491eaeecffe6ec9870694da",
+                "sha256:8cedf5bf17002540e550e14a7066e8707d2039c041bb9e7d7b1d381b838778bc",
+                "sha256:fd5a95013b9f717a7524407ac8132418efd02efcfb1c738c3c92b9ddf2bd2103",
+                "sha256:86a5273bcc3338663e000b26bb4c21f75f84e2bbb40d539cff407e0286f5ddb8",
+                "sha256:bd041df65f36c34bdb59d5a98b77641d7f78b82bca25cdbfd48ae6a344a12594",
+                "sha256:a7f463d464c81517922e2088b1208e0160b2e4fdb66a6b1c6c4bd69fc0b2a2b2",
+                "sha256:5a0b2af75ed9a9440fb2876a0b74f6e6673b5957805b649a8715467a7a530d60",
+                "sha256:b5c2ccfce945fc5aea8f2629e879f96a8a9b1084b7d5654a59d27f302f11c772"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-01T14:37:43.736796434Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:21defe10ea3696940bc823d30ae7a4cc9c1b1402af6a097596ff7c1be6394a03",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "nvrnzo0v5tamf73rp8d9z8egk",
+                    "CreatedAt": "2026-12-01T14:37:51.424696621Z"
+                }
+            ]
+        }
+    }
+]
