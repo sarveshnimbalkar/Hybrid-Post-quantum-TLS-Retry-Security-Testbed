@@ -214,8 +214,14 @@ class OperationServices(FixtureAllocation):
             raise
 
     def _initialize_operation(self, recovery, max_attempts):
-        self.relay.close()
-        self.server.pause_attempt()
+        for cleanup in (self.relay.close, self.server.pause_attempt):
+            try:
+                self.cleanup_ok = cleanup() and self.cleanup_ok
+            except Exception as exc:
+                self.cleanup_ok = False
+                self.errors.append(repr(exc))
+        if not self.cleanup_ok:
+            raise ValueError("initial fixture cleanup failed")
         self.primary_server = self.server
         self.servers = {"primary": self.server}
         allow = len(self.policy["allowed_groups"]) == 2

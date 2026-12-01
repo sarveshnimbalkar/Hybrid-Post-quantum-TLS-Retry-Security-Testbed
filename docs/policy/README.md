@@ -19,7 +19,7 @@ Registry endpoints are literal `127.0.0.1` routes with exact ASCII DNS hostnames
 The [backup configuration](../../pqc_model/config/authorized_backups.v1.json) is an endpoint-role template, not live authorization. Fixtures bind listeners and create the actual registry. See [fixtures](../fixtures/README.md) and [recovery](../../pqc_model/docs/recovery/README.md).
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_contract_v1 -v
+python -m unittest pqc_model.test_contract_v1 -v
 ```
 
 The contract (not included in this source-only checkout) records the design; current code and test evidence determine implemented behavior.

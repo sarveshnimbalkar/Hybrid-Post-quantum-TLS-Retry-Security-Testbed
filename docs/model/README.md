@@ -1,7 +1,6 @@
 # Finite v1 core model
 
-Implemented in `pqc_model/generator_v1.py` and `pqc_model/model_v1.py`, following
-`topic-selection/implementation-contract-v1.md` section 4. This model describes
+Implemented in `pqc_model/generator_v1.py` and `pqc_model/model_v1.py`, with behavior described below. The earlier implementation contract is not bundled in this checkout. This model describes
 synthetic local experiments. Its expectations are not executed measurements.
 
 `enumerate_cases(k)` accepts integer bounds 1, 2 or 3, returns dictionaries with
@@ -34,7 +33,7 @@ is an input to the evidence classifier.
 Run from the repository root:
 
 ```powershell
-& 'C:/msys64/mingw64/bin/python.exe' -m unittest pqc_model.test_generator_v1 -v
+python -m unittest pqc_model.test_generator_v1 -v
 ```
 
 The tests check exact counts, deterministic IDs/order, pruning, invalid bounds,

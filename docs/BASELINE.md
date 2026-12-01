@@ -1,5 +1,7 @@
 # Phase 0 baseline
 
+Historical pre-portability snapshot, preserved for provenance. Inventory, gaps and pending work below describe the original review/run state, not current HEAD. The recorded Windows execution names f8d9fa8 and the failing Linux baseline names d72f746; this review did not freeze a separate complete source-read commit. See [current native runner status and pending container/CI gates](PHASE1_STATUS.md) and [documentation recheck](PHASE0_DOCS_RECHECK.md).
+
 Published source baseline: f8d9fa8. Synthetic loopback only.
 
 ## Verified execution

@@ -42,7 +42,7 @@ resolved CA paths, trust hashes and the exact policy ID before operation freeze.
 Validation command (repository root):
 
 ```powershell
-& 'C:/msys64/mingw64/bin/python.exe' -m unittest pqc_model.test_recovery_v1 -v
+python -m unittest pqc_model.test_recovery_v1 -v
 ```
 
 The unit controls cover expiry boundaries, rollback, tampering, foreign manager

@@ -1,6 +1,10 @@
 """Execution coverage must stay independent of aggregate verdict agreement."""
 import copy
+import contextlib
+import io
 import unittest
+from unittest.mock import patch
+from . import evaluate_v1
 from .evaluate_v1 import compare_execution
 from .generator_v1 import enumerate_cases
 from .model_v1 import predict
@@ -9,6 +13,23 @@ from .test_contract_v1 import golden_case
 
 
 class ExecutionComparisonTests(unittest.TestCase):
+    def test_cli_rejects_mismatches_and_observer_disagreements(self):
+        # Exercise the CLI boundary without repeating expensive TLS campaigns.
+        clean = dict(execution_failures=0, model_mismatches=0, observer_disagreements=0)
+        for field in clean:
+            with self.subTest(field=field), patch('sys.argv', ['evaluate_v1']), \
+                    patch.object(evaluate_v1, 'evaluate', return_value={'summary': {**clean, field: 1}}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(evaluate_v1.main(), 1)
+
+    def test_cli_accepts_expected_seeded_violations(self):
+        summary = dict(execution_failures=0, model_mismatches=0,
+                       observer_disagreements=0, verdicts={'VIOLATION': 1})
+        with patch('sys.argv', ['evaluate_v1']), \
+                patch.object(evaluate_v1, 'evaluate', return_value={'summary': summary}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(evaluate_v1.main(), 0)
+
     def test_compat_success_checks_actual_group_not_only_configuration(self):
         bundle = golden_case("compat_classical_complete")["bundle"]
         prediction = predict({"case_id": "CS", "tokens": ["CS"]},

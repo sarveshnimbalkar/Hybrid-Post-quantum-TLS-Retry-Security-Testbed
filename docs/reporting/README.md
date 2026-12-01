@@ -42,7 +42,7 @@ schemes. The report cannot create transport evidence that its caller omitted.
 Run from the repository root:
 
 ```powershell
-& 'C:/msys64/mingw64/bin/python.exe' -m unittest pqc_model.test_comparison_v1 -v
+python -m unittest pqc_model.test_comparison_v1 -v
 ```
 
 Controls check identical observer input hashes, golden labels, missing evidence,

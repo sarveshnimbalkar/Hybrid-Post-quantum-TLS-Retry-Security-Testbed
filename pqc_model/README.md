@@ -1,37 +1,30 @@
 # Hybrid Post-Quantum TLS Retry Security Testbed
 
-Current acceptance: consolidated audit (not included in this source-only checkout).
-See system architecture and workflow (not included in this source-only checkout),
-firewall/isolation (not included in this source-only checkout), security assessment (not included in this source-only checkout)
-and research readiness (not included in this source-only checkout).
+Current verification and limits: [portable runner status](../docs/PHASE1_STATUS.md).
 Isolated deployment acceptance is pending a supported runner; this fixture is
 not a public production service.
 
 The local working model implements operation/policy binding, a constrained TLS
 client, pre-parser server plaintext capture, event-gated reset/drop faults,
 receipt-gated retries, approved backup recovery, bounded scenario generation,
-independent evidence classification and JSON/HTML reports. All payloads are
+two evidence assessments sharing schema/helpers and JSON/HTML reports. All payloads are
 synthetic. Seeded unsafe classical delivery is a labelled positive control.
 
 ## Run from the repository root
 
-The recorded Windows toolchain is `C:/msys64/mingw64/bin/python.exe`,
-`C:/msys64/usr/bin/curl.exe` (OpenSSL backend), and
-`C:/msys64/mingw64/bin/openssl.exe`. No pip dependencies are needed.
-The system Windows curl is not substituted. Local socket/MSYS initialization
-must be permitted by the execution environment.
+Use a TLS-capable Python, OpenSSL and an OpenSSL-backed curl. Tools are discovered
+from PATH; `PQC_CURL` and `PQC_OPENSSL` select explicit executables. The Windows
+launcher accepts `-Python` or `PQC_PYTHON`, then searches PATH. No pip dependencies
+are needed. System curl may use an unsuitable TLS backend; runtime checks reject it.
 
 The typed adapter requires curl 8.13.0 or newer and non-NUL synthetic bodies.
 Request bytes are owned in the stdin configuration; `request.json` is an audit
-copy rather than the sending source. See the audit findings (not included in this source-only checkout)
-for the defects found and the scope of the verification.
+copy rather than the sending source.
 
-The subsequent repair record (not included in this source-only checkout)
-covers HRR consistency, recovery block journals, HTTP framing and raw relay
-diagnostic retention, with fresh test and campaign artifacts.
+Tests cover HRR consistency, recovery block journals, HTTP framing and raw relay
+diagnostic retention.
 
-The M1 provenance correction (not included in this source-only checkout)
-defines and tests agreement between imported file contents and embedded JSON,
+The M1 provenance tests check agreement between imported file contents and embedded JSON,
 while preserving the original byte hash and body-only coverage.
 
 ```powershell
@@ -47,7 +40,10 @@ while preserving the original byte hash and body-only coverage.
 & './pqc_model/run.ps1' -Mode M1
 ```
 
-Equivalent direct entry points are `-m unittest discover -s pqc_model -t . -v`,
+The strict model test command is `python -B scripts/check_suite.py`; any skipped
+test fails this gate. Legacy tests run separately with
+`python -B -m unittest discover -s topic-selection -v`.
+Other direct entry points are
 `-m pqc_model.evaluate_v1`, `-m pqc_model.controller --recovery`, and
 `-m pqc_model.demo`, invoked with the recorded Python executable.
 `evaluate_v1 --help` documents bound, arms, repeats, compatibility and output.
@@ -71,9 +67,7 @@ An existing output directory is rejected to preserve earlier results.
 | Execution comparison and readable reports | [Reporting](../docs/reporting/README.md) | evaluate_v1.py, report_v1.py |
 | Checks, controls and limitations | [Validation](../docs/validation/README.md) | test_*.py |
 
-Implementation map (not included in this source-only checkout) describes actual interfaces and the
-design contract (not included in this source-only checkout) records their
-original requirements. P1/P2/P3/P4 local source modules are implemented; historical
+P1/P2/P3/P4 local source modules are implemented; historical
 checkpoint documents retain their original narrower statuses.
 
 ## Security and evidence rules
@@ -114,12 +108,8 @@ Phase 0 reran 127 tests with zero skips on 2026-12-01; see [baseline](../docs/BA
 It includes real hybrid/compatibility connections, reset/drop retry sequences,
 three-attempt execution, approved/rejected backup controls, partial plaintext,
 malformed evidence, approval expiry/replay and artifact-hash regressions.
-The final repeated campaign and its exact coverage are recorded separately in
-completion report (not included in this source-only checkout).
-
-Installed EGM Stage9 and Security Best Practices reviews identified defects;
-repairs and focused rereviews are recorded in the
-review report (not included in this source-only checkout).
+Current results and independent scoped reviews are linked from
+[portable runner status](../docs/PHASE1_STATUS.md).
 This is not proof of zero defects or universal safety.
 
 ## Scope limits
@@ -128,6 +118,7 @@ One local OpenSSL-backed curl integration, serial operations, fresh TLS1.3,
 no resumption/0-RTT/pooling/redirects/terminating proxies, maximum 3 core attempts
 or 2 recovery attempts. RSA server authentication is conventional, while key
 establishment is hybrid. This is not complete post-quantum authentication.
-Docker/Compose, independent TLS-stack evaluation, live prior-art replication,
-full-paper evaluation and novelty/acceptance claims remain deferred. Docker
-was not available on this installation. No deployed-client vulnerability is claimed.
+Docker/Compose and CI configuration exist but their execution remains unverified.
+Independent TLS-stack evaluation, live prior-art replication, full-paper
+evaluation and novelty/acceptance claims remain deferred. No deployed-client
+vulnerability is claimed.

@@ -11,8 +11,8 @@ Controller input is a dictionary with `tokens` and optional `arm`. Tokens are `H
 From the repository root:
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -c "from pqc_model.operation import Operation; o=Operation.create(); print(o.operation_id, o.payload_sha256, o.acknowledgement)"
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_contract_v1 pqc_model.test_generator_v1 -v
+python -c "from pqc_model.operation import Operation; o=Operation.create(); print(o.operation_id, o.payload_sha256, o.acknowledgement)"
+python -m unittest pqc_model.test_contract_v1 pqc_model.test_generator_v1 -v
 ```
 
 These are synthetic local experiment inputs, not a user upload API or production message format. See [policy](../policy/README.md), [controller](../controller/README.md), and [model](../model/README.md).

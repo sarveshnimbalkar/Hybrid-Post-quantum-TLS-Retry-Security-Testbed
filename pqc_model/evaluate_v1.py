@@ -175,7 +175,10 @@ def main():
     output = args.output or ROOT / "pqc_model/runs" / ("campaign-" + uuid.uuid4().hex)
     result = evaluate(output, args.bound, tuple(args.arms), args.repeats, args.allow_classical)
     print(json.dumps(result, indent=2))
-    return 1 if result["summary"]["execution_failures"] else 0
+    # A completed campaign is unsuccessful when predictions or observers disagree.
+    # Deliberately seeded VIOLATION verdicts are valid positive controls.
+    return int(any(result["summary"][key] for key in
+                   ("execution_failures", "model_mismatches", "observer_disagreements")))
 
 
 if __name__ == "__main__":

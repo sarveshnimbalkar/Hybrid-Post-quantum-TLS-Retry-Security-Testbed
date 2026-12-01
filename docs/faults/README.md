@@ -32,8 +32,7 @@ handshake lengths at 65536, and retained containing spans at 131072 bytes.
 Malformed selection input fails closed and records an error. No-fault mode uses
 the historical transparent WireRelay directly.
 
-`fault_journal` is null in no-fault mode. Otherwise its fields exactly match
-implementation-contract-v1 section 4. Trigger connection IDs are raw relay IDs;
+`fault_journal` is null in no-fault mode. Otherwise its normalized fields are validated by `evidence_v1.py`; the earlier implementation contract is not bundled here. Trigger connection IDs are raw relay IDs;
 the fixture namespaces and correlates them using the dedicated upstream local
 port and accepted server peer port. A scheduled fault without a complete trigger
 has trigger_seen=false/action_applied=false and is not executed fault coverage.
@@ -41,7 +40,7 @@ has trigger_seen=false/action_applied=false and is not executed fault coverage.
 Validation command:
 
 ```
-C:/msys64/mingw64/bin/python.exe -m unittest pqc_model.test_fault_v1 -v
+python -m unittest pqc_model.test_fault_v1 -v
 ```
 
 The tests cover bytewise and cross-record fragmentation, HRR then final

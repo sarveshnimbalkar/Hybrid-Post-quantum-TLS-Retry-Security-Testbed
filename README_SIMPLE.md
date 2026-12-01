@@ -77,32 +77,28 @@ expected violations are not evidence of a discovered curl vulnerability.
 Open PowerShell and go to the project folder:
 
 ```powershell
-Set-Location 'C:\Users\Sarvesh\Desktop\WINTER PROJECT 1'
+# Change to your repository checkout first
 
 # Run the automated tests
-& './pqc_model/run.ps1' -Mode Test
+python scripts/check_suite.py
 
 # Run a small experiment campaign
-& './pqc_model/run.ps1' -Mode Evaluate -Bound 1 -Repeats 1
+python -m pqc_model.evaluate_v1 --bound 1 --repeats 1 --output artifacts/demo
+python scripts/check_suite.py --campaign artifacts/demo/summary.json
 
 # Try the interactive backup-approval example
-& './pqc_model/run.ps1' -Mode Recovery
+python -m pqc_model.controller --recovery
 ```
 
-The commands expect the recorded MSYS Python, OpenSSL and OpenSSL-backed curl
-toolchain. See the [working-model guide](pqc_model/README.md) for paths and
-requirements. Ordinary system Python/curl may have different capabilities.
+Use a Python interpreter whose TLS library supports the configured groups, plus OpenSSL and an OpenSSL-backed curl with the required capabilities. Set `PQC_CURL` and `PQC_OPENSSL` before starting Python to select explicit executable paths when discovery is unsuitable. Use `python3` in place of `python` when that is your interpreter command. See the [current runner status](docs/PHASE1_STATUS.md) and [working-model guide](pqc_model/README.md). The strict suite gate rejects skipped tests.
 
-Campaigns save results under `pqc_model/runs/` and print their output location.
+The example saves its campaign under `artifacts/demo/`; without `--output`, campaigns use `pqc_model/runs/` and print their location. Use a new output directory for each run.
 Open the saved `report.html` to inspect results. Keep the other evidence files
 with it; the HTML report alone is not the experiment record.
 
 ## Current status and limits
 
-The consolidated validation record (not included in this source-only checkout)
-records 127 passing tests and a 60-execution campaign: 55 PASS and five expected
-seeded violations, with no reported model mismatches or execution failures.
-Those results apply to the recorded source and environment.
+Retained native Windows and Kali logs each report 145 passing tests without skips. The retained Kali demo records 12 rows: 11 PASS and one expected seeded violation, with zero model mismatches, execution failures or observer disagreements. These records apply to the recorded source/environment, not automatically to later edits. See [current status and linked logs](docs/PHASE1_STATUS.md). The earlier [Phase 0 baseline](docs/BASELINE.md) preserves the original 127-test Windows run and failing Linux run.
 
 The current agreed use is **local-only research**. Isolated deployment remains
 pending. The prepared isolation configuration is not an active installed
@@ -114,8 +110,7 @@ TLS stack do not establish universal security or research novelty.
 
 ## Where to read next
 
-- Architecture and detailed workflow (not included in this source-only checkout)
-- Firewall and isolation status (not included in this source-only checkout)
-- Security assessment (not included in this source-only checkout)
-- Research-paper readiness and remaining work (not included in this source-only checkout)
 - [Technical modules and commands](pqc_model/README.md)
+- [Evidence meanings and limits](docs/evidence/README.md)
+- [Validation and strict gates](docs/validation/README.md)
+- [Current native and container status](docs/PHASE1_STATUS.md)

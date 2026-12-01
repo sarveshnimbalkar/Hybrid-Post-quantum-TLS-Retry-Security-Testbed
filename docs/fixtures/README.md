@@ -11,14 +11,14 @@ Before enumerating the artifact manifest, `collect_bundle` atomically writes
 Extra producer fields are retained there while the normalized wire schema stays
 fixed. Each ordinal has its own capture file and hash in the final manifest.
 
-Default binaries are `C:\msys64\usr\bin\curl.exe` and `C:\msys64\mingw64\bin\openssl.exe`. Python's TLS server and curl backend must support the selected groups. The callable accepts alternate binary paths; the fixture CLI uses the defaults. Certificate generation invokes OpenSSL and creates a one-day RSA local CA and localhost leaf with no OS trust-store installation. All sockets bind literal loopback and dynamic ports.
+Tool discovery honors `PQC_CURL` and `PQC_OPENSSL`, then executable candidates on the host (with an MSYS curl preference on Windows). Set these environment variables before starting Python when discovery is unsuitable. The selected Python TLS server and OpenSSL-backed curl must support the configured groups; finding an executable does not establish capability. The callable also accepts explicit binary paths. Certificate generation invokes OpenSSL and creates a one-day RSA local CA and localhost leaf with no OS trust-store installation. All sockets bind literal loopback and dynamic ports.
 
 From the repository root:
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -m pqc_model.fixtures_v1
-& C:\msys64\mingw64\bin\python.exe -m pqc_model.fixtures_v1 --allow-classical --classical-only-server
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_plaintext_v1 -v
+python -m pqc_model.fixtures_v1
+python -m pqc_model.fixtures_v1 --allow-classical --classical-only-server
+python -m unittest pqc_model.test_plaintext_v1 -v
 ```
 
 The CLI creates a unique `pqc_model/runs/v1-<uuid>` directory and returns zero only for safety PASS. Compatibility must be chosen before operation creation. [authorized_backups.v1.json](../../pqc_model/config/authorized_backups.v1.json) is only a role template: current fixtures generate live primary/backup endpoints using localhost certificates rather than treating template hostnames as deployable services. See [transport](../transport/README.md), [controller](../controller/README.md) and [recovery](../../pqc_model/docs/recovery/README.md).

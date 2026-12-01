@@ -1,5 +1,7 @@
 # Phase 0 baseline review
 
+Historical pre-portability snapshot, preserved for provenance. Inventory, gaps and pending work below describe the original review/run state, not current HEAD. The recorded Windows execution names f8d9fa8 and the failing Linux baseline names d72f746; this review did not freeze a separate complete source-read commit. See [current native runner status and pending container/CI gates](PHASE1_STATUS.md) and [documentation recheck](PHASE0_DOCS_RECHECK.md).
+
 This is a bounded static review of the source-only checkout on 2026-12-01. No source behavior was changed and no tests or campaigns were run by this review task. Linux failures reported by the user have not been reproduced here. Historical README totals are source-reported records, not fresh results.
 
 ## Inventory and actual coverage

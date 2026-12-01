@@ -11,8 +11,8 @@ The adapter writes request/response files, `client.config`, stderr trace and met
 The legacy `transfer(curl, port, ca_cert, operation, output, hostname="localhost")` remains hybrid-only and the default server handler preserves M1 body-level observations. Those observations do not establish all-plaintext capture. RSA certificates provide authentication here; hybrid key agreement is not PQ certificate authentication.
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -m pqc_model.fixtures_v1
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_plaintext_v1 pqc_model.test_failure_evidence -v
+python -m pqc_model.fixtures_v1
+python -m unittest pqc_model.test_plaintext_v1 pqc_model.test_failure_evidence -v
 ```
 
 The fixture command needs the local [toolchain](../fixtures/README.md). See [faults](../faults/README.md) for the non-terminating relay and [evidence](../evidence/README.md) for what the observations establish.

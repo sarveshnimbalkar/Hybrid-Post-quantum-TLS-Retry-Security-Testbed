@@ -1,12 +1,13 @@
 # Validation and limits of results
 
-Run commands from the repository root. Tests use `unittest`; live controls need the [recorded MSYS binaries](../fixtures/README.md). Some live classes skip when those files are absent, so a successful exit with skips is not proof the TLS controls executed.
+Run commands from the repository root with a capable Python/TLS interpreter (`python3` may be your command). Live controls need the [discovered or explicitly selected tools](../fixtures/README.md). Set `PQC_CURL` and `PQC_OPENSSL` before starting Python when needed. Direct unittest discovery can skip unavailable live controls; the strict suite gate below rejects failures, errors, skips and an empty suite. A skipped test does not establish that its TLS control executed.
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -m unittest discover -s pqc_model -t . -p "test_*.py" -v
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_controller_v1 pqc_model.test_recovery_v1 -v
-& C:\msys64\mingw64\bin\python.exe -m pqc_model.fixtures_v1
-& C:\msys64\mingw64\bin\python.exe -m pqc_model.evaluate_v1 --bound 1
+python scripts/check_suite.py
+python -m unittest pqc_model.test_controller_v1 pqc_model.test_recovery_v1 -v
+python -m pqc_model.fixtures_v1
+python -m pqc_model.evaluate_v1 --bound 1 --output artifacts/demo
+python scripts/check_suite.py --campaign artifacts/demo/summary.json
 ```
 
 | Tests | What they check |
@@ -25,8 +26,8 @@ Run commands from the repository root. Tests use `unittest`; live controls need 
 | [test_comparison_v1.py](../../pqc_model/test_comparison_v1.py) | Observer inputs/labels, shared evidence hashes, expected-label separation and report escaping |
 | [test_milestone1.py](../../pqc_model/test_milestone1.py), [test_failure_evidence.py](../../pqc_model/test_failure_evidence.py) | Legacy positive/negative TLS controls and preservation of diagnostics through failures |
 
-The [campaign runner](../../pqc_model/evaluate_v1.py) freezes model predictions before TLS execution and saves manifest, results, progress, summary and reports. Compare observed labels and execution/fault coverage separately: scheduled faults may never execute after an earlier stop, and an untriggered fault is not covered. CLI exit status alone is insufficient to establish model agreement; inspect summary mismatch/failure fields and per-row evidence.
+The [campaign runner](../../pqc_model/evaluate_v1.py) freezes model predictions before TLS execution and saves manifest, results, progress, summary and reports. Compare observed labels and execution/fault coverage separately: scheduled faults may never execute after an earlier stop, and an untriggered fault is not covered. The current evaluator CLI fails on execution failures, model mismatches or observer disagreements. Expected seeded VIOLATION labels are valid controls. The separate campaign gate additionally requires completed status and a positive row count. Both summary-based checks trust producer fields; inspect per-row evidence for the actual receipt and fault witnesses.
 
-No suite totals or campaign results are asserted here without a corresponding current run artifact. Source implementation exists for P1–P4; integration validation and review are tracked in IMPLEMENTATION.md (not included in this source-only checkout) and the main [README](../../pqc_model/README.md). Historical verification.json (not included in this source-only checkout) and earlier run directories apply to their recorded source hashes, not automatically to current source.
+Retained [Phase 0 baseline evidence](../BASELINE.md) and [Phase 1 native status](../PHASE1_STATUS.md) identify their recorded sources and environments. They are not fresh measurements of later source edits. The suite gate discovers `pqc_model`, not the separate legacy `topic-selection` tests. Unit tests, recorded runs and implementation presence are distinct evidence.
 
-The finite bounds are local synthetic coverage, not exhaustive TLS verification. RSA certificate authentication, one curl/backend combination, serial loopback execution and one fixed request format limit generality. Model agreement is not independent experimental reproduction, proof of novelty or a guaranteed security result. Docker/Compose, cross-stack replication and paper preparation remain deferred.
+The finite bounds are local synthetic coverage, not exhaustive TLS verification. RSA certificate authentication, one curl/backend combination, serial loopback execution and one fixed request format limit generality. Model agreement is not independent experimental reproduction, proof of novelty or a guaranteed security result. Docker/Compose and CI configuration exist, but their execution remains unverified in the retained status. Cross-stack replication and paper preparation remain deferred.

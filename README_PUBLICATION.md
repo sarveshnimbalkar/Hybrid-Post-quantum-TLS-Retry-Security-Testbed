@@ -1,5 +1,5 @@
-# Source-only repository
+# Source and retained baseline evidence
 
-This checkout contains source code, tests, README guides, and the small JSON fixtures/configuration and offline-runner configuration needed by that code. Git ignore/attribute files protect private material and preserve bytes.
+This checkout contains source, tests, module guides, small synthetic JSON fixtures/configuration, and portable runner/container/CI configuration. It also bundles selected baseline test/environment logs under `docs/baseline/` and scoped review/status reports under `docs/` for provenance. See [current status](docs/PHASE1_STATUS.md) for the distinction between recorded native results and pending container/CI execution.
 
-Generated experiment runs, audit reports, logs, downloads, archives, private keys, local skill bundles and nested Git histories are excluded. References to historical validation describe results recorded in the original workspace; those experiment artifacts are not bundled here. Run the tests and campaigns to generate fresh results.
+Generated full experiment directories, downloads, archives, private keys, local skill bundles and nested Git histories are excluded. Historical results apply to their recorded source and environment; they are not automatically measurements of current HEAD. The checked-in logs are retained records, while hand-authored fixtures are expected/control inputs. Run the strict suite and campaigns to produce fresh evidence.

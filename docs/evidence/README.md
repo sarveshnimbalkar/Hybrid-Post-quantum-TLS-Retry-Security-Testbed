@@ -31,8 +31,8 @@ still covers the original file bytes. Without a path, the hash covers compact
 sorted-key UTF-8 JSON of the detached record.
 
 ```powershell
-& C:\msys64\mingw64\bin\python.exe -c "import json; from pathlib import Path; from pqc_model.evidence_v1 import assess; cases=json.loads(Path('pqc_model/testdata/v1/evidence.json').read_text())['cases']; print(json.dumps(assess(cases[0]['bundle']), indent=2))"
-& C:\msys64\mingw64\bin\python.exe -m unittest pqc_model.test_contract_v1 pqc_model.test_comparison_v1 -v
+python -c "import json; from pathlib import Path; from pqc_model.evidence_v1 import assess; cases=json.loads(Path('pqc_model/testdata/v1/evidence.json').read_text())['cases']; print(json.dumps(assess(cases[0]['bundle']), indent=2))"
+python -m unittest pqc_model.test_contract_v1 pqc_model.test_comparison_v1 -v
 ```
 
 The checked-in file is a collection of synthetic hand-authored cases, not recorded live transfers; the command selects its first bundle. Expected labels remain separate inputs to [report comparison](../reporting/README.md), never evidence.

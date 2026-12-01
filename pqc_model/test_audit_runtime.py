@@ -36,6 +36,28 @@ class RuntimeAuditTests(unittest.TestCase):
         services.servers["backup"].close.assert_called_once()
         self.assertEqual(len(services.errors), 2)
 
+    def test_initial_cleanup_failure_stops_initialization_and_attempt_allocation(self):
+        for failing in ("relay", "server"):
+            with self.subTest(resource=failing):
+                services = self.services()
+                services.policy = {"allowed_groups": ["X25519MLKEM768"]}
+                services.endpoint = {}
+                services.operation = Operation.create()
+                cleanup = services.relay.close if failing == "relay" else services.server.pause_attempt
+                cleanup.return_value = False
+                with mock.patch("pqc_model.fixtures_v1.make_policy", return_value={"policy_id": "test"}) as policy_factory, \
+                        mock.patch("pqc_model.fixtures_v1.validate_registry", return_value={"endpoints": []}), \
+                        mock.patch("pqc_model.fixtures_v1.make_operation_record"), \
+                        mock.patch("pqc_model.fixtures_v1.OperationContextV1"):
+                    with self.assertRaisesRegex(ValueError, "initial fixture cleanup failed"):
+                        services._initialize_operation(False, 2)
+                    policy_factory.assert_not_called()
+                services.relay.close.assert_called_once()
+                services.server.pause_attempt.assert_called_once()
+                self.assertFalse(services.cleanup_ok)
+                with self.assertRaisesRegex(ValueError, "previous resource cleanup failed"):
+                    services.begin(1)
+
     def test_end_attempt_pauses_server_after_relay_exception_and_blocks_retry(self):
         services = self.services()
         services.relay.close.side_effect = OSError("seeded relay cleanup failure")
