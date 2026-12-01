@@ -2,10 +2,14 @@ services:
   testbed:
     image: pqc-testbed:local
     build: .
+    user: "${PQC_RUN_UID:-1000}:${PQC_RUN_GID:-1000}"
+    environment:
+      PQC_CONTAINER_METADATA: /workspace/artifacts/container-image.json
+      PYTHONDONTWRITEBYTECODE: "1"
     network_mode: none
     read_only: true
     tmpfs:
-      - /tmp:rw,nosuid,nodev
+      - /tmp:rw,exec,nosuid,nodev
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     volumes:

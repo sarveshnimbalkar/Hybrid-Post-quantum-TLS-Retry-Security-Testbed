@@ -15,7 +15,8 @@ RUN wget -q https://github.com/openssl/openssl/releases/download/openssl-${OPENS
     && tar xf openssl-${OPENSSL_VERSION}.tar.gz \
     && cd openssl-${OPENSSL_VERSION} \
     && ./config --prefix=/opt/pqc --libdir=lib shared \
-    && make -j2 && make install_sw
+    && make -j2 && make install_sw install_ssldirs \
+    && test -r /opt/pqc/ssl/openssl.cnf
 ENV PATH="/opt/pqc/bin:${PATH}" LD_LIBRARY_PATH="/opt/pqc/lib"
 RUN wget -q https://curl.se/download/curl-${CURL_VERSION}.tar.xz \
     && echo "${CURL_SHA256}  curl-${CURL_VERSION}.tar.xz" | sha256sum -c - \
@@ -25,6 +26,10 @@ RUN wget -q https://curl.se/download/curl-${CURL_VERSION}.tar.xz \
     && openssl version && curl --version \
     && curl --version | head -1 | grep "OpenSSL/${OPENSSL_VERSION}" \
     && rm -rf /tmp/build
+RUN python3 -c "import ssl; print(ssl.OPENSSL_VERSION); assert ssl.OPENSSL_VERSION_INFO >= (3, 5)" \
+    && openssl req -x509 -newkey rsa:2048 -noenc -keyout /tmp/probe-key.pem \
+       -out /tmp/probe.pem -days 1 -subj /CN=build-probe \
+    && rm /tmp/probe-key.pem /tmp/probe.pem
 ENV PQC_CURL=/opt/pqc/bin/curl PQC_OPENSSL=/opt/pqc/bin/openssl
 WORKDIR /workspace
 COPY . .

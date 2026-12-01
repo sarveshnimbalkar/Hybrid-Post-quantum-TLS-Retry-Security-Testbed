@@ -1,5 +1,21 @@
 # Hybrid Post-Quantum TLS Retry Security Testbed
 
+[![Linux reproduction](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/workflows/ci.yml/badge.svg)](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/workflows/ci.yml)
+
+On Linux with Docker Engine, the Compose plugin and Make installed:
+
+```sh
+make demo
+make test
+make campaign BOUND=2 REPEATS=1
+make clean
+```
+
+The default commands build the pinned TLS image and run with no external network,
+a read-only root filesystem and a writable evidence directory. Each demo uses
+a fresh subdirectory under `artifacts/demo/`; open its `report.html`.
+For an already compatible native toolchain use `make RUNNER=native demo`.
+
 New to the project? Read the [simple explanation and quick start](README_SIMPLE.md).
 
 For current Windows/Linux verification and container limitations, read the

@@ -11,13 +11,13 @@ jobs:
       - name: Build pinned TLS toolchain
         run: docker compose build
       - name: Prepare writable evidence directory
-        run: mkdir -p artifacts && chmod 777 artifacts
+        run: mkdir -p artifacts
       - name: Record image identity outside experiment schema
         run: docker image inspect pqc-testbed:local > artifacts/container-image.json
       - name: Full suite without skips
-        run: docker compose run --rm testbed sh -c 'make test > artifacts/tests.txt 2>&1; status=$?; cat artifacts/tests.txt; exit "$status"'
+        run: PQC_RUN_UID=$(id -u) PQC_RUN_GID=$(id -g) docker compose run --rm testbed sh -c 'make native-test > artifacts/tests.txt 2>&1; status=$?; cat artifacts/tests.txt; exit "$status"'
       - name: Small campaign with strict summary gate
-        run: docker compose run --rm testbed sh -c 'make demo > artifacts/campaign.txt 2>&1; status=$?; cat artifacts/campaign.txt; exit "$status"'
+        run: PQC_RUN_UID=$(id -u) PQC_RUN_GID=$(id -g) docker compose run --rm testbed sh -c 'make native-demo > artifacts/campaign.txt 2>&1; status=$?; cat artifacts/campaign.txt; exit "$status"'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
