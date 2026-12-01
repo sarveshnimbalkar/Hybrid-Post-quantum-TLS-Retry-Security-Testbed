@@ -1,4 +1,4 @@
-"""Freeze the three experiment sources before executing them in a separate process."""
+"""Freeze experiment sources and tool discovery before executing a separate process."""
 import hashlib
 import json
 import pathlib
@@ -11,13 +11,16 @@ out = root / 'pqc-hardened-runs' / uuid.uuid4().hex
 source = out / 'source'
 source.mkdir(parents=True)
 hashes = {}
-for name in ('pqc_hardened_pilot.py', 'pqc_evidence.py', 'pqc_wire.py'):
-    data = (root / name).read_bytes()
-    (source / name).write_bytes(data)
+for name in ('topic-selection/pqc_hardened_pilot.py', 'topic-selection/pqc_evidence.py',
+             'topic-selection/pqc_wire.py', 'pqc_model/__init__.py', 'pqc_model/toolchain.py'):
+    data = (root.parent / name).read_bytes()
+    destination = source / name
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(data)
     hashes[name] = hashlib.sha256(data).hexdigest()
 (out / 'snapshot.json').write_text(json.dumps({'sha256': hashes}, indent=2), encoding='utf-8')
 try:
-    result = subprocess.run([sys.executable, str(source / 'pqc_hardened_pilot.py'), '--output', str(out)],
+    result = subprocess.run([sys.executable, str(source / 'topic-selection/pqc_hardened_pilot.py'), '--output', str(out)],
                             capture_output=True, text=True, timeout=150)
     (out / 'runner.stdout.log').write_text(result.stdout, encoding='utf-8')
     (out / 'runner.stderr.log').write_text(result.stderr, encoding='utf-8')
