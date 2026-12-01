@@ -1,0 +1,44 @@
+# Phase 0 baseline
+
+Published source baseline: f8d9fa8. Synthetic loopback only.
+
+## Verified execution
+
+127 tests passed, zero skips, exit 0, 45.028 seconds on Windows/MSYS. [Actual output](baseline/test-output.txt) and [per-module counts/environment](baseline/verification.json). The README 97-method statement was stale.
+
+| Module | Tests |
+| --- | --- |
+| test_audit_runtime | 7 |
+| test_audit_semantics | 6 |
+| test_comparison_v1 | 6 |
+| test_contract_v1 | 24 |
+| test_controller_v1 | 9 |
+| test_evaluate_v1 | 5 |
+| test_failure_evidence | 9 |
+| test_fault_v1 | 6 |
+| test_generator_v1 | 4 |
+| test_hrr_evidence | 4 |
+| test_m1_provenance | 4 |
+| test_milestone1 | 9 |
+| test_plaintext_framing | 3 |
+| test_plaintext_v1 | 7 |
+| test_raw_capture_v1 | 2 |
+| test_recovery_policy_block | 1 |
+| test_recovery_v1 | 11 |
+| test_security_gates | 10 |
+
+## What cannot be claimed
+
+No test failed in this environment. User-reported Linux failures were not reproduced: Docker/Linux are unavailable here. Windows toolchain constants, path validation and file-existence-only live-test skip gates are static portability risks, not reproduced Linux root causes. No failures were deleted or skipped. Detailed read coverage and static evidence: BASELINE_REVIEW.md. Full repository reading is not certified where tool output was truncated.
+
+## Research and engineering gaps
+
+Only one OpenSSL-backed curl stack; seeded unsafe behavior is a positive control. Observers share schema/helpers and witness logic. Missing independent clients/analyzers, HTTP503 and capability-change experiments, Linux CI and N=30 repeated study. Six-token model, bounds1-3; raw/kept/pruned counts 6/6/0,42/30/12,258/126/132. Missing source-only references and personal paths remain.
+
+## Subjective planning scorecard
+
+Engineering 6/10; rigor 4/10; reproducibility 2/10; research value 3/10. These estimates reflect the functioning local tests versus the portability, independent-measurement and documentation gaps, not an independent rating. Paper, innovation and impact remain conditional/unrated until experimental and human full-text gates close.
+
+## Next
+
+Phase1 requires portable discovery, pinned Linux image, fail-on-skip CI and a committed sample run. Phase0 execution on Windows is complete; Linux reproduction and complete-read coverage remain open. Stop here before Phase1 as instructed.

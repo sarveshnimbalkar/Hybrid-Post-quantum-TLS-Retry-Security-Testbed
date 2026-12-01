@@ -110,7 +110,7 @@ policy, scripts and endpoint behavior. They are not the same physical TLS sessio
 
 ## Validation status
 
-On 2026-12-01 the final source test suite passed 97 methods with zero skips.
+Phase 0 reran 127 tests with zero skips on 2026-12-01; see [baseline](../docs/BASELINE.md) and committed output.
 It includes real hybrid/compatibility connections, reset/drop retry sequences,
 three-attempt execution, approved/rejected backup controls, partial plaintext,
 malformed evidence, approval expiry/replay and artifact-hash regressions.
