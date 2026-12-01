@@ -29,7 +29,7 @@ Published source baseline: f8d9fa8. Synthetic loopback only.
 
 ## What cannot be claimed
 
-No test failed in this environment. User-reported Linux failures were not reproduced: Docker/Linux are unavailable here. Windows toolchain constants, path validation and file-existence-only live-test skip gates are static portability risks, not reproduced Linux root causes. No failures were deleted or skipped. Detailed read coverage and static evidence: BASELINE_REVIEW.md. Full repository reading is not certified where tool output was truncated.
+The original Windows run passed. A subsequent actual KALI VM run of baseline d72f746 ran 127 tests in 7.660 seconds: 45 failing assertions/subtests, six errors, and 28 skips. [Linux log](baseline/linux/pqc-linux-baseline.log) and [versions/binary hashes](baseline/linux/pqc-linux-environment.json) preserve this failing run. The six errors and classifier failures stem from native-host validation rejecting archived Windows CA paths; live checks skip because their Windows executable constants do not exist on Linux. No tests were removed or weakened. Docker is absent in the guest. Complete line-by-line read coverage remains explicitly limited in BASELINE_REVIEW.md.
 
 ## Research and engineering gaps
 
@@ -41,4 +41,4 @@ Engineering 6/10; rigor 4/10; reproducibility 2/10; research value 3/10. These e
 
 ## Next
 
-Phase1 requires portable discovery, pinned Linux image, fail-on-skip CI and a committed sample run. Phase0 execution on Windows is complete; Linux reproduction and complete-read coverage remain open. Stop here before Phase1 as instructed.
+Phase1 requires portable discovery, pinned Linux image, fail-on-skip CI and a committed sample run. Phase0 Windows and Linux baseline executions are recorded. Complete-read coverage remains limited. The user subsequently authorized VM access and portability repairs; those belong to a separate Phase1 change, not the baseline run.
