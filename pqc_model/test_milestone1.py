@@ -13,8 +13,7 @@ from .demo import assess, load_relay, make_certificates, run
 from .operation import Operation
 from .tls_server import LocalTLSServer
 
-CURL = pathlib.Path(r"C:\msys64\usr\bin\curl.exe")
-OPENSSL = pathlib.Path(r"C:\msys64\mingw64\bin\openssl.exe")
+from .toolchain import CURL, OPENSSL
 
 
 def evidence(operation):

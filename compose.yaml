@@ -1,0 +1,12 @@
+services:
+  testbed:
+    image: pqc-testbed:local
+    build: .
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./artifacts:/workspace/artifacts

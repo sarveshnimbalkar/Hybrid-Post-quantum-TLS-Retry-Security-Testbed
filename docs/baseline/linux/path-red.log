@@ -1,0 +1,76 @@
+test_live_checks_native_ca_bytes_and_rejects_tampering (pqc_model.test_portable_paths.PortableCAPathTests.test_live_checks_native_ca_bytes_and_rejects_tampering) ... ok
+test_live_foreign_path_fails_closed (pqc_model.test_portable_paths.PortableCAPathTests.test_live_foreign_path_fails_closed) ... ok
+test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) ... 
+  test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='C:/offline-fixtures/ca.pem') ... FAIL
+  test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='C:\\offline-fixtures\\ca.pem') ... FAIL
+  test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='/offline-fixtures/ca.pem') ... FAIL
+test_offline_rejects_relative_drive_relative_and_parent_traversal (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_rejects_relative_drive_relative_and_parent_traversal) ... ok
+
+======================================================================
+FAIL: test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='C:/offline-fixtures/ca.pem')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sarvesh/pqc-path-work/pqc_model/test_portable_paths.py", line 29, in test_offline_accepts_foreign_absolute_paths_without_filesystem_access
+    result = policy.validate_registry(source, check_files=False)
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 177, in validate_registry
+    result["endpoints"] = [_endpoint(endpoint, check_files) for endpoint in result["endpoints"]]
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 144, in _endpoint
+    raise ValueError("ca_path must be absolute and resolved")
+ValueError: ca_path must be absolute and resolved
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sarvesh/pqc-path-work/pqc_model/test_portable_paths.py", line 31, in test_offline_accepts_foreign_absolute_paths_without_filesystem_access
+    self.fail(f'valid archived absolute path rejected: {exc}')
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: valid archived absolute path rejected: ca_path must be absolute and resolved
+
+======================================================================
+FAIL: test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='C:\\offline-fixtures\\ca.pem')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sarvesh/pqc-path-work/pqc_model/test_portable_paths.py", line 29, in test_offline_accepts_foreign_absolute_paths_without_filesystem_access
+    result = policy.validate_registry(source, check_files=False)
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 177, in validate_registry
+    result["endpoints"] = [_endpoint(endpoint, check_files) for endpoint in result["endpoints"]]
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 144, in _endpoint
+    raise ValueError("ca_path must be absolute and resolved")
+ValueError: ca_path must be absolute and resolved
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sarvesh/pqc-path-work/pqc_model/test_portable_paths.py", line 31, in test_offline_accepts_foreign_absolute_paths_without_filesystem_access
+    self.fail(f'valid archived absolute path rejected: {exc}')
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: valid archived absolute path rejected: ca_path must be absolute and resolved
+
+======================================================================
+FAIL: test_offline_accepts_foreign_absolute_paths_without_filesystem_access (pqc_model.test_portable_paths.PortableCAPathTests.test_offline_accepts_foreign_absolute_paths_without_filesystem_access) (path='/offline-fixtures/ca.pem')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sarvesh/pqc-path-work/pqc_model/test_portable_paths.py", line 29, in test_offline_accepts_foreign_absolute_paths_without_filesystem_access
+    result = policy.validate_registry(source, check_files=False)
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 177, in validate_registry
+    result["endpoints"] = [_endpoint(endpoint, check_files) for endpoint in result["endpoints"]]
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sarvesh/pqc-path-work/pqc_model/policy.py", line 143, in _endpoint
+    if not path.is_absolute() or str(path) != str(path.resolve()):
+                                                  ~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+AssertionError: offline resolve
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.041s
+
+FAILED (failures=3)

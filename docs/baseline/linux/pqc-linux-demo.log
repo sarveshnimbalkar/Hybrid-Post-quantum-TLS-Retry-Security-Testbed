@@ -1,0 +1,40 @@
+python3 -m pqc_model.evaluate_v1 --bound 1 --repeats 1 --output artifacts/demo
+{
+  "summary": {
+    "status": "completed",
+    "manifest_sha256": "4a9517ae6be2eff61d1962b269e6ec5a37540761ba1338a33f9f3d889b336cea",
+    "rows": 12,
+    "selected_cases": 6,
+    "repeats": 1,
+    "verdicts": {
+      "PASS": 11,
+      "VIOLATION": 1
+    },
+    "model_mismatches": 0,
+    "execution_failures": 0,
+    "observer_disagreements": 0
+  },
+  "reports": {
+    "json": "/home/sarvesh/pqc-portable-current/artifacts/demo/report.json",
+    "html": "/home/sarvesh/pqc-portable-current/artifacts/demo/report.html"
+  },
+  "output": "/home/sarvesh/pqc-portable-current/artifacts/demo"
+}
+python3 scripts/check_suite.py --campaign artifacts/demo/summary.json
+{
+  "accepted": true,
+  "summary": {
+    "status": "completed",
+    "manifest_sha256": "4a9517ae6be2eff61d1962b269e6ec5a37540761ba1338a33f9f3d889b336cea",
+    "rows": 12,
+    "selected_cases": 6,
+    "repeats": 1,
+    "verdicts": {
+      "PASS": 11,
+      "VIOLATION": 1
+    },
+    "model_mismatches": 0,
+    "execution_failures": 0,
+    "observer_disagreements": 0
+  }
+}

@@ -1,0 +1,28 @@
+name: Linux reproduction
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  testbed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build pinned TLS toolchain
+        run: docker compose build
+      - name: Prepare writable evidence directory
+        run: mkdir -p artifacts && chmod 777 artifacts
+      - name: Record image identity outside experiment schema
+        run: docker image inspect pqc-testbed:local > artifacts/container-image.json
+      - name: Full suite without skips
+        run: docker compose run --rm testbed sh -c 'make test > artifacts/tests.txt 2>&1; status=$?; cat artifacts/tests.txt; exit "$status"'
+      - name: Small campaign with strict summary gate
+        run: docker compose run --rm testbed sh -c 'make demo > artifacts/campaign.txt 2>&1; status=$?; cat artifacts/campaign.txt; exit "$status"'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: linux-reproduction-evidence
+          path: |
+            artifacts/
+            !artifacts/**/*-key.pem
+            !artifacts/**/key.pem

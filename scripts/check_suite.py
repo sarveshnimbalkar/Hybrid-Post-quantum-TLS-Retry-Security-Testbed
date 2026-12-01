@@ -1,0 +1,38 @@
+"""Strict stdlib-only gates for tests and completed campaign summaries."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def run_suite(suite, *, stream=None):
+    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    return int(not result.wasSuccessful() or bool(result.skipped) or result.testsRun == 0)
+
+
+def campaign_ok(summary):
+    return (summary.get('status') == 'completed'
+            and type(summary.get('rows')) is int and summary['rows'] > 0
+            and all(type(summary.get(key)) is int and summary[key] == 0
+                    for key in ('execution_failures', 'model_mismatches', 'observer_disagreements')))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--campaign', type=Path)
+    args = parser.parse_args()
+    if args.campaign:
+        summary = json.loads(args.campaign.read_text(encoding='utf-8'))
+        accepted = campaign_ok(summary)
+        print(json.dumps({'accepted': accepted, 'summary': summary}, indent=2))
+        return int(not accepted)
+    suite = unittest.defaultTestLoader.discover(str(ROOT / 'pqc_model'), top_level_dir=str(ROOT))
+    return run_suite(suite)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

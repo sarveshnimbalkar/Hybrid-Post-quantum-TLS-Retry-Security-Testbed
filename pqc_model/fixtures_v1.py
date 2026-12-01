@@ -20,8 +20,7 @@ from .policy import (AttemptConfigV1, OperationContextV1, TransportMappingV1,
                      validate_operation, validate_registry)
 from .tls_server import LocalTLSServer
 
-CURL = Path(r"C:\msys64\usr\bin\curl.exe")
-OPENSSL = Path(r"C:\msys64\mingw64\bin\openssl.exe")
+from .toolchain import CURL, OPENSSL
 
 
 def load_wire_module():

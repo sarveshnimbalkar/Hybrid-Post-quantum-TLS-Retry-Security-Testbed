@@ -186,9 +186,10 @@ def run(curl, openssl, output_root):
 
 
 def main():
+    from .toolchain import CURL, OPENSSL
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--curl", type=pathlib.Path, default=pathlib.Path(r"C:\msys64\usr\bin\curl.exe"))
-    parser.add_argument("--openssl", type=pathlib.Path, default=pathlib.Path(r"C:\msys64\mingw64\bin\openssl.exe"))
+    parser.add_argument("--curl", type=pathlib.Path, default=CURL)
+    parser.add_argument("--openssl", type=pathlib.Path, default=OPENSSL)
     parser.add_argument("--output-root", type=pathlib.Path, default=ROOT / "pqc_model/runs")
     args = parser.parse_args()
     return run(args.curl, args.openssl, args.output_root)

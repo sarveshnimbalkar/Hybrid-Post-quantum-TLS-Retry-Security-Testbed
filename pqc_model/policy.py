@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 from types import MappingProxyType
 
@@ -138,12 +138,20 @@ def _endpoint(endpoint, check_files=False):
         raise ValueError("only literal 127.0.0.1 is authorized")
     _int(result["port"], 1, 65535, "port")
     _string(result["ca_path"], "ca_path")
-    path = Path(result["ca_path"])
-    try:
-        if not path.is_absolute() or str(path) != str(path.resolve()):
-            raise ValueError("ca_path must be absolute and resolved")
-    except (OSError, RuntimeError) as exc:
-        raise ValueError("cannot resolve ca_path") from exc
+    if check_files:
+        path = Path(result["ca_path"])
+        try:
+            if not path.is_absolute() or str(path) != str(path.resolve()):
+                raise ValueError("ca_path must be absolute and resolved")
+        except (OSError, RuntimeError) as exc:
+            raise ValueError("cannot resolve ca_path") from exc
+    else:
+        # Archived evidence can name another host's CA; never resolve it locally.
+        raw_path = result["ca_path"]
+        windows = PureWindowsPath(raw_path)
+        offline_path = windows if windows.drive or "\\" in raw_path else PurePosixPath(raw_path)
+        if not offline_path.is_absolute() or ".." in offline_path.parts:
+            raise ValueError("ca_path must be absolute without parent traversal")
     _hex(result["ca_sha256"], _HEX64, "ca_sha256")
     _list(result["data_classes"], "data_classes")
     if result["data_classes"] != ["synthetic-v1"]:
