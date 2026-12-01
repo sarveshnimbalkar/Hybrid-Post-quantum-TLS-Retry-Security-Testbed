@@ -118,7 +118,8 @@ One local OpenSSL-backed curl integration, serial operations, fresh TLS1.3,
 no resumption/0-RTT/pooling/redirects/terminating proxies, maximum 3 core attempts
 or 2 recovery attempts. RSA server authentication is conventional, while key
 establishment is hybrid. This is not complete post-quantum authentication.
-Docker/Compose and CI configuration exist but their execution remains unverified.
+Docker/Compose and CI execution results are recorded in the
+[phase status](../docs/PHASE1_STATUS.md), with source and environment limits.
 Independent TLS-stack evaluation, live prior-art replication, full-paper
 evaluation and novelty/acceptance claims remain deferred. No deployed-client
 vulnerability is claimed.

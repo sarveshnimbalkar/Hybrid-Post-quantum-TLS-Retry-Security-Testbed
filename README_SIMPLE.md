@@ -74,41 +74,35 @@ expected violations are not evidence of a discovered curl vulnerability.
 
 ## How to run it
 
-Open PowerShell and go to the project folder:
+On Linux with Docker, the Compose plugin and Make, go to the project folder:
 
-```powershell
-# Change to your repository checkout first
-
-# Run the automated tests
-python scripts/check_suite.py
-
-# Run a small experiment campaign
-python -m pqc_model.evaluate_v1 --bound 1 --repeats 1 --output artifacts/demo
-python scripts/check_suite.py --campaign artifacts/demo/summary.json
-
-# Try the interactive backup-approval example
-python -m pqc_model.controller --recovery
+```sh
+make demo
+make test
 ```
 
 Use a Python interpreter whose TLS library supports the configured groups, plus OpenSSL and an OpenSSL-backed curl with the required capabilities. Set `PQC_CURL` and `PQC_OPENSSL` before starting Python to select explicit executable paths when discovery is unsuitable. Use `python3` in place of `python` when that is your interpreter command. See the [current runner status](docs/PHASE1_STATUS.md) and [working-model guide](pqc_model/README.md). The strict suite gate rejects skipped tests.
 
-The example saves its campaign under `artifacts/demo/`; without `--output`, campaigns use `pqc_model/runs/` and print their location. Use a new output directory for each run.
+The demo saves its campaign under a fresh `artifacts/demo/<run-id>/` directory. See the [reproduction guide](docs/REPRODUCIBILITY.md) for native Windows/Linux commands and tool requirements.
 Open the saved `report.html` to inspect results. Keep the other evidence files
 with it; the HTML report alone is not the experiment record.
 
 ## Current status and limits
 
-Retained native Windows and Kali logs each report 145 passing tests without skips. The retained Kali demo records 12 rows: 11 PASS and one expected seeded violation, with zero model mismatches, execution failures or observer disagreements. These records apply to the recorded source/environment, not automatically to later edits. See [current status and linked logs](docs/PHASE1_STATUS.md). The earlier [Phase 0 baseline](docs/BASELINE.md) preserves the original 127-test Windows run and failing Linux run.
+See [current status and linked logs](docs/PHASE1_STATUS.md) for source-specific test and campaign results. The earlier [Phase 0 baseline](docs/BASELINE.md) preserves the original 127-test Windows run and failing Linux run. Historical totals do not describe every later checkout.
 
-The current agreed use is **local-only research**. Isolated deployment remains
-pending. The prepared isolation configuration is not an active installed
-firewall, and this test server is not a publicly deployed production service.
+The current agreed use is **local-only research**. See the recorded container
+verification status and [isolation boundaries](docs/FIREWALL.md). These controls
+are not an installed host firewall or a publicly deployed production service.
 
 Hybrid key agreement does not make the test certificates post-quantum:
 authentication here uses conventional RSA certificates. Results from one local
 TLS stack do not establish universal security or research novelty.
 
 ## Where to read next
+
+- [Architecture and workflow](docs/ARCHITECTURE.md)
+- [Reproduce the demo](docs/REPRODUCIBILITY.md)
 
 - [Technical modules and commands](pqc_model/README.md)
 - [Evidence meanings and limits](docs/evidence/README.md)

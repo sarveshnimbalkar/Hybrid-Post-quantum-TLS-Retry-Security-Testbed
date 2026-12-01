@@ -16,6 +16,9 @@ a read-only root filesystem and a writable evidence directory. Each demo uses
 a fresh subdirectory under `artifacts/demo/`; open its `report.html`.
 For an already compatible native toolchain use `make RUNNER=native demo`.
 
+Inspect the [recorded container sample](examples/phase1-container/README.md),
+[architecture](docs/ARCHITECTURE.md) and [reproduction guide](docs/REPRODUCIBILITY.md).
+
 New to the project? Read the [simple explanation and quick start](README_SIMPLE.md).
 
 For current Windows/Linux verification and container limitations, read the

@@ -15,9 +15,44 @@ jobs:
       - name: Record image identity outside experiment schema
         run: docker image inspect pqc-testbed:local > artifacts/container-image.json
       - name: Full suite without skips
-        run: PQC_RUN_UID=$(id -u) PQC_RUN_GID=$(id -g) docker compose run --rm testbed sh -c 'make native-test > artifacts/tests.txt 2>&1; status=$?; cat artifacts/tests.txt; exit "$status"'
+        run: |
+          set +e
+          make test > artifacts/tests.txt 2>&1
+          status=$?
+          cat artifacts/tests.txt
+          exit "$status"
       - name: Small campaign with strict summary gate
-        run: PQC_RUN_UID=$(id -u) PQC_RUN_GID=$(id -g) docker compose run --rm testbed sh -c 'make native-demo > artifacts/campaign.txt 2>&1; status=$?; cat artifacts/campaign.txt; exit "$status"'
+        run: |
+          set +e
+          make demo > artifacts/campaign.txt 2>&1
+          status=$?
+          cat artifacts/campaign.txt
+          exit "$status"
+      - name: Repeat demo without overwriting evidence
+        run: |
+          set +e
+          make demo > artifacts/campaign-repeat.txt 2>&1
+          status=$?
+          cat artifacts/campaign-repeat.txt
+          exit "$status"
+      - name: Compare repeated verdict tables
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          runs = sorted(Path('artifacts/demo').glob('*/results.json'))
+          assert len(runs) == 2, f'Expected two preserved demo runs, found {len(runs)}'
+          tables = []
+          for run in runs:
+              rows = json.loads(run.read_text())
+              tables.append(sorted((r['case_id'], r['arm'], r['execution'],
+                  *(r['observed'][k] for k in ('safety', 'completion', 'delivery'))) for r in rows))
+          assert tables[0] == tables[1], 'Repeated demo verdicts differ'
+          Path('artifacts/reproduction-check.json').write_text(json.dumps(
+              {'runs': [str(p.parent) for p in runs], 'rows_each': len(tables[0]),
+               'verdict_tables_equal': True}, indent=2) + '\n')
+          print('Repeated demo verdict tables match:', len(tables[0]), 'rows each')
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

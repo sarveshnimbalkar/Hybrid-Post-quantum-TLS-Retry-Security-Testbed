@@ -1,0 +1,59 @@
+* Connecting to hostname: 127.0.0.1
+* Connecting to port: 51375
+*   Trying 127.0.0.1:51375...
+* ALPN: curl offers http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [245 bytes data]
+* SSL Trust Anchors:
+*   CAfile: /workspace/artifacts/demo/3b8b65539c46494a91df3d3a3490fe6a/repeat-1/0007-v1-k1-CS-seeded-unguarded-v1/attempt-1/attempt-ca.pem
+*   CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [122 bytes data]
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+{ [1 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [28 bytes data]
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+{ [858 bytes data]
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+{ [264 bytes data]
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+{ [52 bytes data]
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+} [1 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+} [52 bytes data]
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / RSASSA-PSS
+* ALPN: server did not agree on a protocol. Uses default.
+* Server certificate:
+*   subject: CN=localhost
+*   start date: Dec  1 18:15:48 2026 GMT
+*   expire date: Dec  2 18:15:48 2026 GMT
+*   issuer: CN=Milestone1 Local CA
+*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption
+*   Certificate level 1: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption
+*   subjectAltName: "localhost" matches cert's "localhost"
+* OpenSSL verify result: 0
+* SSL certificate verified via OpenSSL.
+* Established connection to 127.0.0.1 (127.0.0.1 port 51375) from 127.0.0.1 port 42680 
+* using HTTP/1.x
+} [5 bytes data]
+> POST /operations/f3b6294815904c8e8ecd1a0aaf7d38a9 HTTP/1.1
+> Host: localhost:33401
+> User-Agent: curl/8.20.0
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 100
+> 
+} [100 bytes data]
+* upload completely sent off: 100 bytes
+{ [5 bytes data]
+< HTTP/1.1 200 OK
+< Content-Type: application/json
+< Content-Length: 138
+< Connection: close
+< 
+{ [138 bytes data]
+* shutting down connection #0
