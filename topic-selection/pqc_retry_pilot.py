@@ -6,6 +6,7 @@ import pathlib
 import re
 import ssl
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -18,8 +19,17 @@ MANIFEST = OUT / 'manifest.json'
 MANIFEST.write_text(json.dumps({'run_id': RUN_ID, 'status': 'running',
     'script_sha256': hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()}, indent=2), encoding='utf-8')
 print('Run directory:', OUT, flush=True)
-CURL = pathlib.Path(r'C:\msys64\usr\bin\curl.exe')
-OPENSSL = pathlib.Path(r'C:\msys64\mingw64\bin\openssl.exe')
+# Direct script execution must also work from an unrelated working directory.
+_search_path = sys.path[:]
+try:
+    sys.path.insert(0, str(ROOT.parent))
+    from pqc_model.toolchain import discover_tool
+finally:
+    sys.path[:] = _search_path
+    del _search_path
+
+CURL = discover_tool('curl')
+OPENSSL = discover_tool('openssl')
 CERT, KEY = OUT / 'cert.pem', OUT / 'key.pem'
 subprocess.run([str(OPENSSL), 'req', '-x509', '-newkey', 'rsa:2048', '-noenc',
                 '-keyout', str(KEY), '-out', str(CERT), '-days', '1', '-subj',

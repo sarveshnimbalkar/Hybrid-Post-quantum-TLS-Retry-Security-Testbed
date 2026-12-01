@@ -13,8 +13,17 @@ import time
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent
-CURL = pathlib.Path(r'C:\msys64\usr\bin\curl.exe')
-OPENSSL = pathlib.Path(r'C:\msys64\mingw64\bin\openssl.exe')
+# Direct script execution must also work from an unrelated working directory.
+_search_path = sys.path[:]
+try:
+    sys.path.insert(0, str(ROOT.parent))
+    from pqc_model.toolchain import discover_tool
+finally:
+    sys.path[:] = _search_path
+    del _search_path
+
+CURL = discover_tool('curl')
+OPENSSL = discover_tool('openssl')
 
 
 def write_json(path, value):
