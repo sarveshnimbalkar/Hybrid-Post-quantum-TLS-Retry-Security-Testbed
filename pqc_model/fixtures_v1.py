@@ -5,6 +5,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
+import re
 from pathlib import Path
 import ssl
 import subprocess
@@ -21,6 +23,46 @@ from .policy import (AttemptConfigV1, OperationContextV1, TransportMappingV1,
 from .tls_server import LocalTLSServer
 
 from .toolchain import CURL, OPENSSL
+
+
+def _runtime_provenance(*, marker_paths=(Path('/.dockerenv'), Path('/run/.containerenv'))):
+    """Measure runtime files; attribute optional host metadata without attesting it."""
+    markers = [str(path) for path in marker_paths if path.is_file()]
+    metadata_path = os.environ.get('PQC_CONTAINER_METADATA')
+    container = {
+        'status': 'container-detected' if markers else 'container-declared' if
+                  metadata_path or os.environ.get('PQC_CONTAINER') else 'not-container-detected',
+        'markers': markers, 'image_id': None, 'repo_digests': [],
+        'identity_source': 'unavailable', 'metadata_sha256': None, 'verified': False,
+        'limitations': 'Marker absence is not proof of native execution; host-supplied image metadata is not attestation or independently bound to this process.'}
+    if metadata_path:
+        try:
+            raw = Path(metadata_path).read_bytes()
+            records = json.loads(raw)
+            if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], dict):
+                raise ValueError('expected one Docker image inspect record')
+            record = records[0]
+            image_id, digests = record.get('Id'), record.get('RepoDigests')
+            if not isinstance(image_id, str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', image_id):
+                raise ValueError('invalid immutable image config ID')
+            if not isinstance(digests, list) or not all(isinstance(d, str) and
+                    re.fullmatch(r'.+@sha256:[0-9a-f]{64}', d) for d in digests):
+                raise ValueError('invalid repository digests')
+            container.update(image_id=image_id, repo_digests=digests,
+                             identity_source='host-supplied-json',
+                             metadata_sha256=hashlib.sha256(raw).hexdigest())
+        except (OSError, ValueError, TypeError) as exc:
+            raise ValueError('invalid configured container metadata') from exc
+    import _ssl
+    files = {'python': Path(sys.executable).resolve(), 'python_ssl_module': Path(_ssl.__file__).resolve()}
+    measured = {}
+    for name, path in files.items():
+        try:
+            measured[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'error': None}
+        except OSError as exc:
+            measured[name] = {'path': str(path), 'sha256': None, 'error': str(exc)}
+    return {**measured, 'container': container,
+            'limitations': 'File hashes identify measured executables/modules and source files, not all loaded shared libraries or an upstream source release.'}
 
 
 def load_wire_module():
@@ -41,7 +83,8 @@ def _environment(curl, openssl, origin):
     sources = list((ROOT / "pqc_model").glob("*.py")) + [ROOT / "topic-selection/pqc_wire.py"]
     return {"binaries": binaries, "python_version": sys.version, "openssl_version": ssl.OPENSSL_VERSION,
             "source_hashes": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                              for p in sources}, "monotonic_origin_ns": origin}
+                              for p in sources}, "monotonic_origin_ns": origin,
+            "runtime_provenance": _runtime_provenance()}
 
 
 class FixtureAllocation:

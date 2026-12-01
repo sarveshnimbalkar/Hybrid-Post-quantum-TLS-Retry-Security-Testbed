@@ -89,7 +89,32 @@ def _event(event, controller=False):
 
 
 def _environment(environment):
-    _keys(environment, "binaries python_version openssl_version source_hashes monotonic_origin_ns")
+    _require(type(environment) is dict, 'invalid environment')
+    fields = "binaries python_version openssl_version source_hashes monotonic_origin_ns"
+    _keys(environment, fields + (' runtime_provenance' if 'runtime_provenance' in environment else ''))
+    if 'runtime_provenance' in environment:
+        runtime = environment['runtime_provenance']
+        _keys(runtime, 'python python_ssl_module container limitations')
+        _require(_str(runtime['limitations']), 'missing provenance limits')
+        for name in ('python', 'python_ssl_module'):
+            binary = runtime[name]
+            _keys(binary, 'path sha256 error')
+            _require(_str(binary['path']) and ((_hash(binary['sha256']) and binary['error'] is None)
+                     or (binary['sha256'] is None and _str(binary['error']))), 'invalid runtime file provenance')
+        container = runtime['container']
+        _keys(container, 'status markers image_id repo_digests identity_source metadata_sha256 verified limitations')
+        _require(container['status'] in ('container-detected', 'container-declared', 'not-container-detected')
+                 and container['verified'] is False and _str(container['limitations']), 'invalid container attribution')
+        _require(type(container['markers']) is list and all(_str(m) for m in container['markers']), 'invalid container markers')
+        _require(type(container['repo_digests']) is list and all(_str(d) and re.fullmatch(r'.+@sha256:[0-9a-f]{64}', d)
+                 for d in container['repo_digests']), 'invalid repository digests')
+        if container['identity_source'] == 'unavailable':
+            _require(container['image_id'] is None and container['metadata_sha256'] is None and
+                     not container['repo_digests'], 'unavailable identity has values')
+        else:
+            _require(container['identity_source'] == 'host-supplied-json' and
+                     _str(container['image_id']) and re.fullmatch(r'sha256:[0-9a-f]{64}', container['image_id'])
+                     and _hash(container['metadata_sha256']), 'invalid image metadata attribution')
     _keys(environment["binaries"], "curl openssl")
     for binary in environment["binaries"].values():
         _keys(binary, "path sha256 version")

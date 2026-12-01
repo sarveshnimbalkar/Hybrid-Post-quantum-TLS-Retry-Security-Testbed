@@ -72,8 +72,21 @@ class ComparisonTests(unittest.TestCase):
             self.assertNotIn('<script>', text)
             self.assertIn('&lt;script&gt;', text)
             self.assertNotIn('href="javascript:', text)
-            self.assertIn((root / 'evidence.json').resolve().as_uri(), text)
+            self.assertIn('href="evidence.json"', text)
             self.assertEqual(json.loads(Path(paths['json']).read_text()), [row])
+
+    def test_report_links_survive_directory_move_and_escape_url_characters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'original'
+            evidence = root / 'case space' / 'evidence#1.json'
+            evidence.parent.mkdir(parents=True)
+            evidence.write_text('{}')
+            paths = render_report([{'evidence_path': str(evidence.resolve())}], root)
+            text = Path(paths['html']).read_text()
+            self.assertIn('href="case%20space/evidence%231.json"', text)
+            moved = root.rename(root.parent / 'moved')
+            self.assertTrue((moved / 'case space' / 'evidence#1.json').is_file())
+            self.assertNotIn('href="file:', text)
 
 
 if __name__ == '__main__':

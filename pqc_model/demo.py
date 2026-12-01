@@ -114,6 +114,8 @@ def run(curl, openssl, output_root):
     cleanup_ok = True
     result = {"status": "inconclusive", "scope": "one serial fresh localhost hybrid TLS request"}
     try:
+        from .fixtures_v1 import _runtime_provenance
+        runtime_provenance = _runtime_provenance()
         operation = Operation.create()
         versions = {}
         for name, binary, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
@@ -127,7 +129,8 @@ def run(curl, openssl, output_root):
         hashes = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
         result.update(operation_id=operation.operation_id, payload_sha256=operation.payload_sha256,
                       environment={**versions, "python": sys.version, "python_executable": sys.executable,
-                                   "server_openssl": ssl.OPENSSL_VERSION}, source_sha256=hashes)
+                                   "server_openssl": ssl.OPENSSL_VERSION,
+                                   "runtime_provenance": runtime_provenance}, source_sha256=hashes)
         ca, cert, key = make_certificates(openssl, output)
         server = LocalTLSServer(cert, key, operation)
         server.start()

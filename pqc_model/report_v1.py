@@ -10,6 +10,7 @@ import copy
 import html
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from .evidence_v1 import validate_bundle, GROUP_IDS, _ordered, _uuid
 from .policy import canonical_hash
@@ -69,7 +70,10 @@ def render_report(results, output):
             path = path.resolve()
             label = html.escape(str(raw_path))
             if path.is_file():
-                links.append('<a href="' + html.escape(path.as_uri(), quote=True) + '">' + label + '</a>')
+                # Keep evidence links usable when the report tree is moved.
+                href = (quote(path.relative_to(output).as_posix(), safe='/')
+                        if path.is_relative_to(output) else path.as_uri())
+                links.append('<a href="' + html.escape(href, quote=True) + '">' + label + '</a>')
             else:
                 links.append(label + " (unavailable)")
         # Explicit columns preserve the distinction between a prediction and

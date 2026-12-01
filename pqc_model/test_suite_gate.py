@@ -1,11 +1,34 @@
 """Exercise strict acceptance using actual unittest outcomes."""
 import io
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from scripts.check_suite import campaign_ok, run_suite
 
 
 class GateTests(unittest.TestCase):
+    def test_legacy_cli_runs_tests_and_rejects_skips(self):
+        # A missing legacy-discovery branch must not silently omit these tests.
+        script = Path(__file__).resolve().parents[1] / 'scripts/check_suite.py'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'scripts').mkdir()
+            runner = root / 'scripts/check_suite.py'
+            runner.write_bytes(script.read_bytes())
+            legacy = root / 'topic-selection'
+            legacy.mkdir()
+            for body, expected in (("self.assertTrue(True)", 0), ("self.skipTest('tool absent')", 1)):
+                with self.subTest(body=body):
+                    (legacy / 'test_control.py').write_text(
+                        'import unittest\nclass Control(unittest.TestCase):\n'
+                        '    def test_control(self):\n        ' + body + '\n')
+                    result = subprocess.run([sys.executable, '-B', str(runner), '--legacy'],
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode, expected, result.stderr)
+
     def outcome(self, method):
         class Sample(unittest.TestCase):
             def runTest(self):

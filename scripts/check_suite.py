@@ -23,14 +23,19 @@ def campaign_ok(summary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--campaign', type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--campaign', type=Path)
+    mode.add_argument('--legacy', action='store_true', help='Run the legacy test scope with the same strict gate')
     args = parser.parse_args()
     if args.campaign:
         summary = json.loads(args.campaign.read_text(encoding='utf-8'))
         accepted = campaign_ok(summary)
         print(json.dumps({'accepted': accepted, 'summary': summary}, indent=2))
         return int(not accepted)
-    suite = unittest.defaultTestLoader.discover(str(ROOT / 'pqc_model'), top_level_dir=str(ROOT))
+    if args.legacy:
+        suite = unittest.defaultTestLoader.discover(str(ROOT / 'topic-selection'))
+    else:
+        suite = unittest.defaultTestLoader.discover(str(ROOT / 'pqc_model'), top_level_dir=str(ROOT))
     return run_suite(suite)
 
 
