@@ -24,6 +24,12 @@ The build checks Python's loaded SSL version and explicit X25519 group selection
 
 ## Native Windows or Linux
 
+New configured runs preserve their exact host-supplied image metadata in
+`container-image.raw.json` within each operation directory, including operations
+blocked before sending. Its hash is retained in the evidence manifest. Later Make
+invocations can replace the shared inspect file without discarding old snapshots.
+The committed sample retains its explicitly identified earlier source format.
+
 Use a Python runtime whose SSL library supports the tested hybrid group, and an OpenSSL-backed curl >=8.13.0. Set `PQC_CURL` and `PQC_OPENSSL` to explicit executable paths, or allow PATH discovery. A Python interpreter with an older SSL backend can fail live controls even when curl supports hybrid TLS. Merely loading a newer SSL library into an interpreter built with older headers is insufficient evidence of API compatibility; use the matched container build or verify the native live controls.
 
 ```sh

@@ -4,6 +4,12 @@
 
 `config(groups=None)` returns `AttemptConfigV1`; `collect_bundle(allocation, raw_client, requested_groups, planned_ns)` normalizes client, server and wire data after attempt cleanup. It records binary versions/hashes, Python/OpenSSL versions, source hashes and available artifacts. Private certificate key files are excluded from its artifact manifest, although disposable keys remain in the local setup directory.
 
+Configured container metadata is copied once into `container-image.raw.json` in
+the unique output directory and retained in the artifact manifest. Missing client
+logs have null paths and unavailable entries; write-failed partial files retain
+their measured hash, partial state and diagnostic reason. These states survive
+later attempts. Parsed client metadata remains in the raw client-result JSON.
+
 `run_fixture(output, *, allow_classical=False, classical_only=False, curl=CURL, openssl=OPENSSL)` runs one real attempt into a new directory and persists `evidence.json` and `verdict.json`. Setup/normalization errors preserve available snapshots in `fixture-error.json` and raise. They do not become PASS. `load_wire_module()` loads the historical [pqc_wire.py](../../topic-selection/pqc_wire.py) observer without editing it.
 
 Before enumerating the artifact manifest, `collect_bundle` atomically writes

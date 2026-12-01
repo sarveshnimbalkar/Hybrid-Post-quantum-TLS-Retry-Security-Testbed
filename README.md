@@ -21,6 +21,9 @@ Inspect the [recorded container sample](examples/phase1-container/README.md),
 
 New to the project? Read the [simple explanation and quick start](README_SIMPLE.md).
 
+The [latest independent audit and repairs](docs/audit-25fa983/README.md) records
+three confirmed issues and fresh Windows verification (161 model + 22 legacy tests).
+
 For current Windows/Linux verification and container limitations, read the
 [portable runner status](docs/PHASE1_STATUS.md).
 The subsequent [Phase 0 recheck](docs/PHASE0_RESOLUTION.md) records the residual
