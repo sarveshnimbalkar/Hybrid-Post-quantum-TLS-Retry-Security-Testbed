@@ -115,7 +115,7 @@ def run(curl, openssl, output_root):
     result = {"status": "inconclusive", "scope": "one serial fresh localhost hybrid TLS request"}
     try:
         from .fixtures_v1 import _runtime_provenance
-        runtime_provenance = _runtime_provenance()
+        runtime_provenance = _runtime_provenance(metadata_output=output / 'container-image.raw.json')
         operation = Operation.create()
         versions = {}
         for name, binary, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):

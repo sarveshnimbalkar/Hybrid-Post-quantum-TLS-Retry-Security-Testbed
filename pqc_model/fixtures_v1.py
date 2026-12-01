@@ -25,7 +25,8 @@ from .tls_server import LocalTLSServer
 from .toolchain import CURL, OPENSSL
 
 
-def _runtime_provenance(*, marker_paths=(Path('/.dockerenv'), Path('/run/.containerenv'))):
+def _runtime_provenance(*, marker_paths=(Path('/.dockerenv'), Path('/run/.containerenv')),
+                        metadata_output=None):
     """Measure runtime files; attribute optional host metadata without attesting it."""
     markers = [str(path) for path in marker_paths if path.is_file()]
     metadata_path = os.environ.get('PQC_CONTAINER_METADATA')
@@ -51,6 +52,11 @@ def _runtime_provenance(*, marker_paths=(Path('/.dockerenv'), Path('/run/.contai
             container.update(image_id=image_id, repo_digests=digests,
                              identity_source='host-supplied-json',
                              metadata_sha256=hashlib.sha256(raw).hexdigest())
+            if metadata_output is not None:
+                # The shared inspect file is replaced by later Make invocations.
+                # Preserve the exact measured bytes inside this unique run.
+                with Path(metadata_output).open('xb') as snapshot:
+                    snapshot.write(raw)
         except (OSError, ValueError, TypeError) as exc:
             raise ValueError('invalid configured container metadata') from exc
     import _ssl
@@ -73,7 +79,7 @@ def load_wire_module():
     return module
 
 
-def _environment(curl, openssl, origin):
+def _environment(curl, openssl, origin, *, metadata_output=None):
     binaries = {}
     for name, path, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
         result = subprocess.run([str(path), flag], capture_output=True, text=True, timeout=5)
@@ -84,7 +90,7 @@ def _environment(curl, openssl, origin):
     return {"binaries": binaries, "python_version": sys.version, "openssl_version": ssl.OPENSSL_VERSION,
             "source_hashes": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sources}, "monotonic_origin_ns": origin,
-            "runtime_provenance": _runtime_provenance()}
+            "runtime_provenance": _runtime_provenance(metadata_output=metadata_output)}
 
 
 class FixtureAllocation:
@@ -110,7 +116,8 @@ class FixtureAllocation:
         self.cleanup_ok = True
         self.errors = []
         try:
-            self.environment = _environment(self.curl, self.openssl, self.origin)
+            self.environment = _environment(self.curl, self.openssl, self.origin,
+                metadata_output=self.output / 'container-image.raw.json')
             setup = self.output / "setup"
             setup.mkdir()
             ca, cert, key = make_certificates(self.openssl, setup)
@@ -208,7 +215,8 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
                    for g in raw_client["groups"]],
         "certificate_result": certificate, "http_status": http_status if http_status else None,
         "ssl_verify_result": metadata.get("ssl_verify_result"), "ack": raw_client["response"],
-        "stdout_path": f"{attempt_dir}/client.metadata.log", "stderr_path": f"{attempt_dir}/client.stderr.log"}
+        "stdout_path": f"{attempt_dir}/client.metadata.log" if (allocation.output / attempt_dir / "client.metadata.log").is_file() else None,
+        "stderr_path": f"{attempt_dir}/client.stderr.log" if log.is_file() else None}
     server, wire = allocation.server.capture_snapshot(), _wire_snapshot(allocation)
     # Normalized v1 intentionally has a fixed field set. Retain the producer's
     # extra diagnostics separately, after cleanup and before hashing artifacts.
@@ -238,6 +246,31 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
                  "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "reason": None}
                 for p in sorted(allocation.output.rglob("*"))
                 if p.is_file() and not p.name.endswith("-key.pem") and p.name not in derived]
+    # Preserve incomplete diagnostics across accumulated attempts. The raw
+    # client result retains parsed metadata even when writing its raw log failed.
+    for previous in range(1, ordinal + 1):
+        directory = allocation.output / f"attempt-{previous}"
+        if not directory.is_dir():
+            continue
+        diagnostics = raw_client if previous == ordinal else {}
+        if previous != ordinal:
+            try:
+                diagnostics = json.loads((allocation.output / f"client-{previous}.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                pass
+        for filename in ("client.metadata.log", "client.stderr.log"):
+            path = directory / filename
+            errors = [error for error in diagnostics.get("diagnostic_errors", [])
+                      if error.startswith(filename + ":")]
+            if path.is_file():
+                if errors:
+                    artifact = next(entry for entry in manifest
+                                    if entry["path"] == path.relative_to(allocation.output).as_posix())
+                    artifact.update(state="partial", reason="; ".join(errors))
+                continue
+            manifest.append({"path": path.relative_to(allocation.output).as_posix(),
+                             "state": "unavailable", "sha256": None,
+                             "reason": "; ".join(errors) or "Client diagnostic log unavailable"})
     return {"schema": "evidence/v1", "run_id": allocation.run_id,
         "operation": dict(allocation.context.record), "policy": allocation.policy, "registry": allocation.registry,
         "environment": allocation.environment, "attempts": [attempt], "controller_events": journal,

@@ -1,5 +1,6 @@
 """Bounded operation execution; request receipt, never mere error, gates resend."""
 import copy
+import hashlib
 import argparse
 import json
 from pathlib import Path
@@ -136,10 +137,15 @@ def _run_operation(spec, services, approval_provider=None):
                 endpoint_id = candidate["endpoint_id"]
         if bundle is None:
             # Pre-invocation policy refusal has no invented network evidence.
+            # Runtime attribution still exists even when no transfer starts.
+            metadata = services.output / 'container-image.raw.json'
+            artifacts = ([{'path': metadata.name, 'state': 'present',
+                'sha256': hashlib.sha256(metadata.read_bytes()).hexdigest(), 'reason': None}]
+                if metadata.is_file() else [])
             bundle = {"schema": "evidence/v1", "run_id": services.run_id,
                 "operation": json.loads(json.dumps(dict(services.context.record), default=list)),
                 "policy": services.policy, "registry": services.registry, "environment": services.environment,
-                "attempts": attempts, "controller_events": journal, "artifact_manifest": [], "cleanup_ok": services.cleanup_ok}
+                "attempts": attempts, "controller_events": journal, "artifact_manifest": artifacts, "cleanup_ok": services.cleanup_ok}
         bundle.update(attempts=attempts, controller_events=journal)
     except Exception as exc:
         error = {"error": repr(exc), "attempts": attempts, "controller_events": journal}

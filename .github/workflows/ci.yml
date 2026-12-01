@@ -38,19 +38,32 @@ jobs:
       - name: Compare repeated verdict tables
         run: |
           python3 - <<'PY'
-          import json
-          from pathlib import Path
+          import hashlib, json
+          from pathlib import Path, PurePosixPath
           runs = sorted(Path('artifacts/demo').glob('*/results.json'))
           assert len(runs) == 2, f'Expected two preserved demo runs, found {len(runs)}'
           tables = []
+          metadata_snapshots = 0
           for run in runs:
               rows = json.loads(run.read_text())
+              for row in rows:
+                  relative = PurePosixPath(row['evidence_path']).relative_to('/workspace/artifacts')
+                  evidence = Path('artifacts') / relative.as_posix()
+                  bundle = json.loads(evidence.read_text())
+                  metadata = evidence.parent / 'container-image.raw.json'
+                  digest = hashlib.sha256(metadata.read_bytes()).hexdigest()
+                  container = bundle['environment']['runtime_provenance']['container']
+                  assert digest == container['metadata_sha256'], 'Per-run image metadata hash mismatch'
+                  assert json.loads(metadata.read_text())[0]['Id'] == container['image_id']
+                  entry = next(a for a in bundle['artifact_manifest'] if a['path'] == metadata.name)
+                  assert entry['state'] == 'present' and entry['sha256'] == digest
+                  metadata_snapshots += 1
               tables.append(sorted((r['case_id'], r['arm'], r['execution'],
                   *(r['observed'][k] for k in ('safety', 'completion', 'delivery'))) for r in rows))
           assert tables[0] == tables[1], 'Repeated demo verdicts differ'
           Path('artifacts/reproduction-check.json').write_text(json.dumps(
               {'runs': [str(p.parent) for p in runs], 'rows_each': len(tables[0]),
-               'verdict_tables_equal': True}, indent=2) + '\n')
+               'verdict_tables_equal': True, 'metadata_snapshots_verified': metadata_snapshots}, indent=2) + '\n')
           print('Repeated demo verdict tables match:', len(tables[0]), 'rows each')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

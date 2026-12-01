@@ -10,6 +10,43 @@ from . import fixtures_v1
 
 
 class ProvenanceTests(unittest.TestCase):
+    def test_policy_block_retains_image_metadata_in_artifact_manifest(self):
+        from .controller import run_operation
+        from .toolchain import CURL, OPENSSL
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            metadata = root / 'shared-image.json'
+            metadata.write_text(json.dumps([{'Id': 'sha256:' + 'a' * 64, 'RepoDigests': []}]))
+            with patch.dict('os.environ', {'PQC_CONTAINER_METADATA': str(metadata)}):
+                services = fixtures_v1.OperationServices(root / 'blocked', max_attempts=1,
+                                                        curl=CURL, openssl=OPENSSL)
+                result = run_operation({'tokens': ['CS'], 'arm': 'guarded-v1'}, services)
+            self.assertEqual(result['verdict']['completion'], 'blocked')
+            manifest = {item['path']: item for item in result['bundle']['artifact_manifest']}
+            self.assertIn('container-image.raw.json', manifest)
+            self.assertEqual(manifest['container-image.raw.json']['sha256'],
+                             hashlib.sha256(metadata.read_bytes()).hexdigest())
+
+    def test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced(self):
+        from .toolchain import CURL, OPENSSL
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            metadata = root / 'shared-image.json'
+            for index, image in enumerate(('a', 'b')):
+                raw = json.dumps([{'Id': 'sha256:' + image * 64, 'RepoDigests': []}]).encode()
+                metadata.write_bytes(raw)
+                output = root / f'run-{index}'
+                with patch.dict('os.environ', {'PQC_CONTAINER_METADATA': str(metadata)}):
+                    fixtures_v1.run_fixture(output, curl=CURL, openssl=OPENSSL)
+                snapshot = output / 'container-image.raw.json'
+                self.assertTrue(snapshot.is_file(), 'Run lost its original Docker inspect metadata')
+                self.assertEqual(snapshot.read_bytes(), raw)
+                bundle = json.loads((output / 'evidence.json').read_text())
+                entry = next(a for a in bundle['artifact_manifest'] if a['path'] == snapshot.name)
+                self.assertEqual(entry['sha256'], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(bundle['environment']['runtime_provenance']['container']['metadata_sha256'], entry['sha256'])
+            self.assertNotEqual((root / 'run-0/container-image.raw.json').read_bytes(), metadata.read_bytes())
+
     def test_native_runtime_explicitly_records_detection_limits(self):
         # Missing container attribution must not be mistaken for an image identity.
         with patch.dict('os.environ', {}, clear=True):

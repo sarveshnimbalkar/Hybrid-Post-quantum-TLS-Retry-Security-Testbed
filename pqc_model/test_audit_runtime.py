@@ -109,6 +109,59 @@ class RuntimeAuditTests(unittest.TestCase):
 
 @unittest.skipUnless(CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable")
 class OwnedPayloadLiveTests(unittest.TestCase):
+    def test_partial_metadata_log_retains_diagnostic_reason_across_retry(self):
+        from .controller import run_operation
+        original_write = Path.write_text
+
+        def partial_metadata(path, content, *args, **kwargs):
+            if path.name == "client.metadata.log" and path.parent.name == "attempt-1":
+                original_write(path, content[:12], *args, **kwargs)
+                raise OSError("seeded partial metadata persistence failure")
+            return original_write(path, content, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as folder:
+            services = OperationServices(Path(folder) / "run", max_attempts=2)
+            with mock.patch.object(Path, "write_text", partial_metadata):
+                result = run_operation({"tokens": ["HR", "HS"]}, services)
+            raw = json.loads((services.output / "client-1.json").read_text())
+            client = result["bundle"]["attempts"][0]["client"]
+            self.assertIsNotNone(client["stdout_path"])
+            artifacts = {a["path"]: a for a in result["bundle"]["artifact_manifest"]}
+            partial = artifacts[client["stdout_path"]]
+            self.assertEqual(partial["state"], "partial")
+            import hashlib
+            self.assertEqual(partial["sha256"], hashlib.sha256(
+                (services.output / client["stdout_path"]).read_bytes()).hexdigest())
+            self.assertIn(raw["diagnostic_errors"][0], partial["reason"])
+            self.assertEqual(result["verdict"]["safety"], "PASS")
+            self.assertEqual(result["verdict"]["completion"], "completed")
+
+    def test_missing_metadata_log_has_explicit_availability_without_dangling_path(self):
+        from .controller import run_operation
+        original_write = Path.write_text
+
+        def fail_metadata(path, *args, **kwargs):
+            if path.name == "client.metadata.log":
+                raise OSError("seeded metadata persistence failure")
+            return original_write(path, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as folder:
+            services = OperationServices(Path(folder) / "run", max_attempts=1)
+            with mock.patch.object(Path, "write_text", fail_metadata):
+                result = run_operation({"tokens": ["HS"]}, services)
+            raw = json.loads((services.output / "client-1.json").read_text())
+            self.assertTrue(raw["diagnostic_errors"])
+            client = result["bundle"]["attempts"][0]["client"]
+            self.assertIsNone(client["stdout_path"])
+            self.assertTrue((services.output / client["stderr_path"]).is_file())
+            artifacts = {a["path"]: a for a in result["bundle"]["artifact_manifest"]}
+            missing = artifacts["attempt-1/client.metadata.log"]
+            self.assertEqual(missing["state"], "unavailable")
+            self.assertIsNone(missing["sha256"])
+            self.assertIn(raw["diagnostic_errors"][0], missing["reason"])
+            self.assertEqual(result["verdict"]["safety"], "PASS")
+            self.assertEqual(result["verdict"]["completion"], "completed")
+
     def test_nul_public_attempt_rejected_before_version_or_transfer_child(self):
         operation = Operation(Operation.create().operation_id, b"before\0after")
         with tempfile.TemporaryDirectory() as folder:
