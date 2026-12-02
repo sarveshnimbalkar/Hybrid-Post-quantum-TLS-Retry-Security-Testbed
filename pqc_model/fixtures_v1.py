@@ -100,7 +100,7 @@ class FixtureAllocation:
     that the relay actually points to the authorized local target.
     """
     def __init__(self, output, *, allow_classical=False, classical_only=False,
-                 curl=CURL, openssl=OPENSSL, operation=None):
+                 curl=CURL, openssl=OPENSSL, operation=None, server_factory=LocalTLSServer):
         self.output, self.curl, self.openssl = Path(output).resolve(), Path(curl).resolve(), Path(openssl).resolve()
         self.output.mkdir(parents=True, exist_ok=False)
         self.run_id = uuid.uuid4().hex
@@ -122,7 +122,7 @@ class FixtureAllocation:
             setup.mkdir()
             ca, cert, key = make_certificates(self.openssl, setup)
             self.policy = make_policy(allow_classical=allow_classical)
-            self.server = LocalTLSServer(cert, key, self.operation, classical_only=classical_only,
+            self.server = server_factory(cert, key, self.operation, classical_only=classical_only,
                 capture_plaintext=True, attempt_id=self.attempt_id, run_id=self.run_id)
             self.endpoint = {"endpoint_id": "primary", "priority": 0, "role": "primary",
                 "hostname": "localhost", "address": "127.0.0.1", "port": self.server.server_port,
@@ -327,7 +327,7 @@ class OperationServices(FixtureAllocation):
             raise ValueError("previous resource cleanup failed; operation cannot resume")
         if ordinal != self._next_ordinal or ordinal > self.policy["max_attempts"]:
             raise ValueError("attempt order or bound violated")
-        if ordinal > 1 and not self._verified_zero:
+        if ordinal > 1 and not self._can_resume():
             raise ValueError("previous receipt is positive or uncertain")
         if endpoint_id != "primary" and not self._backup_authorized:
             raise ValueError("backup requires consumed operation-bound approval")
@@ -338,11 +338,16 @@ class OperationServices(FixtureAllocation):
         self.attempt_id = f"{self.operation.operation_id}:{ordinal}"
         self.server.begin_attempt(self.attempt_id)
         self._used = False
-        self.relay = FaultRelay(self.server.server_port, attempt_id=self.attempt_id, fault_spec=fault)
+        relay_factory = getattr(self, 'relay_factory', FaultRelay)
+        self.relay = relay_factory(self.server.server_port, attempt_id=self.attempt_id, fault_spec=fault)
         self.relay.start()
         self.mapping = TransportMappingV1(self.run_id, self.operation.operation_id, self.attempt_id,
             endpoint_id, "127.0.0.1", self.server.server_port, "127.0.0.1", self.relay.port,
             self.instance_id, _allocator_capability=self)
+
+    def _can_resume(self):
+        """Production v1 permits continuation only after verified zero receipt."""
+        return self._verified_zero
 
     def config(self, groups=None):
         ordinal = self.attempt_id.rsplit(":", 1)[1]

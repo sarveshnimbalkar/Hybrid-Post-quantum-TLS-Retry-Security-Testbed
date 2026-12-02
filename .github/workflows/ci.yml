@@ -66,6 +66,13 @@ jobs:
                'verdict_tables_equal': True, 'metadata_snapshots_verified': metadata_snapshots}, indent=2) + '\n')
           print('Repeated demo verdict tables match:', len(tables[0]), 'rows each')
           PY
+      - name: Phase 2 model-extension smoke
+        run: |
+          set +e
+          make demo-v2 > artifacts/campaign-v2.txt 2>&1
+          status=$?
+          cat artifacts/campaign-v2.txt
+          exit "$status"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

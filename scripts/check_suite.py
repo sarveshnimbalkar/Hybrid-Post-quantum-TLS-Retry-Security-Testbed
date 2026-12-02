@@ -15,10 +15,21 @@ def run_suite(suite, *, stream=None):
 
 
 def campaign_ok(summary):
+    if type(summary) is not dict:
+        return False
+    schema = summary.get('schema')
+    if schema == 'campaign-summary/v2':
+        keys = ('execution_failures', 'model_mismatches', 'inconclusive_rows')
+        if (summary.get('observer_comparison') != 'not_performed_v2'
+                or 'observer_disagreements' in summary):
+            return False
+    elif schema in (None, 'campaign-summary/v1'):
+        keys = ('execution_failures', 'model_mismatches', 'observer_disagreements')
+    else:
+        return False
     return (summary.get('status') == 'completed'
             and type(summary.get('rows')) is int and summary['rows'] > 0
-            and all(type(summary.get(key)) is int and summary[key] == 0
-                    for key in ('execution_failures', 'model_mismatches', 'observer_disagreements')))
+            and all(type(summary.get(key)) is int and summary[key] == 0 for key in keys))
 
 
 def main():

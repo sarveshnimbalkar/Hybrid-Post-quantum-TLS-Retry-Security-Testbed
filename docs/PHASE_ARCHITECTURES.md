@@ -1,0 +1,287 @@
+# System architecture of every phase
+
+This guide follows the original improvement plan's **Phases 0–7**. These are
+different from the older `P1`–`P4` component/milestone labels in the working-model
+README. A phase is a stage of the research project, not another deployed service.
+Phases build on the same synthetic loopback testbed. Retained verification records
+describe their identified source snapshots; they do not certify later local repairs.
+
+The diagrams distinguish existing source from proposed work. Current status comes
+from the linked source and retained phase records; this documentation change did
+not rerun TLS experiments or verify the latest remote CI status. Future boxes are
+responsibilities to implement, not claims that new modules already exist.
+
+| Phase | Purpose | Status supported by this checkout |
+| --- | --- | --- |
+| 0 | Establish the baseline and preserve failures | Historical baseline and subsequent rechecks recorded; complete source-read coverage remains limited |
+| 1 | Make the existing experiment reproducible | Runner implemented; an identified earlier Linux/Docker/CI run and sample are recorded |
+| 2 | Extend the finite model and live controls | Local implementation and native Windows/Kali verification recorded; v2 Docker/CI acceptance pending |
+| 3 | Measure real client retry configurations | Proposed; current live arms still use one curl/OpenSSL stack family |
+| 4 | Compare independent observers and establish rigor | Proposed; v2 explicitly records observer comparison as not performed |
+| 5 | Consolidate engineering and documentation | Proposed as a full phase; individual infrastructure/docs already exist |
+| 6 | Produce the evidence-backed paper | Proposed and conditional on experiments and human full-text review |
+| 7 | Package the benchmark and practitioner outputs | Proposed; no upstream or publication outcome is claimed |
+
+## Phase 0 — baseline and safety net
+
+**Architecture:** inspect the existing system and run its tests before changing
+it. The test runner exercises operation/policy binding, the controller, curl,
+the local fault relay/server and evidence assessors. Logs and environment records
+flow into the baseline report; failures remain evidence for portability repairs.
+This phase adds an audit trail around the original system rather than a new TLS
+path. [Baseline](BASELINE.md), [source coverage](PHASE0_SOURCE_COVERAGE.md) and
+[resolution/rechecks](PHASE0_RESOLUTION.md) explain the historical scope.
+
+```mermaid
+flowchart TB
+    accTitle: Phase zero baseline architecture
+    accDescr: Source inspection and existing tests produce preserved environment records and failures, which inform the baseline and repair list.
+    source["Existing source and tests"] --> inspect["Source and documentation inspection"]
+    source --> tests["Existing test suites"]
+    tests --> system["Controller, curl, relay, local TLS server and assessors"]
+    system --> records["Actual logs, environment and failures"]
+    inspect --> baseline["Baseline report and unresolved gaps"]
+    records --> baseline
+    baseline --> repairs["Inputs to reproducibility repairs"]
+```
+
+The original 127-versus-97 count conflict is resolved in the historical baseline;
+that historical count is not the current suite size. Baseline failures and later
+successful runs refer to different source/environment snapshots.
+
+## Phase 1 — reproducibility
+
+**Architecture:** Make and Compose start one isolated container containing the
+whole loopback experiment. The Dockerfile builds pinned Python, OpenSSL and curl
+sources; runtime toolchain discovery checks the actual backend. Within that
+container, `evaluate_v1.py` enumerates scenarios and freezes predictions before
+the controller executes them. Client results, relay observations and server
+plaintext reads become evidence, assessments and reports. CI calls the public
+commands and strict gates; an exported sample makes one recorded run inspectable.
+These are components within one runner, not separately networked containers.
+
+```mermaid
+flowchart TB
+    accTitle: Phase one reproducible runner architecture
+    accDescr: Make or CI launches an isolated pinned container. Frozen predictions and live loopback evidence meet only at the comparison and reporting stage.
+    entry["Make commands or GitHub Actions"] --> container["Dockerfile and compose.yaml: isolated runner"]
+    container --> evaluator["evaluate_v1.py: enumerate and freeze predictions"]
+    evaluator --> controller["controller.py and fixtures_v1.py"]
+    controller --> live["client.py: curl to fault_proxy.py to tls_server.py"]
+    live --> evidence["Client, wire and pre-parser plaintext evidence"]
+    evidence --> assess["evidence_v1.py and report_v1.py assessments"]
+    assess --> comparison["Model comparison, JSON and HTML reports"]
+    evaluator -->|"frozen predictions"| comparison
+    comparison --> gate["scripts/check_suite.py and preserved sample"]
+```
+
+The two v1 assessments share helpers and witness assumptions; they are not
+independent observers. Runtime provenance records versions, hashes and supplied
+image identity, with attribution limits. See [Phase 1 status](PHASE1_STATUS.md),
+[reproduction](REPRODUCIBILITY.md), [isolation](FIREWALL.md),
+[toolchain source](../pqc_model/toolchain.py) and the
+[recorded container sample](../examples/phase1-container/README.md).
+
+## Phase 2 — model extension
+
+**Architecture:** a pure prediction path and a live execution path receive the
+same selected case, policy and arm. `generator_v2.py` supplies bounded token
+sequences, capability profiles and ordered-offer profiles. `model_v2.py` predicts
+them without importing the runtime. `evaluate_v2.py` writes and hashes the selected
+manifest before calling `runtime_v2.py`. The runtime reuses the established curl,
+fixture and receipt boundary while adding capability transitions, real HTTP 503
+responses and the HRR-aware relay. Predictions never feed the assessor.
+
+```mermaid
+flowchart TB
+    accTitle: Phase two model and execution architecture
+    accDescr: A common case feeds independent prediction and live execution paths. Evidence alone feeds assessment, and frozen predictions are compared afterwards.
+    cases["generator_v2.py: tokens, capability and offer profiles"] --> model["model_v2.py: pure predictions"]
+    model --> manifest["evaluate_v2.py: freeze and hash manifest"]
+    manifest --> runtime["runtime_v2.py: run selected case, policy and arm"]
+    runtime --> live["curl, V2Relay and Phase2TLSServer"]
+    live --> evidence["ClientHello and HRR observations, receipts and journals"]
+    evidence --> assessor["evidence_v2.py: observed verdict"]
+    assessor --> compare["evaluate_v2.py: compare predictions and observations"]
+    manifest -->|"expected values only here"| compare
+    compare --> report["Summary, results and report_v1.py HTML"]
+```
+
+H/C mean `X25519MLKEM768`/`X25519`. Eight tokens combine those groups with
+success, ClientHello reset, final ServerHello-flight drop or HTTP 503. Capability
+profiles are stable-both, hybrid-off and hybrid-on; transitions count accepted TCP
+connections, including failed handshakes. HRR is a legitimate path within one
+connection, represented through ordered group offers and observed ClientHellos.
+Plaintext is counted before HTTP parsing, so partial receipt survives a failed
+request or response.
+
+Four implemented arms are `guarded-v2`, `seeded-unguarded-v2`, `fail-stop-v2`
+and `http503-reference-v2`. The seeded arm deliberately bypasses group membership
+as a positive control. The separate 503 reference can retry after verified
+receipt and expose duplicate delivery; ordinary guarded execution stops there.
+Safety, completion and delivery are separate outputs.
+
+The [v2 model guide](model/README_V2.md) defines pruning, bounds and frozen
+[cases](../pqc_model/testdata/v2/cases.json)/
+[prediction digest manifest](../pqc_model/testdata/v2/expected.json).
+[Phase 2 status](PHASE2_STATUS.md) records native verification and the limited
+smoke scope: the full bounded population has not been run live. The implementation
+does not provide independent observer comparison; summaries say
+`not_performed_v2`. `make demo-v2` selects the v2 smoke;
+`make demo` and `make campaign` still select the v1 evaluator.
+
+## Phase 3 — real client arms
+
+**Proposed architecture:** retain the matched scenario/policy/request framework
+and replace the main scripted comparison with named, pinned real configurations.
+Candidate arms are stock curl, curl retry options, a wrapper that changes groups,
+and at least two clients using additional independent TLS stacks. Go, Python,
+Java and Node are candidates in the plan, not implemented adapters in this
+checkout. Each candidate must first demonstrate group control and negotiated-group
+observation; wrappers sharing the same TLS library do not add independent stacks.
+
+```mermaid
+flowchart TB
+    accTitle: Proposed phase three client architecture
+    accDescr: Candidate clients pass capability checks before named configurations run matched scenarios. Preregistered predictions are compared with recorded outcomes.
+    candidates["Candidate client versions and configurations"] --> gate["Verify group control, observation and stack independence"]
+    gate --> matrix["Eligible configuration and stack matrix"]
+    matrix --> freeze["Freeze and commit client predictions before runs"]
+    freeze --> scenarios["Matched policy, request bytes, sequence and server behavior"]
+    scenarios --> clients["Stock curl, retry options, changing-group wrapper and extra stacks"]
+    clients --> evidence["Per-operation and per-attempt execution evidence"]
+    evidence --> results["Observed outcome matrix and prediction mismatches"]
+    freeze -->|"comparison only"| results
+    controls["Labelled seeded and policy-preserving controls"] --> evidence
+```
+
+The acceptance target is at least three independent stacks and six configurations,
+with a measured result that is not determined by a seeded fallback. This target
+is not yet met. Each execution uses a matched scenario, not the same TLS session.
+The existing [client adapter](../pqc_model/client.py) and
+[v2 runtime](../pqc_model/runtime_v2.py) are the starting point; an integration
+design for additional adapters still has to be implemented.
+
+## Phase 4 — independent observers and rigor
+
+**Proposed architecture:** preserve one evidence recording per execution and give
+identical evidence to each checker. Add independently written wire extraction
+using tshark or Scapy; test prior-art analyzers only when obtainable and compatible.
+Compare operation checking with per-connection checking both with and without
+request linkage. Controlled evidence removal measures which fields are necessary;
+mutation tests measure whether tests catch weakened classifiers. Neither exercise
+should silently convert missing evidence to PASS.
+
+```mermaid
+flowchart TB
+    accTitle: Proposed phase four observer architecture
+    accDescr: Repeated preregistered executions produce identical checker inputs. Observer comparisons, evidence ablation, classifier mutation and model mismatches inform the evidence specification.
+    prereg["Signed or tagged preregistration before full campaign"] --> runs["Matched sequences, 30 repetitions each and cost measurements"]
+    runs --> recording["Frozen wire, client, receipt and linkage evidence"]
+    recording --> operation["Operation-level checker"]
+    recording --> connection["Per-connection checker with and without linkage"]
+    recording --> independent["Independent wire checker and obtainable prior-art analyzers"]
+    operation --> analysis["False-safe, false-violation, inconclusive and mismatch analysis"]
+    connection --> analysis
+    independent --> analysis
+    probes["Evidence ablation and classifier mutation tests"] --> analysis
+    analysis --> specification["Minimal evidence specification, confidence intervals and cost"]
+```
+
+This phase targets RQ2 and RQ4, with a short RQ3 control-cost analysis. It must report
+flake rates, confidence intervals, mutation kill rate and causes of model/reality
+mismatches. Deterministic fault triggers do not imply deterministic OS timing.
+The plan names the arXiv 2605.02978 analyzer and IEEE verifier as candidates;
+availability, input compatibility and actual execution remain unverified here.
+The current [v2 assessor](../pqc_model/evidence_v2.py) imports v1 witness helpers,
+so it does not satisfy this independence requirement. A timeline is justified
+only if a real measured violation exists.
+
+## Phase 5 — engineering quality
+
+**Proposed architecture:** reorganize the existing repository around the research
+core, while retaining tests and provenance. Move legacy pilots into an archive
+and peripheral recovery work into `contrib/` or an appendix. Add scenario extension
+guidance, contributor/release metadata, a license, consistent documentation and
+limitations, plus formatting/lint/type checks in CI. These are intended repository
+boundaries; the moves and full checklist are not complete in this checkout.
+
+```mermaid
+flowchart TB
+    accTitle: Proposed phase five repository architecture
+    accDescr: The existing repository is organized around the experiment core, with archived pilots and peripheral recovery separated. Documentation and CI support reviewed releases.
+    repo["Existing research repository"] --> core["Experiment core and scenario extension interface"]
+    repo --> archive["Archive legacy topic-selection pilots"]
+    repo --> contrib["Peripheral recovery in contrib or appendix, tests retained"]
+    core --> docs["Architecture, limitations, scenario and contributor guides"]
+    core --> checks["Tests, skip gates, formatter, linter and type checker"]
+    docs --> release["License, citation metadata and tagged releases"]
+    checks --> release
+```
+
+Existing Docker/CI/docs are foundations rather than proof the entire phase is
+done. `topic-selection/` and [`pqc_model/recovery.py`](../pqc_model/recovery.py)
+remain in their current locations. Later documentation must preserve bounded-model,
+loopback, RSA-authentication, capture-linkage and timing limitations.
+
+## Phase 6 — paper
+
+**Proposed architecture:** the paper consumes verified artifacts; it must not
+create experimental facts. Combine the formal operation-level property, scenario
+definitions, real-client matrix, observer comparisons, cost and mismatch records.
+Related-work cells require full-text evidence. Human review of inaccessible IEEE
+material remains a gate, and novelty remains provisional until that review.
+
+```mermaid
+flowchart TB
+    accTitle: Proposed phase six paper evidence architecture
+    accDescr: Formal definitions and measured artifacts feed a conditional paper. Full-text related work and human review constrain claims before publication preparation.
+    formal["Formal property and bounded scenario definitions"] --> draft["Six-to-eight-page draft and artifact appendix"]
+    results["Verified client, evidence, cost and mismatch artifacts"] --> draft
+    texts["Full-text related-work evidence"] --> overlap["Overlap table and provisional novelty assessment"]
+    human["Human review of unavailable full text and artifacts"] --> overlap
+    overlap --> draft
+    draft --> claims["Claim-to-evidence review, limitations and negative results"]
+    claims --> figures["Data-backed figures, ethics and artifact references"]
+```
+
+RQ2 is the planned headline, RQ1/RQ4 support it, and RQ3 is a short control section.
+The formal rule, bounded generator, measured cross-stack map, evidence analysis
+and reusable benchmark are conditional contributions. The guard, a seeded bypass
+and a new vulnerability are not automatically contributions. Unavailable full-text
+cells must remain `UNVERIFIED - needs human`; producing a draft does not establish
+novelty, acceptance or publication.
+
+## Phase 7 — impact
+
+**Proposed architecture:** package only demonstrated scenarios, expected outcomes
+and policy-preserving behavior. Convert measured lessons into practitioner guidance,
+and prepare archive metadata for a reproducible release. Prepare an upstream issue
+or disclosure draft only when actual evidence supports a real library issue;
+human disclosure and submission gates precede sending or publishing it.
+
+```mermaid
+flowchart TB
+    accTitle: Proposed phase seven impact architecture
+    accDescr: Validated experiments feed a benchmark library, practitioner guidance and archive metadata. A real supported issue can feed a disclosure draft subject to human action.
+    evidence["Validated experiments and documented limits"] --> library["Documented cases, expected verdicts and policy layer package"]
+    evidence --> guidance["Experiment-grounded practitioner checklist"]
+    library --> archive["DOI-ready archive metadata and release bundle"]
+    evidence --> issue{"Real supported library issue?"}
+    issue -->|"Yes"| draft["Minimal reproduction and disclosure or upstream draft"]
+    draft --> human["Human disclosure and submission gate"]
+```
+
+Archive metadata is not an assigned DOI, and a draft is not a sent disclosure or
+an accepted upstream change. Human gates also include venue/deadline decisions.
+No Phase 7 outcome is established by the current loopback controls.
+
+## Boundaries carried across all phases
+
+All live tests use disposable test certificates, synthetic requests and loopback
+endpoints. No test trust enters the OS store. Original policy remains bound to the
+operation; missing evidence is an observation limitation, never permission to
+weaken policy. Expected labels and predictions are comparison inputs only.
+Bounded enumeration covers a declared model and depth, not all TLS behavior.
+The [current architecture](ARCHITECTURE.md) and linked phase status records remain
+the implementation references; diagrams for Phases 3–7 describe proposed work.

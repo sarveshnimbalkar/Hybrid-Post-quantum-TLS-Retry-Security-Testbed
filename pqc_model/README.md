@@ -1,5 +1,8 @@
 # Hybrid Post-Quantum TLS Retry Security Testbed
 
+Phase 2: [status and verification](../docs/PHASE2_STATUS.md) and
+[v2 model guide](../docs/model/README_V2.md).
+
 Current verification and limits: [portable runner status](../docs/PHASE1_STATUS.md).
 Isolated deployment acceptance is pending a supported runner; this fixture is
 not a public production service.

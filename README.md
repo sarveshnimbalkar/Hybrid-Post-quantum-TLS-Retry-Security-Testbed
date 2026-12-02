@@ -21,6 +21,12 @@ Inspect the [recorded container sample](examples/phase1-container/README.md),
 
 New to the project? Read the [simple explanation and quick start](README_SIMPLE.md).
 
+See the [architecture of every phase (0–7)](docs/PHASE_ARCHITECTURES.md) for current
+components, data flows and clearly labelled proposed research phases.
+
+For the local Phase 2 controls, test evidence and pending container verification,
+read [Phase 2 status](docs/PHASE2_STATUS.md).
+
 The [latest independent audit and repairs](docs/audit-25fa983/README.md) records
 three confirmed issues and fresh Windows verification (161 model + 22 legacy tests).
 

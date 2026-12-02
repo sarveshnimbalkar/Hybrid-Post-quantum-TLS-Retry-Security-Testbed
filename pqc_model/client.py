@@ -150,6 +150,10 @@ def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
     if output != pathlib.Path(config.output_dir).resolve():
         raise ValueError("output argument differs from immutable configuration")
     policy = validate_policy(config.policy)
+    offered = getattr(config, 'offered_groups', config.requested_groups)
+    if (type(offered) is not tuple or len(offered) != len(config.requested_groups)
+            or set(offered) != set(config.requested_groups)):
+        raise ValueError('offer order must be a permutation of authorized requested groups')
     if seeded and policy["mode"] == "recovery":
         raise ValueError("seeded unsafe transport is forbidden for recovery operations")
     if operation.record["policy_id"] != policy["policy_id"]:
@@ -186,6 +190,8 @@ def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
                  "trust_sha256": hashlib.sha256(trust_bytes).hexdigest(),
                  "curl_sha256": hashlib.sha256(pathlib.Path(config.curl_path).read_bytes()).hexdigest(),
                  "flags": "v1-tls13-http11-no-retry-no-redirect-no-proxy-no-resumption-3s-5s-8s"}
+    if hasattr(config, 'offered_groups'):
+        effective['offered_groups'] = list(offered)
     if hashlib.sha256(trusted_copy.read_bytes()).hexdigest() != endpoint["ca_sha256"]:
         raise ValueError("attempt trust copy changed before invocation")
     # Retain the hash input, including the allocator-issued route. A digest
@@ -193,7 +199,7 @@ def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
     (output / "effective-config.json").write_text(json.dumps(effective, indent=2), encoding="utf-8")
     release_gate = getattr(config.mapping._allocator_capability, "check_release", None)
     record = _transfer(config.curl_path, endpoint["port"], trusted_copy,
-        operation.payload_operation, output, endpoint["hostname"], ":".join(config.requested_groups),
+        operation.payload_operation, output, endpoint["hostname"], ":".join(offered),
         f"{endpoint['hostname']}:{endpoint['port']}:127.0.0.1:{mapping['relay_port']}",
         (lambda: release_gate(operation, endpoint)) if release_gate else None)
     record["effective_config_sha256"] = canonical_hash(effective)

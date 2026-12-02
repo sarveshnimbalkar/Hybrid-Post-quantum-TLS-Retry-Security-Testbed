@@ -1,5 +1,8 @@
 # System architecture and workflow
 
+For the architecture of **every roadmap phase (0–7)**, including clearly labelled
+future work, read the [phase-by-phase architecture guide](PHASE_ARCHITECTURES.md).
+
 ```text
 Bound + policy + synthetic request
                |

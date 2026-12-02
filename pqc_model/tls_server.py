@@ -13,7 +13,10 @@ import time
 
 class LocalTLSServer(http.server.HTTPServer):
     def __init__(self, cert, key, operation, classical_only=False, *,
-                 capture_plaintext=False, attempt_id=None, run_id=None):
+                 capture_plaintext=False, attempt_id=None, run_id=None, response_status=200):
+        if type(response_status) is not int or response_status not in (200, 503):
+            raise ValueError('only synthetic HTTP 200/503 responses are supported')
+        self.response_status = response_status
         self.operation = operation
         self.events = []
         self.event_lock = threading.Lock()
@@ -230,9 +233,11 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                     raise ValueError("body mismatch or extra request bytes")
                 server.capture_event("request_accepted", cid, **server.operation.acknowledgement)
                 response = json.dumps(server.operation.acknowledgement, sort_keys=True).encode()
-                conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                status = server.response_status
+                line = b'HTTP/1.1 200 OK\r\n' if status == 200 else b'HTTP/1.1 503 Service Unavailable\r\n'
+                conn.sendall(line + b"Content-Type: application/json\r\n"
                     + f"Content-Length: {len(response)}\r\nConnection: close\r\n\r\n".encode() + response)
-                server.capture_event("response_written", cid, status=200, **server.operation.acknowledgement)
+                server.capture_event("response_written", cid, status=status, **server.operation.acknowledgement)
                 stats["reason"] = "request_complete"
                 return
         except socket.timeout:
@@ -288,7 +293,7 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
             return
         self.server.event("request_accepted", **operation.acknowledgement)
         response = json.dumps(operation.acknowledgement, sort_keys=True).encode()
-        self.send_response(200)
+        self.send_response(getattr(self.server, 'response_status', 200))
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(response)))
         self.send_header("Connection", "close")

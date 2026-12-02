@@ -64,3 +64,16 @@ class GateTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertFalse(campaign_ok({**clean, key: 1}))
                 self.assertFalse(campaign_ok({k: v for k, v in clean.items() if k != key}))
+
+class V2CampaignGateTests(unittest.TestCase):
+    def test_v2_uses_explicit_inconclusive_count_without_fake_observers(self):
+        clean=dict(schema='campaign-summary/v2',status='completed',rows=9,execution_failures=0,model_mismatches=0,inconclusive_rows=0,observer_comparison='not_performed_v2')
+        self.assertTrue(campaign_ok(clean))
+        for key in ('execution_failures','model_mismatches','inconclusive_rows','rows'):
+            for value in (True,False,None,-1):
+                self.assertFalse(campaign_ok({**clean,key:value}),(key,value))
+            self.assertFalse(campaign_ok({k:v for k,v in clean.items() if k!=key}),key)
+        self.assertFalse(campaign_ok({**clean,'inconclusive_rows':1}))
+        self.assertFalse(campaign_ok({**clean,'schema':'campaign-summary/v999'}))
+        self.assertFalse(campaign_ok({**clean,'observer_comparison':'independent'}))
+        self.assertFalse(campaign_ok({**clean,'observer_disagreements':0}))

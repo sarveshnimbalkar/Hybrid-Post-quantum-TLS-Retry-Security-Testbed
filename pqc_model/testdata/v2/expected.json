@@ -1,0 +1,22 @@
+{
+  "schema": "prediction-manifest/v2",
+  "kind": "full-prediction-digest-not-runtime-evidence",
+  "bound": 3,
+  "after_connections": 1,
+  "case_count": 2168,
+  "prediction_row_count": 17344,
+  "policies": [
+    "strict",
+    "compat"
+  ],
+  "arms": [
+    "guarded-v2",
+    "seeded-unguarded-v2",
+    "fail-stop-v2",
+    "http503-reference-v2"
+  ],
+  "ordering": "cases file order; then strict,compat; then arms listed order",
+  "canonicalization": "UTF-8 json.dumps(sort_keys=True,separators=(comma,colon)); no trailing newline",
+  "cases_sha256": "789e4eb06bbf20c6c71994d902371a6e01b26e740251d6f52cd84201e2e80e02",
+  "predictions_sha256": "4d58a750c72f9857c93be7893e01e0be09366dc727629e7c239afc04dc4f2970"
+}

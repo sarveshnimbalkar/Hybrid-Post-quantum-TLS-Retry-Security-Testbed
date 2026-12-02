@@ -170,6 +170,12 @@ class WireRelay:
                 self.workers.append(worker)
             worker.start()
 
+    def _observe_client(self, data, observation):
+        """Optional diagnostic hook before forwarding client bytes."""
+
+    def _finish_client(self, observation):
+        """Optional diagnostic hook when a connection terminates."""
+
     def _forward(self, client, observation):
         upstream = socket.socket()
         observer = ServerHelloObserver(observation)
@@ -196,6 +202,8 @@ class WireRelay:
                         except OSError:
                             pass
                         continue
+                    if source is client:
+                        self._observe_client(data, observation)
                     if source is upstream:
                         observer.feed(data)
                     target.sendall(data)
@@ -203,6 +211,7 @@ class WireRelay:
             if not self.stop.is_set():
                 observation['errors'].append(f'relay I/O failed: {exc!r}')
         finally:
+            self._finish_client(observation)
             observer.finish()
             for conn in (client, upstream):
                 try:

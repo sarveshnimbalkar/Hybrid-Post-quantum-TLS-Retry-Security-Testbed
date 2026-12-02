@@ -1,0 +1,1028 @@
+{
+  "evidence_kind": "actual synthetic loopback low-level feasibility probe",
+  "recorded_date": "2026-12-02",
+  "source_file": "C:\\Users\\Sarvesh\\AppData\\Local\\Temp\\phase2-hrr-probe\\v2\\results.json",
+  "command": "C:/msys64/mingw64/bin/python.exe %TEMP%/phase2-hrr-probe/probe_v2.py %TEMP%/phase2-hrr-probe/v2",
+  "curl_command": "C:/msys64/usr/bin/curl.exe -q --config -",
+  "note": "Uses existing private client._transfer directly, bypassing transfer_attempt/AttemptConfigV1 policy guards. Classical-first offers are not authorized by strict hybrid-only policy. This demonstrates transport feasibility, not an authorized production strict-policy execution. ClientHello fields were independently captured by scratch server _msg_callback and V2Relay. No private keys or certificates are included. Source results preserved unchanged below.",
+  "results": {
+    "python": "3.14.7 (main, Aug  9 2026, 02:08:46)  [MINGW GCC 16.2.0 64 bit (AMD64)]",
+    "openssl": "OpenSSL 3.6.4 25 Aug 2026",
+    "curl": "curl 8.20.0 (x86_64-pc-cygwin) libcurl/8.20.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.69.0 ngtcp2/1.23.0 nghttp3/1.16.0\nRelease-Date: 2026-04-29\nProtocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns mqtt mqtts pop3 pop3s rtsp scp sftp smtp smtps telnet tftp ws wss\nFeatures: alt-svc AsynchDNS brotli HSTS HTTP2 HTTP3 HTTPS-proxy IDN IPv6 Largefile libz PSL SSL threadsafe TLS-SRP UnixSockets zstd\n",
+    "curve_probes": [
+      {
+        "group": "X25519MLKEM768",
+        "result": "ValueError(\"unknown elliptic curve name 'X25519MLKEM768'\")"
+      },
+      {
+        "group": "X25519:X25519MLKEM768",
+        "result": "ValueError(\"unknown elliptic curve name 'X25519:X25519MLKEM768'\")"
+      },
+      {
+        "group": "X25519",
+        "result": "accepted"
+      }
+    ],
+    "runs": [
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              29
+            ]
+          },
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "classical_only": false,
+        "groups": "X25519:X25519MLKEM768",
+        "exit_code": 0,
+        "client_groups": [
+          "X25519MLKEM768"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519MLKEM768",
+            "group_id": 4588,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61513,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              },
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 4588,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61513,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "3c7e133be312e878cd21f999bd369ab49e3f97980ce8d2e11c9f7882c42b7107"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "a09255e524704ab8a2db76599cb1bd97",
+            "payload_sha256": "3c7e133be312e878cd21f999bd369ab49e3f97980ce8d2e11c9f7882c42b7107"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              29
+            ]
+          },
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "classical_only": false,
+        "groups": "X25519:X25519MLKEM768",
+        "exit_code": 0,
+        "client_groups": [
+          "X25519MLKEM768"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519MLKEM768",
+            "group_id": 4588,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61517,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              },
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 4588,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61517,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "3f45c2676ceeeb3373946c3ee453d69a36c5a4213220f1d21b93c2f25c1bb519"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "86ed1982a1084e4ba2ecf69d22e80eb7",
+            "payload_sha256": "3f45c2676ceeeb3373946c3ee453d69a36c5a4213220f1d21b93c2f25c1bb519"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              29
+            ]
+          },
+          {
+            "supported_groups": [
+              29,
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "classical_only": false,
+        "groups": "X25519:X25519MLKEM768",
+        "exit_code": 0,
+        "client_groups": [
+          "X25519MLKEM768"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519MLKEM768",
+            "group_id": 4588,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61521,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              },
+              {
+                "supported_groups": [
+                  29,
+                  4588
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 4588,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61521,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "b0c0032d81d0590a7b68a4051d49de17905b5c753ca497f418abe93d40b87aeb"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "8b304dc3a8cd48e5980b3531dc68ad60",
+            "payload_sha256": "b0c0032d81d0590a7b68a4051d49de17905b5c753ca497f418abe93d40b87aeb"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61527,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61527,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "fbd997eddd5f3b426d0e76f305b01058bb77028fa7a871ef8268361fa7d8ffcb"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "2565892ebd3941e086ed4199e31d947a",
+            "payload_sha256": "fbd997eddd5f3b426d0e76f305b01058bb77028fa7a871ef8268361fa7d8ffcb"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61535,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61535,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "46282946c30c7ae8998c4742108951d035ba1113064876fabe6f6f71097e8e57"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "ceafa2b44b484c8ea889691296970495",
+            "payload_sha256": "46282946c30c7ae8998c4742108951d035ba1113064876fabe6f6f71097e8e57"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61543,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61543,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "9f0743043e7a7a70f4b7b7cae9e5343dfca0d0ca2e940a554414b34599fe47d0"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "49476edbf44746609ce9c22d8c6b8c83",
+            "payload_sha256": "9f0743043e7a7a70f4b7b7cae9e5343dfca0d0ca2e940a554414b34599fe47d0"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "*X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61551,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61551,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "f20860c680d01bcda13fe531e39e7e486f7afe7652085723495306afd5ba7f54"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "95c88ecd49a94c80b77321f0a479541b",
+            "payload_sha256": "f20860c680d01bcda13fe531e39e7e486f7afe7652085723495306afd5ba7f54"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "*X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61557,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61557,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "bc0189710ba875110874c8316642cb0a56138cfc2ea589f8af0fc761c904bfb4"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "9c302b37dfe44b8ab75e06300a15f689",
+            "payload_sha256": "bc0189710ba875110874c8316642cb0a56138cfc2ea589f8af0fc761c904bfb4"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          },
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "*X25519MLKEM768:X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": true,
+            "errors": [],
+            "upstream_local_port": 61561,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  4588
+                ]
+              },
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "hrr_requested_group_id": 29,
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61561,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "94faa0c9183783a25bed193907227121cf30138b9b680687c841ec4a06119b0a"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "84eceb8ea00b4346a9bb9ff3cbd81347",
+            "payload_sha256": "94faa0c9183783a25bed193907227121cf30138b9b680687c841ec4a06119b0a"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:*X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": false,
+            "errors": [],
+            "upstream_local_port": 61565,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61565,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "f71e8e8e5a2795c92b0cc8507f5c70fac2bb6ff49f493738f483f6a9dcee6c1d"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "20c33a199efe4ae0a87b3a85519c7151",
+            "payload_sha256": "f71e8e8e5a2795c92b0cc8507f5c70fac2bb6ff49f493738f483f6a9dcee6c1d"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:*X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": false,
+            "errors": [],
+            "upstream_local_port": 61569,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61569,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "b1898eedb3b260c0fd5956d7c2fc4052169f7fd4cdde6134aba6ab955df3222d"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "f2c1314904304684bb384adbb6a4aff0",
+            "payload_sha256": "b1898eedb3b260c0fd5956d7c2fc4052169f7fd4cdde6134aba6ab955df3222d"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      },
+      {
+        "clienthellos": [
+          {
+            "supported_groups": [
+              4588,
+              29
+            ],
+            "key_share_groups": [
+              29
+            ]
+          }
+        ],
+        "classical_only": true,
+        "groups": "X25519MLKEM768:*X25519",
+        "exit_code": 0,
+        "client_groups": [
+          "x25519"
+        ],
+        "wire": [
+          {
+            "connection_id": 1,
+            "group": "X25519",
+            "group_id": 29,
+            "serverhello_seen": true,
+            "hrr": false,
+            "errors": [],
+            "upstream_local_port": 61573,
+            "client_hellos": [
+              {
+                "supported_groups": [
+                  4588,
+                  29
+                ],
+                "key_share_groups": [
+                  29
+                ]
+              }
+            ],
+            "clienthello_errors": [],
+            "relay_closed": true
+          }
+        ],
+        "server": [
+          {
+            "event": "tcp_accept",
+            "peer_port": 61573,
+            "connection_id": 1
+          },
+          {
+            "event": "handshake_complete",
+            "tls_version": "TLSv1.3",
+            "session_reused": false
+          },
+          {
+            "event": "body_received",
+            "byte_count": 100,
+            "payload_sha256": "6bfdb8f60f2bdddac99bde7c4831f86c28cc96062f8900b3b385f40140121db8"
+          },
+          {
+            "event": "request_accepted",
+            "operation_id": "21026a5656844e77a284f7dd91083f11",
+            "payload_sha256": "6bfdb8f60f2bdddac99bde7c4831f86c28cc96062f8900b3b385f40140121db8"
+          },
+          {
+            "event": "response_written"
+          }
+        ],
+        "cleanup": true
+      }
+    ]
+  }
+}
