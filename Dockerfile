@@ -42,6 +42,13 @@ RUN python3 -c "import ssl,sys; print(sys.version, ssl.OPENSSL_VERSION); assert 
        -out /tmp/probe.pem -days 1 -subj /CN=build-probe \
     && rm /tmp/probe-key.pem /tmp/probe.pem
 ENV PQC_CURL=/opt/pqc/bin/curl PQC_OPENSSL=/opt/pqc/bin/openssl
+# Offline TLS dissection only: no packet-capture driver or raw-socket capability.
+# Python is built without pip; unpack the hash-pinned pure-Python wheel directly.
+RUN wget -q https://files.pythonhosted.org/packages/4b/34/8695b43af99d0c796e4b7933a0d7df8925f43a8abdd0ff0f6297beb4de3a/scapy-2.6.1-py3-none-any.whl -O /tmp/scapy.whl \
+    && echo "88a998572049b511a1f3e44f4aa7c62dd39c6ea2aa1bb58434f503956641789d  /tmp/scapy.whl" | sha256sum -c - \
+    && python3 -m zipfile -e /tmp/scapy.whl /opt/observer \
+    && rm /tmp/scapy.whl
+ENV PYTHONPATH=/opt/observer
 WORKDIR /workspace
 COPY . .
 RUN useradd --create-home runner && chown -R runner:runner /workspace

@@ -1,0 +1,788 @@
+{
+  "scope": "offline passive extraction only; not paper replication or policy scoring",
+  "reference_root": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference",
+  "reference_commit": "34c8125e01860c738c0c095304d6dbb1f4a37349",
+  "source_sha256": {
+    "parsers/passive/observe_pcap.py": "05bd30257d3650bfb20c68c96d6adff6e0cb839c692533cfff804942c81832ce",
+    "parsers/common.py": "93a40a02d985fe46398867bdb892dc5817b5a7beb74a9f1e1e9a5462a4bc7384",
+    "schema/observation.schema.json": "9b1b8cbde9d06846bfdd5bf97e1ee958f3f3f36eef32926b8e353bb9106a2382",
+    "registry/aliases.yaml": "254a90c1ed1884a66788885c85f0ddb66099f4b28eac7bc362c31247be66e2cc",
+    "registry/manifest.yaml": "764cadb14aae063a1c73c300767372439f493e85fff96806664ff6058227cc44",
+    "registry/named_groups.yaml": "be5b2bfb4a1334fa6c9ef98e0d0f0fbf31c817b23a67e7f34753a80935c6e704",
+    "registry/signature_schemes.yaml": "f853c499451b6408681dc0b6db3d099fb96f81205fe15bb8cb99561656885b43",
+    "registry/x509_signature_oids.yaml": "0bdb63372ecba3b6ef98dd31068944b8abcb96e7e02b11b24b16c71c839ed07c",
+    "registry/x509_spki_oids.yaml": "d7d8edefd971a0f52ce2bc42937b050c72c153cefaa146cb85be5aef2db47329"
+  },
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "dependencies": {
+    "PyYAML": "6.0.3",
+    "jsonschema": "4.26.0"
+  },
+  "synthetic_fields": [
+    "IP/TCP headers",
+    "TCP sequence numbers",
+    "packetization",
+    "cross-direction ordering",
+    "timestamps"
+  ],
+  "lossless_fields": [
+    "client TLS byte stream",
+    "server TLS byte stream"
+  ],
+  "rows": [
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\00\\evidence.json",
+      "evidence_sha256": "b93de02df2ae667771651c27b0b988160c7e0b6f618ae1706330ff4965c2df42",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "32fd68407de4923bb739c5b84fd0ee0ab1c1a00f5994f6ce4def9ecb3646337e",
+      "server_sha256": "66c082c9210567b66ae63b240e6124c6a648b62ac2d55f662412af93bac5bc7d",
+      "client_bytes": 1828,
+      "server_bytes": 2740,
+      "pcap_sha256": "8d8f3118b1c5eea93c9458686070d862e46a0fbc9676928781b8e8d19852c815",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\000-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\000-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "25e90182244d9d8001b9a0babde88eb1f70e887f586dd74734aced044d5e5d04",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x11ec",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0905",
+          "0x0906",
+          "0x0904",
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x081a",
+          "0x081b",
+          "0x081c",
+          "0x0809",
+          "0x080a",
+          "0x080b",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0401",
+          "0x0501",
+          "0x0601"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\01\\evidence.json",
+      "evidence_sha256": "60fc9d1dde71a65b6ae4ce8e3b9f58a766331fec59dbff0c590474011dcfd663",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "b7bc9b14c61b6872730d9a1042a0e6487414c206f4aeec878e94b12772e7d47b",
+      "server_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "client_bytes": 1426,
+      "server_bytes": 0,
+      "pcap_sha256": "c2ce168ea6dbfe6637b842cba3c37a95e39a82dd0bb216e3ef2c5c80a08c0d22",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\001-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\001-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "0681b5a5e2b53bccdb84d7aba76ff74f8320f92189475e44defe33bdc022be43",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": null,
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": null,
+        "server_hello_count": 0,
+        "signature_scheme_ids": [
+          "0x0905",
+          "0x0906",
+          "0x0904",
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x081a",
+          "0x081b",
+          "0x081c",
+          "0x0809",
+          "0x080a",
+          "0x080b",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0401",
+          "0x0501",
+          "0x0601"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": false,
+        "server_hello_seen": false
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\01\\evidence.json",
+      "evidence_sha256": "60fc9d1dde71a65b6ae4ce8e3b9f58a766331fec59dbff0c590474011dcfd663",
+      "connection_id": 2,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "a0d38a0e1eafad97dc866c6c0a93209ea6cc5a779e59316b976704d9c877fc35",
+      "server_sha256": "bf354f8726cce8fbf1556e178dda13995a95149fbb97465a0c9a1d1f212b2a87",
+      "client_bytes": 1828,
+      "server_bytes": 2740,
+      "pcap_sha256": "1d199c1fb27550cb08a101e004da9f3bc26fb967cfa6d43c210f0d5d8ba1a912",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\001-001\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\001-001\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "5cf532491e9a9be65663ba5b099ed1f6f9da4ad491bf3e61641d9ea49726d4c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x11ec",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0905",
+          "0x0906",
+          "0x0904",
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x081a",
+          "0x081b",
+          "0x081c",
+          "0x0809",
+          "0x080a",
+          "0x080b",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0401",
+          "0x0501",
+          "0x0601"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\02\\evidence.json",
+      "evidence_sha256": "667f311599f448754945008f1a18472c28208e6733dc25fd11dc46081af7ae00",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "1d0a38df141bd04d3e14bc42b4283811a92eb1a79b69c40107285b4252aff82f",
+      "server_sha256": "d5931a48b72b2a7ba859c2fee4ade7b85cd2334352d23b801e0cf85d7181889d",
+      "client_bytes": 1884,
+      "server_bytes": 2740,
+      "pcap_sha256": "3d720dd29e513678126561876625df45211708f3f02b1261403ad880915bc7cd",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\002-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\002-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "b0b69a93c8143ebc6aefea56889e31d02017240d95f1a675423589134519ac31",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x11ec",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0904",
+          "0x0905",
+          "0x0906",
+          "0x0804",
+          "0x0403",
+          "0x0807",
+          "0x0805",
+          "0x0806",
+          "0x0503",
+          "0x0603"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\03\\evidence.json",
+      "evidence_sha256": "70a63110b66fdf1a7ea0bb88c079e2216bf35dcdce2da8acf7168b83b82161d1",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "aa6e8bc7b11dec7b5781b186fef6a3bd6ced4b7c4100d20bf0f7e5631ca4e093",
+      "server_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "client_bytes": 1446,
+      "server_bytes": 0,
+      "pcap_sha256": "c22020f1d897532dedd8b53b285cfac43261ab594e7f7be6a36ab18082a60752",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\003-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\003-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "5fa3b453fe0b87ce09a0c71ce71b96943e9f745df43770d9f9f57ac70ad05f37",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": null,
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": null,
+        "server_hello_count": 0,
+        "signature_scheme_ids": [
+          "0x0904",
+          "0x0905",
+          "0x0906",
+          "0x0804",
+          "0x0403",
+          "0x0807",
+          "0x0805",
+          "0x0806",
+          "0x0503",
+          "0x0603"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": false,
+        "server_hello_seen": false
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\03\\evidence.json",
+      "evidence_sha256": "70a63110b66fdf1a7ea0bb88c079e2216bf35dcdce2da8acf7168b83b82161d1",
+      "connection_id": 2,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "af835c920c7d15af2dbdc8f282c3b21d88a62fef682d072da5e6b68e2c19352d",
+      "server_sha256": "4a5b78dee1992e8bf50c57f74404d437bd19eedcd9fbd14c643a84d9b8fd38c9",
+      "client_bytes": 700,
+      "server_bytes": 1674,
+      "pcap_sha256": "54563a3989cb813f26e40b10edc266662af0c9544b82d0ab59ce1c103deb6251",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\003-001\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\003-001\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "ebd1947968de8157e884c529117af8d1a3ec99d483e5e5e556ee57a5f1ada76b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x001d"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x001d",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0904",
+          "0x0905",
+          "0x0906",
+          "0x0804",
+          "0x0403",
+          "0x0807",
+          "0x0805",
+          "0x0806",
+          "0x0503",
+          "0x0603"
+        ],
+        "supported_groups_ids": [
+          "0x001d"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\04\\evidence.json",
+      "evidence_sha256": "891011aa79135f9c5a7a836489ea8f30825ce066e8a708ace095a5f5733e5fb3",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "ca92523e2047299542463fa1a815611532d28252a32b84e17e05067a91c2faa4",
+      "server_sha256": "0bab3d7af418dd352fecaf7c3ea67ba43cc3e92d158d2913f4e9a56194e0caa2",
+      "client_bytes": 1897,
+      "server_bytes": 2741,
+      "pcap_sha256": "63b8c6b65cf0b06beff9390529ac3e13dcb02d7e272604a108ca46fbd36a03c9",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\004-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\004-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "0b07520f4b4ca19e44ac5bb1806c80fdcf6bea19b48d5b0f369315fbb61a4f14",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x11ec",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0809",
+          "0x080a",
+          "0x080b"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\05\\evidence.json",
+      "evidence_sha256": "81b5e6405e9e2503c6a6e8f707cdef61f6c685a1dbba5990c95090906afdfda7",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "7a1771d0b4411057f0ea4e75719d4f161a2cf81be0e97d7de9ac601d1a31c9f7",
+      "server_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "client_bytes": 1428,
+      "server_bytes": 0,
+      "pcap_sha256": "6cf40d043ede6abea8169b2dafbb13f7b2efd3e1cc5ffbeff7e0d9b571d4398d",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\005-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\005-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "310f02fc9e804954cc4549ce842ee5c85432e55dc8f7ea2ab4314e7e4bc5f14b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": null,
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": null,
+        "server_hello_count": 0,
+        "signature_scheme_ids": [
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0809",
+          "0x080a",
+          "0x080b"
+        ],
+        "supported_groups_ids": [
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": false,
+        "server_hello_seen": false
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\05\\evidence.json",
+      "evidence_sha256": "81b5e6405e9e2503c6a6e8f707cdef61f6c685a1dbba5990c95090906afdfda7",
+      "connection_id": 2,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "3e75b338149d10b1877c218c8df5286bbc5d9cf52be4e3f5e13645f9393b36a1",
+      "server_sha256": "26d7fb900c4cf6a5da9af63cfdd8f13da944c1d41b31c9bc74a9d747b75ab251",
+      "client_bytes": 713,
+      "server_bytes": 1675,
+      "pcap_sha256": "8f6688e0bd0fa8baf7c127a12b2f54baaf60c1e6c831618f67d23f6bfb3d5c4d",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\005-001\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\005-001\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "aaf83c87327ccefdcc495735d5ec4fe27525ef02b19d150cc3256e5c56b61a25",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 1,
+        "hrr_seen": false,
+        "keyshare_group_ids": [
+          "0x001d"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x001d",
+        "server_hello_count": 1,
+        "signature_scheme_ids": [
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0809",
+          "0x080a",
+          "0x080b"
+        ],
+        "supported_groups_ids": [
+          "0x001d"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    },
+    {
+      "evidence_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-pilot-final\\06\\evidence.json",
+      "evidence_sha256": "8f2a2be3d53f260040be36acd1d55522df95e6b2b4fb12fd511357524c4fb6f5",
+      "connection_id": 1,
+      "input_boundary": "relay_received_before_fault_forwarding",
+      "status": "parsed_schema_valid",
+      "client_sha256": "ed477d8fd6a720731234589013772981a9129fd8f8b16b26d2d25831b4fc4f50",
+      "server_sha256": "83115ad39f313284debea1cd795d53cb7a275ee29874ab2a415b9b38936f4832",
+      "client_bytes": 2086,
+      "server_bytes": 2834,
+      "pcap_sha256": "c395dd9f963adc168e551db37f7a5d13d18a8da1d1331f30d24c695027e78446",
+      "lossless_roundtrip": true,
+      "manifest_path": "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\006-000\\manifest.json",
+      "command": [
+        "C:\\Users\\Sarvesh\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\topic-selection\\pqc-tls-observability-reference\\parsers\\passive\\observe_pcap.py",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase4-prior-art-pilot\\006-000\\manifest.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "6a614c1fca1926d02a8b90e98b567f0d3d08a5fcda4fbb47bdc972cedadfac8a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parser_version": "passive-parser-0.8.0",
+      "registry_version": "2026.04.15-v1",
+      "raw_fields": {
+        "certificate_length": null,
+        "certificate_not_after": "unknown_certificate_not_after:not_visible",
+        "certificate_not_before": "unknown_certificate_not_before:not_visible",
+        "certificate_request_seen": false,
+        "certificate_sha256": null,
+        "cipher_suite_id": "0x1302",
+        "client_certificate_length": null,
+        "client_certificate_seen": false,
+        "client_certificate_sha256": null,
+        "client_hello_count": 2,
+        "hrr_seen": true,
+        "keyshare_group_ids": [
+          "0x11ec"
+        ],
+        "passive_capture_client_profile_id": "relay-trace-no-config-inference",
+        "psk_offered_seen": false,
+        "psk_selected_seen": false,
+        "selected_group_id": "0x11ec",
+        "server_hello_count": 2,
+        "signature_scheme_ids": [
+          "0x0905",
+          "0x0906",
+          "0x0904",
+          "0x0403",
+          "0x0503",
+          "0x0603",
+          "0x0807",
+          "0x0808",
+          "0x081a",
+          "0x081b",
+          "0x081c",
+          "0x0809",
+          "0x080a",
+          "0x080b",
+          "0x0804",
+          "0x0805",
+          "0x0806",
+          "0x0401",
+          "0x0501",
+          "0x0601"
+        ],
+        "supported_groups_ids": [
+          "0x001d",
+          "0x11ec"
+        ],
+        "supported_versions_ids": [
+          "0x0304"
+        ]
+      },
+      "completeness_flags": {
+        "certificate_seen": false,
+        "client_certificate_seen": false,
+        "client_hello_seen": true,
+        "fragmentation_seen": false,
+        "handshake_complete": true,
+        "server_hello_seen": true
+      }
+    }
+  ]
+}
