@@ -1,0 +1,137 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "e0f50b360cf447d48ded25e3bda84810",
+  "payload_sha256": "f81294a6e4892cdfa7c95933a180f2433db037af968637f05b074b91dddaa4ac",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 165038440781100,
+        "attempt_id": "e0f50b360cf447d48ded25e3bda84810:1",
+        "connection_id": "6e76e685c0954a9f846497aa665f0218/e0f50b360cf447d48ded25e3bda84810:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 59912
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 165038644382800,
+        "attempt_id": "e0f50b360cf447d48ded25e3bda84810:1",
+        "connection_id": "6e76e685c0954a9f846497aa665f0218/e0f50b360cf447d48ded25e3bda84810:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[WinError 10054] An existing connection was forcibly closed by the remote host"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 165038644391000,
+        "attempt_id": "e0f50b360cf447d48ded25e3bda84810:1",
+        "connection_id": "6e76e685c0954a9f846497aa665f0218/e0f50b360cf447d48ded25e3bda84810:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "e0f50b360cf447d48ded25e3bda84810:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 165038644409100,
+      "listener_port": 59909
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 59912,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "closed_without_serverhello": true,
+        "relay_closed": true,
+        "script_event": "R",
+        "fault": {
+          "attempt_id": "e0f50b360cf447d48ded25e3bda84810:1",
+          "connection_id": 1,
+          "token": "R",
+          "direction": "client_to_server",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 1428,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 165038643697900,
+          "error": null
+        },
+        "reset_outcomes": [
+          {
+            "side": "client",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          },
+          {
+            "side": "upstream",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"stack\":\"java-jsse\",\"runtime\":\"25.0.5.0.3+1-LTS-2\",\"profile\":\"default\",\"success\":false,\"guard_blocked\":false,\"attempts\":[{\"index\":1,\"groups\":[\"H\"],\"configured_named_groups\":[\"X25519MLKEM768\"],\"status\":null,\"error\":\"SocketException: Connection reset\",\"tls_protocol\":null,\"negotiated_group\":null,\"local_port\":59911}]}\r\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 165037914706000,
+      "finished_ns": 165038699615300,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\toolchains\\jdk-25.0.5.0.3\\bin\\java.exe",
+        "-cp",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\java-classes",
+        "Phase3Client",
+        "--port",
+        "59910",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-final-campaign\\018\\setup\\ca.pem",
+        "--operation",
+        "e0f50b360cf447d48ded25e3bda84810",
+        "--groups",
+        "H",
+        "--profile",
+        "default"
+      ]
+    }
+  ]
+}

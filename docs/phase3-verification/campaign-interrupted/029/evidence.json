@@ -1,0 +1,123 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "820076a15a5d49e2877f8ed9a0ee67d1",
+  "payload_sha256": "dc623954850a38973d8ad4a417adae29442cc39a474dc4b0f8a5cd07b317bb5a",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164831544036600,
+        "attempt_id": "820076a15a5d49e2877f8ed9a0ee67d1:1",
+        "connection_id": "55f057e990d74b56954bfaaca71c3e49/820076a15a5d49e2877f8ed9a0ee67d1:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 54874
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164833548465700,
+        "attempt_id": "820076a15a5d49e2877f8ed9a0ee67d1:1",
+        "connection_id": "55f057e990d74b56954bfaaca71c3e49/820076a15a5d49e2877f8ed9a0ee67d1:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "_ssl.c:1064: The handshake operation timed out"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164833548477200,
+        "attempt_id": "820076a15a5d49e2877f8ed9a0ee67d1:1",
+        "connection_id": "55f057e990d74b56954bfaaca71c3e49/820076a15a5d49e2877f8ed9a0ee67d1:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "820076a15a5d49e2877f8ed9a0ee67d1:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 164833548496900,
+      "listener_port": 54870
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 54874,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "D",
+        "fault": {
+          "attempt_id": "820076a15a5d49e2877f8ed9a0ee67d1:1",
+          "connection_id": 1,
+          "token": "D",
+          "direction": "server_to_client",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 2490,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 164831936377600,
+          "error": null
+        },
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"stack\":\"java-jsse\",\"runtime\":\"25.0.5.0.3+1-LTS-2\",\"profile\":\"default\",\"success\":false,\"guard_blocked\":false,\"attempts\":[{\"index\":1,\"groups\":[\"H\"],\"configured_named_groups\":[\"X25519MLKEM768\"],\"status\":null,\"error\":\"SSLHandshakeException: Remote host terminated the handshake\",\"tls_protocol\":null,\"negotiated_group\":null,\"local_port\":54873}]}\r\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 164830525620600,
+      "finished_ns": 164835035508000,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\toolchains\\jdk-25.0.5.0.3\\bin\\java.exe",
+        "-cp",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\java-classes",
+        "Phase3Client",
+        "--port",
+        "54871",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-replication-campaign\\029\\setup\\ca.pem",
+        "--operation",
+        "820076a15a5d49e2877f8ed9a0ee67d1",
+        "--groups",
+        "H",
+        "--profile",
+        "default"
+      ]
+    }
+  ]
+}

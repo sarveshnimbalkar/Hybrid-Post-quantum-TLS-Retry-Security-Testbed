@@ -1,0 +1,134 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "5b23e6ff250f40ed89fbc76f619785fa",
+  "payload_sha256": "4e4b12b49fd2501efa23e7dc83226e0b9df964ec1dddaa22f9a603d8aab13060",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164760119286700,
+        "attempt_id": "5b23e6ff250f40ed89fbc76f619785fa:1",
+        "connection_id": "5057a1ddf60c4004b1936d68dedb8003/5b23e6ff250f40ed89fbc76f619785fa:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 51237
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164760122412000,
+        "attempt_id": "5b23e6ff250f40ed89fbc76f619785fa:1",
+        "connection_id": "5057a1ddf60c4004b1936d68dedb8003/5b23e6ff250f40ed89fbc76f619785fa:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[WinError 10054] An existing connection was forcibly closed by the remote host"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164760122421300,
+        "attempt_id": "5b23e6ff250f40ed89fbc76f619785fa:1",
+        "connection_id": "5057a1ddf60c4004b1936d68dedb8003/5b23e6ff250f40ed89fbc76f619785fa:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "5b23e6ff250f40ed89fbc76f619785fa:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 164760122437100,
+      "listener_port": 51234
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 51237,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "closed_without_serverhello": true,
+        "relay_closed": true,
+        "script_event": "R",
+        "fault": {
+          "attempt_id": "5b23e6ff250f40ed89fbc76f619785fa:1",
+          "connection_id": 1,
+          "token": "R",
+          "direction": "client_to_server",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 1446,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 164760119822300,
+          "error": null
+        },
+        "reset_outcomes": [
+          {
+            "side": "client",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          },
+          {
+            "side": "upstream",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-06T08:54:24.0175033Z\",\"finished_at\":\"2026-12-06T08:54:24.0330123Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:51235/operations/5b23e6ff250f40ed89fbc76f619785fa\\\": read tcp4 127.0.0.1:51236-\\u003e127.0.0.1:51235: wsarecv: An existing connection was forcibly closed by the remote host.\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-06T08:54:24.0175033Z\",\"finished_at\":\"2026-12-06T08:54:24.0330123Z\",\"local_address\":\"127.0.0.1:51236\",\"remote_address\":\"127.0.0.1:51235\",\"selected_group\":null,\"error\":\"read tcp4 127.0.0.1:51236-\\u003e127.0.0.1:51235: wsarecv: An existing connection was forcibly closed by the remote host.\"}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"5b23e6ff250f40ed89fbc76f619785fa\",\"payload_sha256\":\"4e4b12b49fd2501efa23e7dc83226e0b9df964ec1dddaa22f9a603d8aab13060\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"default\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 164760067315600,
+      "finished_ns": 164760132121300,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\bin\\pqc-go-client.exe",
+        "--port",
+        "51235",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-replication-campaign\\014\\setup\\ca.pem",
+        "--operation",
+        "5b23e6ff250f40ed89fbc76f619785fa",
+        "--groups",
+        "H",
+        "--profile",
+        "default"
+      ]
+    }
+  ]
+}

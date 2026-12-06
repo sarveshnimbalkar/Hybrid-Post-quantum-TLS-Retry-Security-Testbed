@@ -1,0 +1,120 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "907a662ceacd46b290edd24eb85fd6af",
+  "payload_sha256": "296c05f927d61c0e65bbd5c8fd958a16a4c8869697ce92cb909bac466c3f6495",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 165062102772000,
+        "attempt_id": "907a662ceacd46b290edd24eb85fd6af:1",
+        "connection_id": "d8ed352ddf1a45968cd0b22f6e31f996/907a662ceacd46b290edd24eb85fd6af:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 59987
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 165064107207100,
+        "attempt_id": "907a662ceacd46b290edd24eb85fd6af:1",
+        "connection_id": "d8ed352ddf1a45968cd0b22f6e31f996/907a662ceacd46b290edd24eb85fd6af:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "_ssl.c:1064: The handshake operation timed out"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 165064107216600,
+        "attempt_id": "907a662ceacd46b290edd24eb85fd6af:1",
+        "connection_id": "d8ed352ddf1a45968cd0b22f6e31f996/907a662ceacd46b290edd24eb85fd6af:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "907a662ceacd46b290edd24eb85fd6af:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 165064107235300,
+      "listener_port": 59984
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 59987,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "D",
+        "fault": {
+          "attempt_id": "907a662ceacd46b290edd24eb85fd6af:1",
+          "connection_id": 1,
+          "token": "D",
+          "direction": "server_to_client",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 2490,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 165062113100900,
+          "error": null
+        },
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-06T08:59:25.9960579Z\",\"finished_at\":\"2026-12-06T08:59:29.0013912Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:59985/operations/907a662ceacd46b290edd24eb85fd6af\\\": context deadline exceeded\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-06T08:59:25.9960579Z\",\"finished_at\":\"\",\"selected_group\":null}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"907a662ceacd46b290edd24eb85fd6af\",\"payload_sha256\":\"296c05f927d61c0e65bbd5c8fd958a16a4c8869697ce92cb909bac466c3f6495\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"default\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 165062035551300,
+      "finished_ns": 165065108486800,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\bin\\pqc-go-client.exe",
+        "--port",
+        "59985",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-final-campaign\\025\\setup\\ca.pem",
+        "--operation",
+        "907a662ceacd46b290edd24eb85fd6af",
+        "--groups",
+        "H",
+        "--profile",
+        "default"
+      ]
+    }
+  ]
+}

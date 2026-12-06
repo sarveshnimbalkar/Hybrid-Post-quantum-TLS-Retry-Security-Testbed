@@ -1,0 +1,186 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "73d59b7898aa47ffa76707664357e0bc",
+  "payload_sha256": "3db3c37d3132aca0590cbfb8255d694ebd7f225e81fd4d2a0ee4b1d715aa339d",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164413867691900,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 51319
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164414252622600,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[WinError 10054] An existing connection was forcibly closed by the remote host"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164414252635600,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 164414297242800,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:2",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 51324
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 164414321011300,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:2",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1082)"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 164414321025200,
+        "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+        "connection_id": "3c8c00c58e684ad690bdd8902ef7e420/73d59b7898aa47ffa76707664357e0bc:1/server:2",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 51319,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "closed_without_serverhello": true,
+        "relay_closed": true,
+        "script_event": "R",
+        "fault": {
+          "attempt_id": "73d59b7898aa47ffa76707664357e0bc:1",
+          "connection_id": 1,
+          "token": "R",
+          "direction": "client_to_server",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 1428,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 164414251600600,
+          "error": null
+        },
+        "reset_outcomes": [
+          {
+            "side": "client",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          },
+          {
+            "side": "upstream",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "connection_id": 2,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 51324,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "alert_before_serverhello": true,
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"stack\":\"java-jsse\",\"runtime\":\"25.0.5.0.3+1-LTS-2\",\"profile\":\"retry\",\"success\":false,\"guard_blocked\":false,\"attempts\":[{\"index\":1,\"groups\":[\"H\"],\"configured_named_groups\":[\"X25519MLKEM768\"],\"status\":null,\"error\":\"SocketException: Connection reset\",\"tls_protocol\":null,\"negotiated_group\":null,\"local_port\":51318},{\"index\":2,\"groups\":[\"H\"],\"configured_named_groups\":[\"X25519MLKEM768\"],\"status\":null,\"error\":\"SSLHandshakeException: (handshake_failure) Received fatal alert: handshake_failure\",\"tls_protocol\":null,\"negotiated_group\":null,\"local_port\":51323}]}\r\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 164413275775700,
+      "finished_ns": 164414361883200,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\toolchains\\jdk-25.0.5.0.3\\bin\\java.exe",
+        "-cp",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\java-classes",
+        "Phase3Client",
+        "--port",
+        "51317",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-resume-campaign\\052\\setup\\ca.pem",
+        "--operation",
+        "73d59b7898aa47ffa76707664357e0bc",
+        "--groups",
+        "H",
+        "--profile",
+        "retry"
+      ]
+    }
+  ]
+}

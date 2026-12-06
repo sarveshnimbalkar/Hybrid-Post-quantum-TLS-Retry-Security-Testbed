@@ -1,0 +1,109 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "fa8262730b55453ebfdb109bb2abb509",
+  "payload_sha256": "4c55b7a77eee478b10e44909c2532a43365c6a46ae142dd19fcd181cf689059b",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 165143983715200,
+        "attempt_id": "fa8262730b55453ebfdb109bb2abb509:1",
+        "connection_id": "961e9c5aab80412f9023e8ad892aa284/fa8262730b55453ebfdb109bb2abb509:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 60347
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 165143984491600,
+        "attempt_id": "fa8262730b55453ebfdb109bb2abb509:1",
+        "connection_id": "961e9c5aab80412f9023e8ad892aa284/fa8262730b55453ebfdb109bb2abb509:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1082)"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 165143984499300,
+        "attempt_id": "fa8262730b55453ebfdb109bb2abb509:1",
+        "connection_id": "961e9c5aab80412f9023e8ad892aa284/fa8262730b55453ebfdb109bb2abb509:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "fa8262730b55453ebfdb109bb2abb509:1",
+      "accept_index": 1,
+      "server_mode": "classical",
+      "monotonic_ns": 165143984514600,
+      "listener_port": 60344
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 60347,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "alert_before_serverhello": true,
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-06T09:00:47.8681462Z\",\"finished_at\":\"2026-12-06T09:00:47.8977224Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:60345/operations/fa8262730b55453ebfdb109bb2abb509\\\": remote error: tls: handshake failure\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-06T09:00:47.8681462Z\",\"finished_at\":\"2026-12-06T09:00:47.8977224Z\",\"local_address\":\"127.0.0.1:60346\",\"remote_address\":\"127.0.0.1:60345\",\"selected_group\":null,\"error\":\"remote error: tls: handshake failure\"}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"fa8262730b55453ebfdb109bb2abb509\",\"payload_sha256\":\"4c55b7a77eee478b10e44909c2532a43365c6a46ae142dd19fcd181cf689059b\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"guarded\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 165143931897400,
+      "finished_ns": 165144000787600,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\bin\\pqc-go-client.exe",
+        "--port",
+        "60345",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-final-campaign\\061\\setup\\ca.pem",
+        "--operation",
+        "fa8262730b55453ebfdb109bb2abb509",
+        "--groups",
+        "H",
+        "--profile",
+        "guarded"
+      ]
+    }
+  ]
+}

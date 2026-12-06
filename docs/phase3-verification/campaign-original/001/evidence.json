@@ -1,0 +1,139 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+  "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164289663278300,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 60626
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164289683725600,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "handshake_complete",
+        "details": {
+          "tls_version": "TLSv1.3",
+          "session_reused": false
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164289684964600,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 276,
+          "cumulative_count": 276,
+          "plaintext_sha256": "e6db5d7dc38aeebb9bc3044d251fcc46a13050991959269a4543ab0a5a4e5255"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 164289685034900,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "body_received",
+        "details": {
+          "byte_count": 100,
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 164289685051900,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "request_accepted",
+        "details": {
+          "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 164289685308900,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "response_written",
+        "details": {
+          "status": 200,
+          "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 6,
+        "monotonic_ns": 164289685536100,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "e96b91a095574413a84f9ae00f1ab43d/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 276,
+          "terminal_reason": "request_complete"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 60626,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 0,
+      "stdout": "{\"certs\":\"Subject:CN = localhost\\nIssuer:CN = Milestone1 Local CA\\nVersion:2\\nSerial Number:b8cf08ec23d546d0986a6aacb87ffd33\\nSignature Algorithm:sha256WithRSAEncryption\\nPublic Key Algorithm:rsaEncryption\\nX509v3 Subject Alternative Name:DNS:localhost\\nX509v3 Basic Constraints:CA:FALSE\\nX509v3 Key Usage:Digital Signature, Key Encipherment\\nX509v3 Extended Key Usage:TLS Web Server Authentication\\nX509v3 Subject Key Identifier:4B:08:E5:CE:E0:64:68:30:53:40:50:1C:10:5A:C4:92:90:C6:70:C7\\nX509v3 Authority Key Identifier:AE:87:90:61:9F:35:84:C0:7C:E4:3B:F2:F5:0E:94:A2:48:32:3E:00\\nStart date:Dec  6 08:46:33 2026 GMT\\nExpire date:Dec  7 08:46:33 2026 GMT\\nRSA Public Key:2048\\nrsa(n):98A8B30BDA2D1B4460CC1ACF9C5ABC99E7DF7E149FF0EEA3E8DE21C945C48BC3765A5BE73665126C6BABFE8E379AD98E5929FC059A4D5354CEAAFE6520FEA34C8A6E3719278D8AEAB12DBFD11170228810313BCFD30C96AF33F54C307BC56A7CFDB3EE1625697CCFCF6FD63C01EAEDE2A293B593D7792598D50E544E9A14FC885152AEF23CD61088D420AE845809F3C457BB4C370FAA1A90619AE4FF60D72B4877CE3F0B1904DF0C8429A8F9F86FB7B5B701B3FE793C61C973036887D4FC8B43FB4CACE5BBE7095B50549F68BA3F71D0062865BD6909B85A0D7F8D49DE4801DC8BE38E4CDF9BDEF99B9715C1DBA0877DA975CE7B8E58BC94474BE8D1A4BC1465\\nrsa(e):10001\\nSignature:54:5a:35:90:bb:ed:f6:f5:45:04:f2:2f:68:22:a0:33:da:28:e3:f4:60:6d:8f:55:53:71:ae:0b:db:6b:28:48:72:4a:3c:55:89:01:1f:6e:3e:c0:2d:6e:a5:a5:ff:82:44:f2:41:f7:a3:8f:e8:e1:93:fd:9c:dc:2d:67:39:7f:9d:64:69:ab:34:9f:6d:1c:38:f6:ce:79:5c:96:66:1a:4a:70:6e:9c:b2:1a:33:5b:2c:75:72:87:aa:5a:6b:6c:16:fc:c5:c6:0e:d4:f1:b1:1c:fb:23:01:56:29:fc:50:07:73:dd:05:60:cc:99:f5:56:a3:10:e0:8f:a5:78:93:cb:4e:12:b2:48:1e:08:f5:b9:b7:35:30:e9:7d:5b:da:a1:30:b7:23:7e:3b:0b:09:3f:82:32:06:d0:9e:3b:92:97:eb:8a:e3:3e:10:2c:b9:1f:3a:fb:dc:1d:39:84:7b:be:55:82:93:51:5b:bd:1f:a4:10:82:fd:1c:d2:2c:db:ee:e1:3f:9a:41:95:6a:61:d8:22:4f:34:1f:f1:92:f3:c0:59:8e:1a:6d:bc:ff:16:c7:4d:54:6d:0c:93:3e:1a:32:18:73:3f:59:af:72:42:20:ac:c5:79:71:dc:24:10:60:9d:e8:e5:cd:22:7e:5f:fe:54:b0:91:1a:45:f4:19:\\n-----BEGIN CERTIFICATE-----\\nMIIDSjCCAjKgAwIBAgIRALjPCOwj1UbQmGpqrLh//TMwDQYJKoZIhvcNAQELBQAw\\nHjEcMBoGA1UEAwwTTWlsZXN0b25lMSBMb2NhbCBDQTAeFw0yNjEyMDYwODQ2MzNa\\nFw0yNjEyMDcwODQ2MzNaMBQxEjAQBgNVBAMMCWxvY2FsaG9zdDCCASIwDQYJKoZI\\nhvcNAQEBBQADggEPADCCAQoCggEBAJioswvaLRtEYMwaz5xavJnn334Un/Duo+je\\nIclFxIvDdlpb5zZlEmxrq/6ON5rZjlkp/AWaTVNUzqr+ZSD+o0yKbjcZJ42K6rEt\\nv9ERcCKIEDE7z9MMlq8z9Uwwe8VqfP2z7hYlaXzPz2/WPAHq7eKik7WT13klmNUO\\nVE6aFPyIUVKu8jzWEIjUIK6EWAnzxFe7TDcPqhqQYZrk/2DXK0h3zj8LGQTfDIQp\\nqPn4b7e1twGz/nk8YclzA2iH1PyLQ/tMrOW75wlbUFSfaLo/cdAGKGW9aQm4Wg1/\\njUneSAHci+OOTN+b3vmblxXB26CHfal1znuOWLyUR0vo0aS8FGUCAwEAAaOBjDCB\\niTAUBgNVHREEDTALgglsb2NhbGhvc3QwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8E\\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwEwHQYDVR0OBBYEFEsI5c7gZGgwU0BQ\\nHBBaxJKQxnDHMB8GA1UdIwQYMBaAFK6HkGGfNYTAfOQ78vUOlKJIMj4AMA0GCSqG\\nSIb3DQEBCwUAA4IBAQBUWjWQu+329UUE8i9oIqAz2ijj9GBtj1VTca4L22soSHJK\\nPFWJAR9uPsAtbqWl/4JE8kH3o4/o4ZP9nNwtZzl/nWRpqzSfbRw49s55XJZmGkpw\\nbpyyGjNbLHVyh6paa2wW/MXGDtTxsRz7IwFWKfxQB3PdBWDMmfVWoxDgj6V4k8tO\\nErJIHgj1ubc1MOl9W9qhMLcjfjsLCT+CMgbQnjuSl+uK4z4QLLkfOvvcHTmEe75V\\ngpNRW70fpBCC/RzSLNvu4T+aQZVqYdgiTzQf8ZLzwFmOGm28/xbHTVRtDJM+GjIY\\ncz9Zr3JCIKzFeXHcJBBgnejlzSJ+X/5UsJEaRfQZ\\n-----END CERTIFICATE-----\\n\",\"conn_id\":0,\"content_type\":\"application/json\",\"errormsg\":null,\"exitcode\":0,\"filename_effective\":\"C:/Users/Sarvesh/Desktop/WINTER PROJECT 1/.publish-code/artifacts/phase3-resume-campaign/001/response.raw\",\"ftp_entry_path\":null,\"http_code\":200,\"http_connect\":0,\"http_version\":\"1.1\",\"local_ip\":\"127.0.0.1\",\"local_port\":60625,\"method\":\"POST\",\"num_certs\":1,\"num_connects\":1,\"num_headers\":3,\"num_redirects\":0,\"num_retries\":0,\"proxy_ssl_verify_result\":0,\"proxy_used\":0,\"redirect_url\":null,\"referer\":null,\"remote_ip\":\"127.0.0.1\",\"remote_port\":60624,\"response_code\":200,\"scheme\":\"https\",\"size_delivered\":138,\"size_download\":138,\"size_header\":91,\"size_request\":276,\"size_upload\":100,\"speed_download\":1740,\"speed_upload\":1261,\"ssl_verify_result\":0,\"time_appconnect\":0.071361,\"time_connect\":0.055827,\"time_namelookup\":0.000147,\"time_posttransfer\":0.072368,\"time_pretransfer\":0.072390,\"time_queue\":0.000067,\"time_redirect\":0.000000,\"time_starttransfer\":0.073278,\"time_total\":0.079277,\"tls_earlydata\":0,\"url\":\"https://localhost:60624/operations/28ef7c6959cf451a8dd87467056b4eae\",\"url.fragment\":null,\"url.host\":\"localhost\",\"url.options\":null,\"url.password\":null,\"url.path\":\"/operations/28ef7c6959cf451a8dd87467056b4eae\",\"url.port\":\"60624\",\"url.query\":null,\"url.scheme\":\"https\",\"url.user\":null,\"url.zoneid\":null,\"url_effective\":\"https://localhost:60624/operations/28ef7c6959cf451a8dd87467056b4eae\",\"urle.fragment\":null,\"urle.host\":\"localhost\",\"urle.options\":null,\"urle.password\":null,\"urle.path\":\"/operations/28ef7c6959cf451a8dd87467056b4eae\",\"urle.port\":\"60624\",\"urle.query\":null,\"urle.scheme\":\"https\",\"urle.user\":null,\"urle.zoneid\":null,\"urlnum\":0,\"xfer_id\":0,\"curl_version\":\"libcurl/8.20.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.69.0 ngtcp2/1.23.0 nghttp3/1.16.0\"}",
+      "stderr": "* Added localhost:60624:127.0.0.1 to DNS cache\n* Hostname localhost was found in DNS cache\n* Host localhost:60624 was resolved.\n* IPv6: (none)\n* IPv4: 127.0.0.1\n*   Trying 127.0.0.1:60624...\n* ALPN: curl offers http/1.1\n} [5 bytes data]\n* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n} [1421 bytes data]\n* SSL Trust Anchors:\n*   CAfile: C:/Users/Sarvesh/Desktop/WINTER PROJECT 1/.publish-code/artifacts/phase3-resume-campaign/001/setup/ca.pem\n{ [5 bytes data]\n* TLSv1.3 (IN), TLS handshake, Server hello (2):\n{ [1210 bytes data]\n* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):\n{ [1 bytes data]\n* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):\n{ [6 bytes data]\n* TLSv1.3 (IN), TLS handshake, Certificate (11):\n{ [859 bytes data]\n* TLSv1.3 (IN), TLS handshake, CERT verify (15):\n{ [264 bytes data]\n* TLSv1.3 (IN), TLS handshake, Finished (20):\n{ [52 bytes data]\n* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):\n} [1 bytes data]\n* TLSv1.3 (OUT), TLS handshake, Finished (20):\n} [52 bytes data]\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS\n* ALPN: server did not agree on a protocol. Uses default.\n* Server certificate:\n*   subject: CN=localhost\n*   start date: Dec  6 08:46:33 2026 GMT\n*   expire date: Dec  7 08:46:33 2026 GMT\n*   issuer: CN=Milestone1 Local CA\n*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n*   Certificate level 1: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n*   subjectAltName: \"localhost\" matches cert's \"localhost\"\n* OpenSSL verify result: 0\n* SSL certificate verified via OpenSSL.\n* Established connection to localhost (127.0.0.1 port 60624) from 127.0.0.1 port 60625 \n* using HTTP/1.x\n} [5 bytes data]\n> POST /operations/28ef7c6959cf451a8dd87467056b4eae HTTP/1.1\r\n> Host: localhost:60624\r\n> User-Agent: curl/8.20.0\r\n> Accept: */*\r\n> Content-Type: application/json\r\n> Content-Length: 100\r\n> \r\n} [100 bytes data]\n* upload completely sent off: 100 bytes\n{ [5 bytes data]\n< HTTP/1.1 200 OK\r\n< Content-Type: application/json\r\n< Content-Length: 138\r\n< Connection: close\r\n< \r\n{ [138 bytes data]\n* shutting down connection #0\n",
+      "error": null,
+      "started_ns": 164289495998400,
+      "finished_ns": 164289713952900,
+      "command": [
+        "C:\\msys64\\usr\\bin\\curl.exe",
+        "-q",
+        "--config",
+        "-"
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ responsibilities to implement, not claims that new modules already exist.
 | 0 | Establish the baseline and preserve failures | Historical baseline and subsequent rechecks recorded; complete source-read coverage remains limited |
 | 1 | Make the existing experiment reproducible | Runner implemented; an identified earlier Linux/Docker/CI run and sample are recorded |
 | 2 | Extend the finite model and live controls | Local implementation and native Windows/Kali verification recorded; v2 Docker/CI acceptance pending |
-| 3 | Measure real client retry configurations | Proposed; current live arms still use one curl/OpenSSL stack family |
+| 3 | Measure real client retry configurations | Multi-stack v3 path and 66-row measurement completed locally; one prediction mismatch preserved |
 | 4 | Compare independent observers and establish rigor | Proposed; v2 explicitly records observer comparison as not performed |
 | 5 | Consolidate engineering and documentation | Proposed as a full phase; individual infrastructure/docs already exist |
 | 6 | Produce the evidence-backed paper | Proposed and conditional on experiments and human full-text review |
@@ -132,35 +132,54 @@ does not provide independent observer comparison; summaries say
 
 ## Phase 3 — real client arms
 
-**Proposed architecture:** retain the matched scenario/policy/request framework
-and replace the main scripted comparison with named, pinned real configurations.
-Candidate arms are stock curl, curl retry options, a wrapper that changes groups,
-and at least two clients using additional independent TLS stacks. Go, Python,
-Java and Node are candidates in the plan, not implemented adapters in this
-checkout. Each candidate must first demonstrate group control and negotiated-group
-observation; wrappers sharing the same TLS library do not add independent stacks.
+**Implemented architecture:** the v3 evaluator drives three curl configurations,
+four Go configurations and four direct SunJSSE configurations. The selected
+six-case corpus covers success, reset, drop, HTTP 503, capability loss and gain.
+The planned matrix therefore has 66 executions; it is selected coverage, not
+bounded-exhaustive TLS verification. Go and Java retry/narrow/guard decisions
+are explicitly named project wrappers. Java uses direct TLS sockets rather than
+the stock Java HTTP client's retry behavior.
 
 ```mermaid
 flowchart TB
-    accTitle: Proposed phase three client architecture
-    accDescr: Candidate clients pass capability checks before named configurations run matched scenarios. Preregistered predictions are compared with recorded outcomes.
-    candidates["Candidate client versions and configurations"] --> gate["Verify group control, observation and stack independence"]
-    gate --> matrix["Eligible configuration and stack matrix"]
-    matrix --> freeze["Freeze and commit client predictions before runs"]
-    freeze --> scenarios["Matched policy, request bytes, sequence and server behavior"]
-    scenarios --> clients["Stock curl, retry options, changing-group wrapper and extra stacks"]
-    clients --> evidence["Per-operation and per-attempt execution evidence"]
-    evidence --> results["Observed outcome matrix and prediction mismatches"]
-    freeze -->|"comparison only"| results
-    controls["Labelled seeded and policy-preserving controls"] --> evidence
+    accTitle: Phase three modular client architecture
+    accDescr: Bound capability probes admit named client runtimes before frozen predictions enter local Git history. Separate matched client executions produce wire and receipt evidence for evidence-only assessment and subsequent prediction comparison.
+    build["build_phase3.py: checked toolchains and eleven-profile registry"] --> probes["evaluate_v3.py: H-only and C-only bound probes"]
+    probes --> freeze["Freeze predictions, source/runtime hashes and operation bindings"]
+    freeze --> git["Exact manifest in local Git history"]
+    git --> runtime["runtime_v3.py: one invocation, multiple TCP sessions"]
+    runtime --> clients["curl/OpenSSL, Go crypto/tls, direct Java SunJSSE"]
+    clients --> fixtures["SequenceRelay and SequenceServer: event-triggered faults and capability changes"]
+    fixtures --> evidence["Per-session wire observations and pre-parser receipt journals"]
+    evidence --> assessor["evidence_v3.py: correlate and classify observed evidence"]
+    assessor --> compare["evaluate_v3.py: measured matrix and mismatches"]
+    freeze -->|"predictions only at comparison"| compare
 ```
 
-The acceptance target is at least three independent stacks and six configurations,
-with a measured result that is not determined by a seeded fallback. This target
-is not yet met. Each execution uses a matched scenario, not the same TLS session.
-The existing [client adapter](../pqc_model/client.py) and
-[v2 runtime](../pqc_model/runtime_v2.py) are the starting point; an integration
-design for additional adapters still has to be implemented.
+The runner preserves raw invocation output and every observed connection rather
+than treating a wrapper iteration as a TCP attempt. The assessor correlates server
+peer ports with relay upstream ports, keeps safety/completion/delivery separate,
+and requires complete evidence for PASS. Configured groups alone never prove
+negotiation. Admission binds successful H/C wire and receipt probes to actual
+runtimes; the Java client API leaves its negotiated-group field null.
+
+All campaign profiles start with an explicit hybrid-only offer. Curl's default
+retry profile preserves its retry setting but constrains TLS/groups/trust, so it
+is not an unconstrained stock-default experiment. The `narrow` wrappers remain
+labelled positive controls and the `guarded` wrappers are policy-preserving
+controls. Separate executions use matched scenarios and request bytes, not one
+shared TLS session. Independent observer comparison is not performed in v3.
+
+[Phase 3 status](PHASE3_STATUS.md), [Go](PHASE3_GO.md), [Java](PHASE3_JAVA.md),
+[evidence](PHASE3_EVIDENCE.md), [runtime](../pqc_model/runtime_v3.py) and
+[evaluator](../pqc_model/evaluate_v3.py) describe the implemented boundaries.
+The local bootstrap is pinned for Windows x64. Bound H/C capability probes and
+a preregistered six-case � eleven-configuration measurement completed across
+three TLS families. See the [results](PHASE3_RESULTS.md): one curl availability/
+connection-count prediction mismatch remains, so strict zero-mismatch acceptance
+is false. Deliberately narrowing wrappers account for the observed violations.
+`execution_v3.py` checks fault/capability execution separately from safety.
+Linux/container v3 acceptance and Phase 4 observer/repetition work remain open.
 
 ## Phase 4 — independent observers and rigor
 
@@ -284,4 +303,5 @@ operation; missing evidence is an observation limitation, never permission to
 weaken policy. Expected labels and predictions are comparison inputs only.
 Bounded enumeration covers a declared model and depth, not all TLS behavior.
 The [current architecture](ARCHITECTURE.md) and linked phase status records remain
-the implementation references; diagrams for Phases 3–7 describe proposed work.
+the implementation references; Phase 3 describes locally measured configurations with a preserved prediction mismatch;
+diagrams for Phases 4–7 describe proposed work.

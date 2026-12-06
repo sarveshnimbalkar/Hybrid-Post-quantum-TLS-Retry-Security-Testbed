@@ -1,0 +1,155 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "db1355806d164dfeaf4756d42555e1ae",
+  "payload_sha256": "9bfbcc37216d87dc3afb2fa106c76bd14f1c440b35fba4550af28bdd9d4ef6f0",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 165014117399000,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 59781
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 165014122779200,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "handshake_complete",
+        "details": {
+          "tls_version": "TLSv1.3",
+          "session_reused": false
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 165014122840700,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 312,
+          "cumulative_count": 312,
+          "plaintext_sha256": "65bef89505bc6a87d7543789acddaca1ab38fb7198ee80129bbca4e9bd56c9ed"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 165014122881200,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "body_received",
+        "details": {
+          "byte_count": 100,
+          "payload_sha256": "9bfbcc37216d87dc3afb2fa106c76bd14f1c440b35fba4550af28bdd9d4ef6f0"
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 165014122894500,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "request_accepted",
+        "details": {
+          "operation_id": "db1355806d164dfeaf4756d42555e1ae",
+          "payload_sha256": "9bfbcc37216d87dc3afb2fa106c76bd14f1c440b35fba4550af28bdd9d4ef6f0"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 165014123082900,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "response_written",
+        "details": {
+          "status": 200,
+          "operation_id": "db1355806d164dfeaf4756d42555e1ae",
+          "payload_sha256": "9bfbcc37216d87dc3afb2fa106c76bd14f1c440b35fba4550af28bdd9d4ef6f0"
+        }
+      },
+      {
+        "seq": 6,
+        "monotonic_ns": 165014123224100,
+        "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+        "connection_id": "f439feb40cfe4b41993a843af7409fdb/db1355806d164dfeaf4756d42555e1ae:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 312,
+          "terminal_reason": "request_complete"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "db1355806d164dfeaf4756d42555e1ae:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 165014122786200,
+      "listener_port": 59778
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 59781,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 0,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-06T08:58:38.0194446Z\",\"finished_at\":\"2026-12-06T08:58:38.0353976Z\",\"status\":200,\"response_b64\":\"eyJvcGVyYXRpb25faWQiOiAiZGIxMzU1ODA2ZDE2NGRmZWFmNDc1NmQ0MjU1NWUxYWUiLCAicGF5bG9hZF9zaGEyNTYiOiAiOWJmYmNjMzcyMTZkODdkYzNhZmIyZmExMDZjNzZiZDE0ZjFjNDQwYjM1ZmJhNDU1MGFmMjhiZGQ5ZDRlZjZmMCJ9\",\"connections\":[{\"started_at\":\"2026-12-06T08:58:38.0194446Z\",\"finished_at\":\"2026-12-06T08:58:38.0338881Z\",\"local_address\":\"127.0.0.1:59780\",\"remote_address\":\"127.0.0.1:59779\",\"selected_group\":\"X25519MLKEM768\",\"tls_version\":772}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"db1355806d164dfeaf4756d42555e1ae\",\"payload_sha256\":\"9bfbcc37216d87dc3afb2fa106c76bd14f1c440b35fba4550af28bdd9d4ef6f0\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"retry\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 165014081185600,
+      "finished_ns": 165014133014800,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\bin\\pqc-go-client.exe",
+        "--port",
+        "59779",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-final-campaign\\004\\setup\\ca.pem",
+        "--operation",
+        "db1355806d164dfeaf4756d42555e1ae",
+        "--groups",
+        "H",
+        "--profile",
+        "retry"
+      ]
+    }
+  ]
+}

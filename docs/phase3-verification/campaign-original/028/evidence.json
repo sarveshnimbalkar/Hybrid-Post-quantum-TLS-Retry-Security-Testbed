@@ -1,0 +1,111 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "520679bdd04d4bd88a0ed29509dc6769",
+  "payload_sha256": "bf9fe7f7ff13bf4bb5d991a5aef314a7aa707f494a8b86e992197cd3c04377e5",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164354947621200,
+        "attempt_id": "520679bdd04d4bd88a0ed29509dc6769:1",
+        "connection_id": "4702bed199e54a02b12db5d8f3eb95fa/520679bdd04d4bd88a0ed29509dc6769:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 64694
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164356961097000,
+        "attempt_id": "520679bdd04d4bd88a0ed29509dc6769:1",
+        "connection_id": "4702bed199e54a02b12db5d8f3eb95fa/520679bdd04d4bd88a0ed29509dc6769:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "_ssl.c:1064: The handshake operation timed out"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164356961115400,
+        "attempt_id": "520679bdd04d4bd88a0ed29509dc6769:1",
+        "connection_id": "4702bed199e54a02b12db5d8f3eb95fa/520679bdd04d4bd88a0ed29509dc6769:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 64694,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "D",
+        "fault": {
+          "attempt_id": "520679bdd04d4bd88a0ed29509dc6769:1",
+          "connection_id": 1,
+          "token": "D",
+          "direction": "server_to_client",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 2489,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 164354952221100,
+          "error": null
+        },
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-06T08:47:38.840955Z\",\"finished_at\":\"2026-12-06T08:47:41.8419235Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:64692/operations/520679bdd04d4bd88a0ed29509dc6769\\\": context deadline exceeded\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-06T08:47:38.840955Z\",\"finished_at\":\"\",\"selected_group\":null}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"520679bdd04d4bd88a0ed29509dc6769\",\"payload_sha256\":\"bf9fe7f7ff13bf4bb5d991a5aef314a7aa707f494a8b86e992197cd3c04377e5\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"guarded\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 164354890998900,
+      "finished_ns": 164357942670600,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\bin\\pqc-go-client.exe",
+        "--port",
+        "64692",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-resume-campaign\\028\\setup\\ca.pem",
+        "--operation",
+        "520679bdd04d4bd88a0ed29509dc6769",
+        "--groups",
+        "H",
+        "--profile",
+        "guarded"
+      ]
+    }
+  ]
+}

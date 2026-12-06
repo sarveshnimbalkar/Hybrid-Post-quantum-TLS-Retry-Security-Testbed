@@ -10,6 +10,18 @@ from scripts.check_suite import campaign_ok, run_suite
 
 
 class GateTests(unittest.TestCase):
+    def test_v3_requires_three_stacks_and_actual_clean_counts(self):
+        clean=dict(schema='campaign-summary/v3',status='completed',rows=66,
+            stacks=['curl','go','java'],configurations=11,execution_failures=0,
+            model_mismatches=0,inconclusive_rows=0,scenario_validation_failures=0,
+            observer_comparison='not_performed_v3')
+        self.assertTrue(campaign_ok(clean))
+        for change in [dict(stacks=['curl']),dict(configurations=True),dict(configurations=5),
+                       dict(observer_disagreements=0),dict(observer_comparison='independent'),
+                       dict(inconclusive_rows=1),dict(model_mismatches=1),dict(execution_failures=1),
+                       dict(rows=1),dict(configurations=6),dict(scenario_validation_failures=1)]:
+            with self.subTest(change=change):self.assertFalse(campaign_ok({**clean,**change}))
+
     def test_legacy_cli_runs_tests_and_rejects_skips(self):
         # A missing legacy-discovery branch must not silently omit these tests.
         script = Path(__file__).resolve().parents[1] / 'scripts/check_suite.py'

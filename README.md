@@ -27,6 +27,9 @@ components, data flows and clearly labelled proposed research phases.
 For the local Phase 2 controls, test evidence and pending container verification,
 read [Phase 2 status](docs/PHASE2_STATUS.md).
 
+For the locally implemented OpenSSL, Go and SunJSSE client configurations and
+the measured matrix and preserved mismatch, read [Phase 3 status](docs/PHASE3_STATUS.md).
+
 The [latest independent audit and repairs](docs/audit-25fa983/README.md) records
 three confirmed issues and fresh Windows verification (161 model + 22 legacy tests).
 

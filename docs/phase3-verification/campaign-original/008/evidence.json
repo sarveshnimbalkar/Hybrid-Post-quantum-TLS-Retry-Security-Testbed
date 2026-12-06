@@ -1,0 +1,161 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+  "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 164301595115300,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 64579
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 164302129303900,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "handshake_complete",
+        "details": {
+          "tls_version": "TLSv1.3",
+          "session_reused": false
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 164302142233200,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 157,
+          "cumulative_count": 157,
+          "plaintext_sha256": "4dc64344112ec5407237ea8e59ba18f361be463125d559ec8ea5d8f36d831b7c"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 164302143208800,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 100,
+          "cumulative_count": 257,
+          "plaintext_sha256": "ca8bcfb87d6844018c08a2870a6c4847ea03e621bee3462bee926d7aefe56f7c"
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 164302143243100,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "body_received",
+        "details": {
+          "byte_count": 100,
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 164302143266700,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "request_accepted",
+        "details": {
+          "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 6,
+        "monotonic_ns": 164302143544800,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "response_written",
+        "details": {
+          "status": 200,
+          "operation_id": "28ef7c6959cf451a8dd87467056b4eae",
+          "payload_sha256": "994145bfad514b9e011eb82edf89cbdd512583775c027ea72547dc37336ac854"
+        }
+      },
+      {
+        "seq": 7,
+        "monotonic_ns": 164302143778500,
+        "attempt_id": "28ef7c6959cf451a8dd87467056b4eae:1",
+        "connection_id": "f09c5cb21da741acbaebe954bab65221/28ef7c6959cf451a8dd87467056b4eae:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 257,
+          "terminal_reason": "request_complete"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 64579,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 0,
+      "stdout": "{\"stack\":\"java-jsse\",\"runtime\":\"25.0.5.0.3+1-LTS-2\",\"profile\":\"retry\",\"success\":true,\"guard_blocked\":false,\"attempts\":[{\"index\":1,\"groups\":[\"H\"],\"configured_named_groups\":[\"X25519MLKEM768\"],\"status\":200,\"error\":null,\"tls_protocol\":\"TLSv1.3\",\"negotiated_group\":null,\"local_port\":64578}]}\r\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 164300577859900,
+      "finished_ns": 164302197214900,
+      "command": [
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\toolchains\\jdk-25.0.5.0.3\\bin\\java.exe",
+        "-cp",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\java-classes",
+        "Phase3Client",
+        "--port",
+        "64577",
+        "--ca",
+        "C:\\Users\\Sarvesh\\Desktop\\WINTER PROJECT 1\\.publish-code\\artifacts\\phase3-resume-campaign\\008\\setup\\ca.pem",
+        "--operation",
+        "28ef7c6959cf451a8dd87467056b4eae",
+        "--groups",
+        "H",
+        "--profile",
+        "retry"
+      ]
+    }
+  ]
+}
