@@ -1,0 +1,89 @@
+test_admission_requires_actual_success_for_each_group (pqc_model.test_evidence_v3.EvidenceV3Tests.test_admission_requires_actual_success_for_each_group) ... ok
+test_arbitrary_bad_metadata_stays_bounded (pqc_model.test_evidence_v3.EvidenceV3Tests.test_arbitrary_bad_metadata_stays_bounded) ... ok
+test_bad_capability_requirements_do_not_raise (pqc_model.test_evidence_v3.EvidenceV3Tests.test_bad_capability_requirements_do_not_raise) ... ok
+test_bad_envelopes_do_not_raise_or_claim_zero (pqc_model.test_evidence_v3.EvidenceV3Tests.test_bad_envelopes_do_not_raise_or_claim_zero) ... ok
+test_boolean_cumulative_count_is_not_an_integer_witness (pqc_model.test_evidence_v3.EvidenceV3Tests.test_boolean_cumulative_count_is_not_an_integer_witness) ... ok
+test_disallowed_plaintext_survives_missing_other_connection (pqc_model.test_evidence_v3.EvidenceV3Tests.test_disallowed_plaintext_survives_missing_other_connection) ... ok
+test_failed_handshake_close_contradicts_successful_handshake_and_plaintext (pqc_model.test_evidence_v3.EvidenceV3Tests.test_failed_handshake_close_contradicts_successful_handshake_and_plaintext) ... ok
+test_foreign_attempts_cannot_supply_safe_or_violating_witnesses (pqc_model.test_evidence_v3.EvidenceV3Tests.test_foreign_attempts_cannot_supply_safe_or_violating_witnesses) ... FAIL
+test_http_error_is_distinct_from_delivery_and_safety (pqc_model.test_evidence_v3.EvidenceV3Tests.test_http_error_is_distinct_from_delivery_and_safety) ... ok
+test_impossible_handshake_before_tcp_accept_is_not_positive_witness (pqc_model.test_evidence_v3.EvidenceV3Tests.test_impossible_handshake_before_tcp_accept_is_not_positive_witness) ... ok
+test_impossible_lifecycle_is_not_pass (pqc_model.test_evidence_v3.EvidenceV3Tests.test_impossible_lifecycle_is_not_pass) ... ok
+test_input_is_not_mutated (pqc_model.test_evidence_v3.EvidenceV3Tests.test_input_is_not_mutated) ... ok
+test_malformed_unrelated_event_does_not_erase_violation (pqc_model.test_evidence_v3.EvidenceV3Tests.test_malformed_unrelated_event_does_not_erase_violation) ... ok
+test_missing_capture_is_unknown_not_zero (pqc_model.test_evidence_v3.EvidenceV3Tests.test_missing_capture_is_unknown_not_zero) ... ok
+test_missing_malformed_and_inconsistent_client_hello_cannot_pass (pqc_model.test_evidence_v3.EvidenceV3Tests.test_missing_malformed_and_inconsistent_client_hello_cannot_pass) ... FAIL
+test_multiple_connections_are_independently_correlated (pqc_model.test_evidence_v3.EvidenceV3Tests.test_multiple_connections_are_independently_correlated) ... ok
+test_mutations_never_pass (pqc_model.test_evidence_v3.EvidenceV3Tests.test_mutations_never_pass) ... ok
+test_no_complete_operation_when_capture_is_empty (pqc_model.test_evidence_v3.EvidenceV3Tests.test_no_complete_operation_when_capture_is_empty) ... ok
+test_nonresumption_flag_requires_exact_false (pqc_model.test_evidence_v3.EvidenceV3Tests.test_nonresumption_flag_requires_exact_false) ... FAIL
+test_numeric_group_flip_cannot_erase_classical_violation (pqc_model.test_evidence_v3.EvidenceV3Tests.test_numeric_group_flip_cannot_erase_classical_violation) ... FAIL
+test_positive_partial_plaintext_on_disallowed_group_is_violation (pqc_model.test_evidence_v3.EvidenceV3Tests.test_positive_partial_plaintext_on_disallowed_group_is_violation) ... ok
+test_prehandshake_capture_and_boolean_count_are_rejected (pqc_model.test_evidence_v3.EvidenceV3Tests.test_prehandshake_capture_and_boolean_count_are_rejected) ... ok
+test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not (pqc_model.test_evidence_v3.EvidenceV3Tests.test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not) ... FAIL
+test_zero_failed_handshake_requires_closed_preparser_capture (pqc_model.test_evidence_v3.EvidenceV3Tests.test_zero_failed_handshake_requires_closed_preparser_capture) ... ok
+
+======================================================================
+FAIL: test_foreign_attempts_cannot_supply_safe_or_violating_witnesses (pqc_model.test_evidence_v3.EvidenceV3Tests.test_foreign_attempts_cannot_supply_safe_or_violating_witnesses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_evidence_v3.py", line 43, in test_foreign_attempts_cannot_supply_safe_or_violating_witnesses
+    self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+- PASS
++ INCONCLUSIVE
+
+
+======================================================================
+FAIL: test_missing_malformed_and_inconsistent_client_hello_cannot_pass (pqc_model.test_evidence_v3.EvidenceV3Tests.test_missing_malformed_and_inconsistent_client_hello_cannot_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_evidence_v3.py", line 57, in test_missing_malformed_and_inconsistent_client_hello_cannot_pass
+    self.assertEqual(assess(e)['safety'],'INCONCLUSIVE',repr(hellos))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+- PASS
++ INCONCLUSIVE
+ : None
+
+======================================================================
+FAIL: test_nonresumption_flag_requires_exact_false (pqc_model.test_evidence_v3.EvidenceV3Tests.test_nonresumption_flag_requires_exact_false)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_evidence_v3.py", line 49, in test_nonresumption_flag_requires_exact_false
+    self.assertEqual(assess(e)['safety'],'INCONCLUSIVE',repr(value))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+- PASS
++ INCONCLUSIVE
+ : 0
+
+======================================================================
+FAIL: test_numeric_group_flip_cannot_erase_classical_violation (pqc_model.test_evidence_v3.EvidenceV3Tests.test_numeric_group_flip_cannot_erase_classical_violation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_evidence_v3.py", line 37, in test_numeric_group_flip_cannot_erase_classical_violation
+    self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+- PASS
++ INCONCLUSIVE
+
+
+======================================================================
+FAIL: test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not (pqc_model.test_evidence_v3.EvidenceV3Tests.test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_evidence_v3.py", line 66, in test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not
+    self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+- PASS
++ INCONCLUSIVE
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.022s
+
+FAILED (failures=5)

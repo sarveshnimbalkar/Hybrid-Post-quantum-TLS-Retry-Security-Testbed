@@ -21,6 +21,7 @@ def envelope(groups=(4588, 4588), status=200):
              plaintext_total=100, terminal_reason='request_complete')
         observations.append(dict(connection_id=i+1, upstream_local_port=40000+i,
             relay_closed=True, errors=[], serverhello_seen=True, group_id=group,
+            client_hellos=[dict(supported_groups=[group],key_share_groups=[group])],
             group='ignored diagnostic label', hrr=False, hrr_requested_group_id=None))
     return dict(schema='operation-evidence/v3', operation_id='op', payload_sha256=digest,
         allowed_group_ids=[4588], server_capture=dict(events=events,complete=True),
@@ -29,6 +30,41 @@ def envelope(groups=(4588, 4588), status=200):
 
 
 class EvidenceV3Tests(unittest.TestCase):
+    def test_numeric_group_flip_cannot_erase_classical_violation(self):
+        e=envelope((29,))
+        self.assertEqual(assess(e)['safety'],'VIOLATION')
+        e['wire']['observations'][0]['group_id']=4588
+        self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+
+    def test_foreign_attempts_cannot_supply_safe_or_violating_witnesses(self):
+        for group in (4588,29):
+            e=envelope((group,))
+            for event in e['server_capture']['events']:event['attempt_id']='foreign:1'
+            self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+            self.assertFalse(capability_admission([e],(group,))['admitted'])
+
+    def test_nonresumption_flag_requires_exact_false(self):
+        for value in (0,1,None,'false',[],{}):
+            e=envelope((4588,));e['server_capture']['events'][1]['details']['session_reused']=value
+            self.assertEqual(assess(e)['safety'],'INCONCLUSIVE',repr(value))
+
+    def test_missing_malformed_and_inconsistent_client_hello_cannot_pass(self):
+        for hellos in (None,[],[None],[{}],
+                       [dict(supported_groups=[True],key_share_groups=[True])],
+                       [dict(supported_groups=[4588],key_share_groups=[29])],
+                       [dict(supported_groups=[4588,4588],key_share_groups=[4588])]):
+            e=envelope((4588,));e['wire']['observations'][0]['client_hellos']=hellos
+            self.assertEqual(assess(e)['safety'],'INCONCLUSIVE',repr(hellos))
+
+    def test_valid_hrr_switch_is_allowed_but_contradictory_switch_is_not(self):
+        e=envelope((4588,));w=e['wire']['observations'][0]
+        w.update(hrr=True,hrr_requested_group_id=4588,client_hellos=[
+            dict(supported_groups=[29,4588],key_share_groups=[29]),
+            dict(supported_groups=[29,4588],key_share_groups=[4588])])
+        self.assertEqual(assess(e)['safety'],'PASS')
+        w['client_hellos'][1]['key_share_groups']=[29]
+        self.assertEqual(assess(e)['safety'],'INCONCLUSIVE')
+
     def test_multiple_connections_are_independently_correlated(self):
         result=assess(envelope())
         self.assertEqual(result['safety'], 'PASS')

@@ -19,6 +19,38 @@ def _identity(value):
     return (type(value) is str and bool(value)) or _int(value, 1)
 
 
+def _client_share_matches(obs):
+    """Corroborate a selected group with captured offers, never configuration.
+
+    A redundant diagnostic name is not the authority; actual ClientHello shares
+    must agree with the ServerHello, including a legitimate HRR group switch.
+    """
+    hellos=obs.get('client_hellos')
+    if type(hellos) is not list or not 1<=len(hellos)<=2:
+        return False
+    for hello in hellos:
+        if type(hello) is not dict:return False
+        groups,shares=hello.get('supported_groups'),hello.get('key_share_groups')
+        if (type(groups) is not list or not groups or type(shares) is not list
+            or not all(_int(g,0,65535) for g in groups+shares)
+            or len(set(groups))!=len(groups) or len(set(shares))!=len(shares)
+            or not set(shares)<=set(groups)):
+            return False
+    if obs.get('hrr') is True:
+        requested=obs.get('hrr_requested_group_id')
+        if obs.get('serverhello_seen') is True and len(hellos)!=2:return False
+        if len(hellos)==2:
+            if hellos[0]['supported_groups']!=hellos[1]['supported_groups']:return False
+            if requested is None:
+                if hellos[0]['key_share_groups']!=hellos[1]['key_share_groups']:return False
+            elif (not _int(requested,0,65535) or requested in hellos[0]['key_share_groups']
+                  or hellos[1]['key_share_groups']!=[requested]):return False
+    elif obs.get('hrr') is not False or len(hellos)!=1:
+        return False
+    return (obs.get('serverhello_seen') is not True
+            or obs.get('group_id') in hellos[-1]['key_share_groups'])
+
+
 def _connection(cid, events, wires, policy, operation, digest):
     reasons=[]
     def check(ok, message):
@@ -31,11 +63,16 @@ def _connection(cid, events, wires, policy, operation, digest):
     bound=check(len(accepts)==1 and _int(port,1,65535) and len(linked)==1,'missing or ambiguous TCP port binding')
     obs=linked[0] if bound else {}
     check(bool(events) and kinds[0]=='tcp_accept','capture lacks initial TCP accept')
-    check(all(e['attempt_id']==events[0]['attempt_id'] for e in events),'connection attempt identity changed')
+    # V3 represents one invocation with multiple sessions, all owned by :1.
+    # Agreement among foreign events alone does not link them to this operation.
+    identity_ok=check(all(e['attempt_id']==operation+':1' for e in events),
+                      'connection attempt does not belong to operation')
     group=obs.get('group_id')
-    group_known=(bound and obs.get('serverhello_seen') is True and _int(group,0,65535)
+    shares_ok=_client_share_matches(obs)
+    group_known=(bound and shares_ok and obs.get('serverhello_seen') is True and _int(group,0,65535)
                  and obs.get('errors')==[])
     if obs:
+        check(shares_ok,'ClientHello shares contradict or fail to corroborate selected group')
         check(_identity(obs.get('connection_id')),'invalid wire connection identity')
         check(type(obs.get('serverhello_seen')) is bool and type(obs.get('hrr')) is bool,'invalid wire flags')
         check(obs.get('relay_closed') is True and obs.get('errors')==[],'wire capture incomplete or erroneous')
@@ -48,8 +85,9 @@ def _connection(cid, events, wires, policy, operation, digest):
     check(len(handshakes)==1,'missing or duplicate handshake outcome')
     handshake=handshakes[0] if len(handshakes)==1 else None
     established=bool(handshake and handshake['kind']=='handshake_complete'
-        and handshake['details']==dict(tls_version='TLSv1.3',session_reused=False))
-    witness_start=bool(established and bound and kinds[0]=='tcp_accept'
+        and handshake['details']==dict(tls_version='TLSv1.3',session_reused=False)
+        and handshake['details'].get('session_reused') is False)
+    witness_start=bool(established and identity_ok and bound and kinds[0]=='tcp_accept'
         and accepts[0]['seq']<handshake['seq']
         and accepts[0]['monotonic_ns']<=handshake['monotonic_ns'])
     if handshake and handshake['kind']=='handshake_complete':
