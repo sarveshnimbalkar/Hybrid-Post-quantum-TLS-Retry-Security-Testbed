@@ -12,7 +12,7 @@ make campaign BOUND=2 REPEATS=1
 
 `make demo` builds the image, saves Docker image metadata, runs six bound-1 scenarios with two arms, checks the summary and writes a fresh `artifacts/demo/<run-id>/report.html`. A second invocation preserves the first run. Expected bound-1 results under strict policy are 11 PASS and one deliberately seeded VIOLATION, with zero execution failures, model mismatches and observer disagreements. These are control expectations, not a discovery about default curl retries.
 
-`make test` runs the model suite and the separate legacy suite. Both reject failures, errors, skips and empty discovery. `make clean` removes only generated demo/campaign directories, preserving the top-level image metadata and other artifact files. Copy any evidence you want to retain before cleaning.
+`make test` runs three separate strict suites: core/model, archived legacy, and posthoc analysis. Each rejects failures, errors, skips and empty discovery. `make clean` removes only generated demo/campaign directories, preserving the top-level image metadata and other artifact files. Copy any evidence you want to retain before cleaning.
 
 The first build needs external access to download the pinned Debian base and TLS sources plus distribution build dependencies. Experiment containers run without an external network. Container startup uses a read-only root filesystem, an executable temporary tmpfs, all capabilities dropped, no-new-privileges, and the host user's numeric UID/GID. Generated evidence is the writable bind mount. See [isolation](FIREWALL.md).
 
@@ -43,7 +43,7 @@ On Windows, pass the intended interpreter explicitly:
 ./pqc_model/run.ps1 -Mode Test -Python 'D:/your-toolchain/python.exe'
 ```
 
-Replace that example with your installed interpreter. `PQC_PYTHON` selects the PowerShell default. To run the separate legacy gate directly, use that interpreter with `-B scripts/check_suite.py --legacy`.
+Replace that example with your installed interpreter. `PQC_PYTHON` selects the PowerShell default. The PowerShell `Test` mode runs the core/model gate only. For the same coverage as `make test`, also run that interpreter with `-B scripts/check_suite.py --legacy` and `-B scripts/check_suite.py --analysis`; both additional gates reject skips and empty discovery.
 
 ## Readiness and limits
 

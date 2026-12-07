@@ -1,7 +1,8 @@
 # Phase 5 engineering status
 
 Phase 5 is implemented locally against baseline `dfca903`. User selected MIT.
-No Phase 5 push, release tag or publication has been authorized. The unrelated
+The user authorized source publication after a further bug audit on 2026-12-07.
+No release tag or raw-evidence publication is authorized. The unrelated
 `design_draft.md`, original experiment outputs and local preregistration objects
 remain untouched. This is engineering work, not a new measurement campaign.
 
@@ -110,4 +111,6 @@ See [human gates](HUMAN_TODO.md), [limitations](../limitations.md) and
 to their identified snapshots; new tests do not retroactively alter those runs.
 
 The layout and quality work were saved as separate local commits before the
-documentation commit. No history squash or remote push was performed in Phase 5.
+documentation commit. Publication preserves those separate commits without squashing history.
+See the [final authorized bug audit](PHASE5_FINAL_AUDIT.md) for the fresh checks
+performed before source publication.

@@ -2,8 +2,9 @@
 
 Baseline: `dfca90329a3f720ba08fbb8b91569514ff3b7075`. The only preexisting
 untracked change was unrelated `design_draft.md`; preserve it. User authorized
-starting Phase 5 on 2026-12-07 and selected MIT after an explanation. No push is
-authorized for this phase. Preserve small future commits; do not squash them.
+starting Phase 5 on 2026-12-07 and selected MIT after an explanation. The user
+subsequently authorized source publication following the final bug audit.
+Preserve the separate commits; do not squash them. Raw evidence remains local.
 
 EGM Combined routes the existing, explicit engineering roadmap to bounded
 implementation components and fresh-context review. This is not a repeat

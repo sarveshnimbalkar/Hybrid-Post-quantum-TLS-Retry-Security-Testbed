@@ -258,7 +258,8 @@ See [Phase 5 status](PHASE5_STATUS.md), [checklist](PHASE5_CHECKLIST.md),
 [archive](../archive/topic-selection/README.md) and
 [contrib](../contrib/recovery/README.md). Typing is explicitly gradual rather
 than a claim of whole-project static verification. Older phase test counts and
-hashes remain tied to their original snapshots. No Phase 5 push is authorized.
+hashes remain tied to their original snapshots. Source publication was authorized
+after the final Phase 5 bug audit; raw evidence and release tags remain separate.
 
 ## Phase 6 — paper
 
