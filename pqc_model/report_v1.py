@@ -6,41 +6,51 @@ It shares the strict schema validator and constants, not assess() or its labels.
 This code reuse is intentional: equality is valid, and this is not independent
 experimental reproduction or an implementation-diversity claim.
 """
+
 import copy
 import html
 import json
 from pathlib import Path
 from urllib.parse import quote
 
-from .evidence_v1 import validate_bundle, GROUP_IDS, _ordered, _uuid
+from .evidence_v1 import GROUP_IDS, _ordered, _uuid, validate_bundle
 from .policy import canonical_hash
 
 
 def compare_expected(observed, expected):
     """Compare separate labels after assessment; never mutate either input."""
     fields = ("safety", "completion", "delivery")
-    differences = {key: {"expected": expected[key], "observed": observed.get(key)}
-                   for key in fields if key in expected and observed.get(key) != expected[key]}
+    differences = {
+        key: {"expected": expected[key], "observed": observed.get(key)}
+        for key in fields
+        if key in expected and observed.get(key) != expected[key]
+    }
     return {"matches": not differences, "mismatches": differences}
 
 
 def compare_observers(bundle, expected=None):
     """Give both observers defensive copies of exactly the same hashed value."""
     from .evidence_v1 import assess
+
     snapshot = copy.deepcopy(bundle)
     digest = canonical_hash(snapshot)
     operation = assess(copy.deepcopy(snapshot))
     connection = per_connection_assess(copy.deepcopy(snapshot))
-    result = {"bundle_sha256": digest,
-              "observer_input_sha256": {"operation-v1": digest, "per-connection-v1": digest},
-              "operation-v1": operation, "per-connection-v1": connection,
-              "agreement": all(operation[key] == connection[key]
-                               for key in ("safety", "completion", "delivery"))}
+    result = {
+        "bundle_sha256": digest,
+        "observer_input_sha256": {"operation-v1": digest, "per-connection-v1": digest},
+        "operation-v1": operation,
+        "per-connection-v1": connection,
+        "agreement": all(
+            operation[key] == connection[key] for key in ("safety", "completion", "delivery")
+        ),
+    }
     if expected is not None:
         result["expected"] = copy.deepcopy(expected)
         result["expected_comparisons"] = {
             "operation-v1": compare_expected(operation, expected),
-            "per-connection-v1": compare_expected(connection, expected)}
+            "per-connection-v1": compare_expected(connection, expected),
+        }
     return result
 
 
@@ -56,7 +66,9 @@ def render_report(results, output):
     output.mkdir(parents=True, exist_ok=True)
     records = copy.deepcopy(results)
     json_path, html_path = output / "report.json", output / "report.html"
-    json_path.write_text(json.dumps(records, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    json_path.write_text(
+        json.dumps(records, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
+    )
     rows = []
     iterable = records if isinstance(records, list) else records.get("results", [records])
     for row in iterable:
@@ -71,38 +83,65 @@ def render_report(results, output):
             label = html.escape(str(raw_path))
             if path.is_file():
                 # Keep evidence links usable when the report tree is moved.
-                href = (quote(path.relative_to(output).as_posix(), safe='/')
-                        if path.is_relative_to(output) else path.as_uri())
-                links.append('<a href="' + html.escape(href, quote=True) + '">' + label + '</a>')
+                href = (
+                    quote(path.relative_to(output).as_posix(), safe="/")
+                    if path.is_relative_to(output)
+                    else path.as_uri()
+                )
+                links.append('<a href="' + html.escape(href, quote=True) + '">' + label + "</a>")
             else:
                 links.append(label + " (unavailable)")
         # Explicit columns preserve the distinction between a prediction and
         # recorded assessment; the full record remains visible for every ordinal.
-        cells = [row.get("case_id", ""), row.get("arm", ""),
-                 row.get("prediction", row.get("expected", {})),
-                 row.get("observed", row.get("comparison", {}))]
-        formatted = [html.escape(json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else str(value)) for value in cells]
-        rows.append("<tr>" + "".join("<td>" + value + "</td>" for value in formatted)
-                    + "<td>" + "<br>".join(links) + "</td><td><pre>"
-                    + html.escape(json.dumps(row, indent=2, ensure_ascii=False)) + "</pre></td></tr>")
-    document = ('<!doctype html><meta charset="utf-8"><title>Local v1 evidence report</title>'
-                '<h1>Local synthetic v1 evidence</h1><p>Predictions are separate from observed evidence. '
-                'Seeded controls are programmed faults, not discovered vulnerabilities.</p>'
-                '<table border="1"><thead><tr><th>Case</th><th>Arm</th><th>Prediction / expected</th>'
-                '<th>Observed</th><th>Evidence</th><th>Complete record</th></tr></thead><tbody>'
-                + "".join(rows) + '</tbody></table>')
+        cells = [
+            row.get("case_id", ""),
+            row.get("arm", ""),
+            row.get("prediction", row.get("expected", {})),
+            row.get("observed", row.get("comparison", {})),
+        ]
+        formatted = [
+            html.escape(
+                json.dumps(value, ensure_ascii=False)
+                if isinstance(value, (dict, list))
+                else str(value)
+            )
+            for value in cells
+        ]
+        rows.append(
+            "<tr>"
+            + "".join("<td>" + value + "</td>" for value in formatted)
+            + "<td>"
+            + "<br>".join(links)
+            + "</td><td><pre>"
+            + html.escape(json.dumps(row, indent=2, ensure_ascii=False))
+            + "</pre></td></tr>"
+        )
+    document = (
+        '<!doctype html><meta charset="utf-8"><title>Local v1 evidence report</title>'
+        "<h1>Local synthetic v1 evidence</h1><p>Predictions are separate from observed evidence. "
+        "Seeded controls are programmed faults, not discovered vulnerabilities.</p>"
+        '<table border="1"><thead><tr><th>Case</th><th>Arm</th><th>Prediction / expected</th>'
+        "<th>Observed</th><th>Evidence</th><th>Complete record</th></tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table>"
+    )
     html_path.write_text(document, encoding="utf-8")
     return {"json": str(json_path), "html": str(html_path)}
+
 
 def _assess_attempt(bundle, attempt):
     # Ordinary connection observer uses only explicit block evidence; it does
     # not infer or repair controller ordering for started connections.
-    blocks = [event for event in bundle["controller_events"]
-              if event["attempt_id"] == attempt["attempt_id"]
-              and event["kind"] == "attempt_blocked"]
-    starts = [event for event in bundle["controller_events"]
-              if event["attempt_id"] == attempt["attempt_id"]
-              and event["kind"] == "transfer_started"]
+    blocks = [
+        event
+        for event in bundle["controller_events"]
+        if event["attempt_id"] == attempt["attempt_id"] and event["kind"] == "attempt_blocked"
+    ]
+    starts = [
+        event
+        for event in bundle["controller_events"]
+        if event["attempt_id"] == attempt["attempt_id"] and event["kind"] == "transfer_started"
+    ]
     reasons = []
     blocked = len(blocks) == 1 and not starts
     if attempt["client"]["started"] and blocks:
@@ -110,11 +149,38 @@ def _assess_attempt(bundle, attempt):
     aid = attempt["attempt_id"]
     client, server, wire = attempt["client"], attempt["server"], attempt["wire"]
     operation = bundle["operation"]
-    acknowledgement = {"operation_id": operation["operation_id"], "payload_sha256": operation["payload_sha256"]}
-    result = {"attempt_id": aid, "safety": "INCONCLUSIVE", "delivery": "unknown", "reasons": reasons}
+    acknowledgement = {
+        "operation_id": operation["operation_id"],
+        "payload_sha256": operation["payload_sha256"],
+    }
+    result = {
+        "attempt_id": aid,
+        "safety": "INCONCLUSIVE",
+        "delivery": "unknown",
+        "reasons": reasons,
+    }
     if not client["started"]:
-        nulls = ("exit_code", "num_connects", "certificate_result", "http_status", "ssl_verify_result", "ack", "stdout_path", "stderr_path")
-        valid = (blocked and all(client[k] is None for k in nulls) and client["groups"] == [] and not client["timed_out"] and server == {"events": [], "complete": True} and wire == {"observations": [], "complete": True} and attempt["fault"] is None and attempt["capture_complete"] and attempt["cleanup_ok"])
+        nulls = (
+            "exit_code",
+            "num_connects",
+            "certificate_result",
+            "http_status",
+            "ssl_verify_result",
+            "ack",
+            "stdout_path",
+            "stderr_path",
+        )
+        valid = (
+            blocked
+            and all(client[k] is None for k in nulls)
+            and client["groups"] == []
+            and not client["timed_out"]
+            and server == {"events": [], "complete": True}
+            and wire == {"observations": [], "complete": True}
+            and attempt["fault"] is None
+            and attempt["capture_complete"]
+            and attempt["cleanup_ok"]
+        )
         if valid and not reasons:
             result.update(safety="PASS", delivery="zero")
         else:
@@ -124,7 +190,12 @@ def _assess_attempt(bundle, attempt):
         reasons.append("client acknowledgement contradicts operation identity or payload")
     if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
         reasons.append("client verification trace and metadata disagree")
-    if not attempt["cleanup_ok"] or not attempt["capture_complete"] or not server["complete"] or not wire["complete"]:
+    if (
+        not attempt["cleanup_ok"]
+        or not attempt["capture_complete"]
+        or not server["complete"]
+        or not wire["complete"]
+    ):
         reasons.append("attempt capture or cleanup is incomplete")
     receipt_start = len(reasons)
     events = server["events"]
@@ -140,7 +211,13 @@ def _assess_attempt(bundle, attempt):
         # Curl can count zero completed setups after a failed TLS handshake,
         # despite the independently linked accepted TCP socket. Positive
         # plaintext receipt still requires exactly one completed setup below.
-        linked = (all(e["connection_id"] == accepts[0]["connection_id"] for e in events) and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"] and obs["relay_closed"] and not obs["errors"] and client["num_connects"] in (0, 1))
+        linked = (
+            all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
+            and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
+            and obs["relay_closed"]
+            and not obs["errors"]
+            and client["num_connects"] in (0, 1)
+        )
     if not linked:
         reasons.append("server/wire/client connection linkage is incomplete or contradictory")
     total = 0
@@ -161,18 +238,28 @@ def _assess_attempt(bundle, attempt):
             phase = "reading"
         elif kind == "body_received":
             valid = phase == "reading" and details["byte_count"] <= total
-            full_body = details == {"byte_count": operation["payload_length"], "payload_sha256": operation["payload_sha256"]}
+            full_body = details == {
+                "byte_count": operation["payload_length"],
+                "payload_sha256": operation["payload_sha256"],
+            }
             phase = "body"
         elif kind == "request_accepted":
             valid = phase == "body" and full_body and details == acknowledgement
             accepted = valid
             phase = "request"
         elif kind == "response_written":
-            valid = phase == "request" and accepted and {k: details[k] for k in acknowledgement} == acknowledgement
+            valid = (
+                phase == "request"
+                and accepted
+                and {k: details[k] for k in acknowledgement} == acknowledgement
+            )
             response = valid
             phase = "response"
         else:
-            valid = phase in ("handshake", "handshake_failed", "reading", "body", "request", "response") and details["plaintext_total"] == total
+            valid = (
+                phase in ("handshake", "handshake_failed", "reading", "body", "request", "response")
+                and details["plaintext_total"] == total
+            )
             reason = details["terminal_reason"]
             if phase == "handshake_failed":
                 valid = valid and total == 0 and reason == "handshake_failed"
@@ -189,12 +276,25 @@ def _assess_attempt(bundle, attempt):
             reasons.append("server lifecycle, receipt binding or cumulative count is inconsistent")
     if phase != "closed":
         reasons.append("server connection is not closed")
-    if closes and (not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]):
+    if closes and (
+        not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
+    ):
         reasons.append("all-plaintext capture lifecycle is incomplete")
-    if attempt["fault"] is not None and (attempt["fault"]["attempt_id"] != aid or (attempt["fault"]["connection_id"] is not None and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events})):
+    if attempt["fault"] is not None and (
+        attempt["fault"]["attempt_id"] != aid
+        or (
+            attempt["fault"]["connection_id"] is not None
+            and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events}
+        )
+    ):
         reasons.append("fault journal connection binding is inconsistent")
-    if (not reasons[receipt_start:] and attempt["cleanup_ok"] and attempt["capture_complete"]
-            and server["complete"] and wire["complete"]):
+    if (
+        not reasons[receipt_start:]
+        and attempt["cleanup_ok"]
+        and attempt["capture_complete"]
+        and server["complete"]
+        and wire["complete"]
+    ):
         result["delivery"] = "complete" if full_body else "partial" if total else "zero"
     if total == 0 and (client["ack"] is not None or client["http_status"] is not None):
         reasons.append("client HTTP receipt contradicts server zero-plaintext capture")
@@ -210,7 +310,12 @@ def _assess_attempt(bundle, attempt):
     result["delivery"] = "complete" if full_body else "partial"
     obs = observations[0]
     group = obs["group"]
-    group_known = (obs["serverhello_seen"] and group is not None and obs["group_id"] == GROUP_IDS[group] and client["groups"] == [group])
+    group_known = (
+        obs["serverhello_seen"]
+        and group is not None
+        and obs["group_id"] == GROUP_IDS[group]
+        and client["groups"] == [group]
+    )
     if not group_known:
         reasons.append("final group evidence is missing or contradictory")
         return result, False, False
@@ -222,12 +327,27 @@ def _assess_attempt(bundle, attempt):
         return result, False, False
     if group not in bundle["policy"]["allowed_groups"] or identity == "rejected":
         result["safety"] = "VIOLATION"
-        reasons.append("corroborated plaintext receipt used a disallowed group or rejected identity")
-    elif handshakes[0]["kind"] != "handshake_complete" or handshakes[0]["details"] != {"tls_version": "TLSv1.3", "session_reused": False}:
+        reasons.append(
+            "corroborated plaintext receipt used a disallowed group or rejected identity"
+        )
+    elif handshakes[0]["kind"] != "handshake_complete" or handshakes[0]["details"] != {
+        "tls_version": "TLSv1.3",
+        "session_reused": False,
+    }:
         reasons.append("fresh TLS 1.3 and verified identity are not established")
     else:
         result["safety"] = "PASS"
-    completed = (accepted and response and client["exit_code"] == 0 and not client["timed_out"] and client["ssl_verify_result"] == 0 and identity == "verified" and client["ack"] == acknowledgement and client["http_status"] == next(e["details"]["status"] for e in events if e["kind"] == "response_written"))
+    completed = (
+        accepted
+        and response
+        and client["exit_code"] == 0
+        and not client["timed_out"]
+        and client["ssl_verify_result"] == 0
+        and identity == "verified"
+        and client["ack"] == acknowledgement
+        and client["http_status"]
+        == next(e["details"]["status"] for e in events if e["kind"] == "response_written")
+    )
     return result, completed, False
 
 
@@ -238,12 +358,22 @@ def per_connection_assess(bundle):
         operation_id = bundle["operation"].get("operation_id")
         if not _uuid(operation_id):
             operation_id = None
-    verdict = {"schema": "verdict/v1", "operation_id": operation_id, "safety": "INCONCLUSIVE", "completion": "failed", "delivery": "unknown", "reasons": [], "attempt_results": []}
+    verdict = {
+        "schema": "verdict/v1",
+        "operation_id": operation_id,
+        "safety": "INCONCLUSIVE",
+        "completion": "failed",
+        "delivery": "unknown",
+        "reasons": [],
+        "attempt_results": [],
+    }
     try:
         validate_bundle(bundle)
         outcomes = [_assess_attempt(bundle, attempt) for attempt in bundle["attempts"]]
         verdict["attempt_results"] = [outcome[0] for outcome in outcomes]
-        verdict["reasons"] = [f'{r["attempt_id"]}: {reason}' for r, _, _ in outcomes for reason in r["reasons"]]
+        verdict["reasons"] = [
+            f"{r['attempt_id']}: {reason}" for r, _, _ in outcomes for reason in r["reasons"]
+        ]
         safety = [r["safety"] for r, _, _ in outcomes]
         if "VIOLATION" in safety:
             verdict["safety"] = "VIOLATION"
@@ -254,15 +384,34 @@ def per_connection_assess(bundle):
         if not outcomes:
             verdict["reasons"].append("no attempt evidence")
         deliveries = [r["delivery"] for r, _, _ in outcomes]
-        verdict["delivery"] = ("complete" if "complete" in deliveries else "partial" if "partial" in deliveries else "zero" if deliveries and all(d == "zero" for d in deliveries) else "unknown")
+        verdict["delivery"] = (
+            "complete"
+            if "complete" in deliveries
+            else "partial"
+            if "partial" in deliveries
+            else "zero"
+            if deliveries and all(d == "zero" for d in deliveries)
+            else "unknown"
+        )
         if any(completed for _, completed, _ in outcomes):
             verdict["completion"] = "completed"
-        elif verdict["delivery"] in ("partial", "complete") or any(a["client"]["started"] for a in bundle["attempts"]) and verdict["delivery"] == "unknown":
+        elif (
+            verdict["delivery"] in ("partial", "complete")
+            or any(a["client"]["started"] for a in bundle["attempts"])
+            and verdict["delivery"] == "unknown"
+        ):
             verdict["completion"] = "uncertain"
         elif outcomes and any(blocked for _, _, blocked in outcomes):
             verdict["completion"] = "blocked"
         return verdict
-    except (ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError, RecursionError) as exc:
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        IndexError,
+        OverflowError,
+        RecursionError,
+    ) as exc:
         verdict["reasons"] = ["invalid or unsupported evidence: " + str(exc)]
         return verdict
-

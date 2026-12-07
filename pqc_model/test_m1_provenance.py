@@ -1,8 +1,9 @@
 """M1 file imports bind embedded JSON to the exact source bytes being hashed."""
+
 import hashlib
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from .evidence_v1 import adapt_m1, assess
 

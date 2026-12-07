@@ -1,15 +1,17 @@
 """Tool selection uses filesystem discovery; TLS capability is checked by callers."""
+
 import importlib
-import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 
 class ToolchainTests(unittest.TestCase):
     def discover(self, tool, env, platform="posix"):
-        self.assertIsNotNone(importlib.util.find_spec("pqc_model.toolchain"), "portable discovery is missing")
+        self.assertIsNotNone(
+            importlib.util.find_spec("pqc_model.toolchain"), "portable discovery is missing"
+        )
         module = importlib.import_module("pqc_model.toolchain")
         return module.discover_tool(tool, environ=env, platform=platform)
 
@@ -25,7 +27,9 @@ class ToolchainTests(unittest.TestCase):
             root = Path(folder)
             self.binary(root, "curl")
             expected = root / "explicit-missing"
-            self.assertEqual(self.discover("curl", {"PATH": str(root), "PQC_CURL": str(expected)}), expected)
+            self.assertEqual(
+                self.discover("curl", {"PATH": str(root), "PQC_CURL": str(expected)}), expected
+            )
 
     def test_native_path_discovery_for_each_tool(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -58,7 +62,10 @@ class ToolchainTests(unittest.TestCase):
             root = Path(folder)
             first = self.binary(root / "mingw64" / "bin", "openssl.exe")
             self.binary(root / "usr" / "bin", "openssl.exe")
-            self.assertEqual(self.discover("openssl", {"PATH": f"{first.parent};{root / 'usr' / 'bin'}"}, "nt"), first)
+            self.assertEqual(
+                self.discover("openssl", {"PATH": f"{first.parent};{root / 'usr' / 'bin'}"}, "nt"),
+                first,
+            )
 
     def test_absent_tool_returns_nonexistent_absolute_path(self):
         path = self.discover("curl", {"PATH": ""})
@@ -74,4 +81,3 @@ class ToolchainTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

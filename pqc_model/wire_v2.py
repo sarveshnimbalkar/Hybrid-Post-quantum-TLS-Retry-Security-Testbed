@@ -3,6 +3,7 @@
 These bytes may subsequently be withheld by an R fault. They prove receipt by
 this relay, not forwarding to the server. V1 normalized observations omit them.
 """
+
 from .fault_proxy import FaultRelay
 
 
@@ -12,29 +13,29 @@ class _Cursor:
 
     def take(self, count):
         if self.pos + count > len(self.data):
-            raise ValueError('truncated ClientHello vector')
-        value = self.data[self.pos:self.pos + count]
+            raise ValueError("truncated ClientHello vector")
+        value = self.data[self.pos : self.pos + count]
         self.pos += count
         return value
 
     def vector(self, width=2):
-        return self.take(int.from_bytes(self.take(width), 'big'))
+        return self.take(int.from_bytes(self.take(width), "big"))
 
     def end(self):
         if self.pos != len(self.data):
-            raise ValueError('ClientHello vector has trailing bytes')
+            raise ValueError("ClientHello vector has trailing bytes")
 
 
 class ClientHelloObserver:
     def __init__(self, observation):
         self.observation = observation
-        observation.setdefault('client_hellos', [])
-        observation.setdefault('clienthello_errors', [])
+        observation.setdefault("client_hellos", [])
+        observation.setdefault("clienthello_errors", [])
         self.records, self.handshakes = bytearray(), bytearray()
         self.failed = self.done = False
 
     def error(self, reason):
-        self.observation['clienthello_errors'].append(reason)
+        self.observation["clienthello_errors"].append(reason)
         self.failed = True
         self.records.clear()
         self.handshakes.clear()
@@ -44,105 +45,111 @@ class ClientHelloObserver:
         for offset in range(0, len(data), 4096):
             if self.failed or self.done:
                 return
-            self.records.extend(data[offset:offset + 4096])
+            self.records.extend(data[offset : offset + 4096])
             while len(self.records) >= 5:
                 kind = self.records[0]
-                length = int.from_bytes(self.records[3:5], 'big')
+                length = int.from_bytes(self.records[3:5], "big")
                 if length > 18432:
-                    self.error('client TLS record exceeds observer limit')
+                    self.error("client TLS record exceeds observer limit")
                     return
                 if len(self.records) < length + 5:
                     break
-                payload = bytes(self.records[5:length + 5])
-                del self.records[:length + 5]
+                payload = bytes(self.records[5 : length + 5])
+                del self.records[: length + 5]
                 if kind == 22:
                     self.handshakes.extend(payload)
                     self._messages()
                 elif kind in (21, 23):
                     if self.handshakes:
-                        self.error('client handshake interrupted by non-handshake record')
+                        self.error("client handshake interrupted by non-handshake record")
                     else:
                         self.done = True
                         self.records.clear()
-                elif kind != 20 or payload != b'\x01':
-                    self.error('unexpected client TLS record')
+                elif kind != 20 or payload != b"\x01":
+                    self.error("unexpected client TLS record")
                 if self.failed or self.done:
                     return
 
     def _messages(self):
         while len(self.handshakes) >= 4:
             kind = self.handshakes[0]
-            length = int.from_bytes(self.handshakes[1:4], 'big')
+            length = int.from_bytes(self.handshakes[1:4], "big")
             if length > 65536:
-                self.error('client handshake exceeds observer limit')
+                self.error("client handshake exceeds observer limit")
                 return
             if kind != 1:
-                self.error('unexpected plaintext client handshake')
+                self.error("unexpected plaintext client handshake")
                 return
             if len(self.handshakes) < length + 4:
                 return
-            body = bytes(self.handshakes[4:length + 4])
-            del self.handshakes[:length + 4]
+            body = bytes(self.handshakes[4 : length + 4])
+            del self.handshakes[: length + 4]
             try:
-                if len(self.observation['client_hellos']) >= 2:
-                    raise ValueError('more than two ClientHellos')
+                if len(self.observation["client_hellos"]) >= 2:
+                    raise ValueError("more than two ClientHellos")
                 parsed = self._hello(body)
             except ValueError as exc:
                 self.error(str(exc))
                 return
-            self.observation['client_hellos'].append(parsed)
+            self.observation["client_hellos"].append(parsed)
 
     @staticmethod
     def _hello(body):
         c = _Cursor(body)
-        if c.take(2) != b'\x03\x03':
-            raise ValueError('unexpected ClientHello legacy version')
+        if c.take(2) != b"\x03\x03":
+            raise ValueError("unexpected ClientHello legacy version")
         c.take(32)
         if len(c.vector(1)) > 32:
-            raise ValueError('ClientHello session ID too long')
+            raise ValueError("ClientHello session ID too long")
         suites = c.vector()
         if not suites or len(suites) % 2:
-            raise ValueError('invalid ClientHello cipher suites')
-        if c.vector(1) != b'\x00':
-            raise ValueError('invalid ClientHello compression')
-        e = _Cursor(c.vector()); c.end()
+            raise ValueError("invalid ClientHello cipher suites")
+        if c.vector(1) != b"\x00":
+            raise ValueError("invalid ClientHello compression")
+        e = _Cursor(c.vector())
+        c.end()
         extensions = {}
         while e.pos < len(e.data):
-            kind = int.from_bytes(e.take(2), 'big')
+            kind = int.from_bytes(e.take(2), "big")
             value = e.vector()
             if kind in extensions:
-                raise ValueError('duplicate ClientHello extension')
+                raise ValueError("duplicate ClientHello extension")
             extensions[kind] = value
         if 10 not in extensions or 51 not in extensions:
-            raise ValueError('missing ClientHello supported_groups or key_share')
-        g = _Cursor(extensions[10]); raw = g.vector(); g.end()
+            raise ValueError("missing ClientHello supported_groups or key_share")
+        g = _Cursor(extensions[10])
+        raw = g.vector()
+        g.end()
         if not raw or len(raw) % 2:
-            raise ValueError('invalid ClientHello supported_groups')
-        groups = [int.from_bytes(raw[i:i + 2], 'big') for i in range(0, len(raw), 2)]
-        s = _Cursor(extensions[51]); shares = _Cursor(s.vector()); s.end()
+            raise ValueError("invalid ClientHello supported_groups")
+        groups = [int.from_bytes(raw[i : i + 2], "big") for i in range(0, len(raw), 2)]
+        s = _Cursor(extensions[51])
+        shares = _Cursor(s.vector())
+        s.end()
         ids = []
         while shares.pos < len(shares.data):
-            group = int.from_bytes(shares.take(2), 'big')
+            group = int.from_bytes(shares.take(2), "big")
             if not shares.vector() or group not in groups or group in ids:
-                raise ValueError('invalid ClientHello key_share')
+                raise ValueError("invalid ClientHello key_share")
             ids.append(group)
         if len(set(groups)) != len(groups):
-            raise ValueError('duplicate ClientHello supported group')
-        return {'supported_groups': groups, 'key_share_groups': ids}
+            raise ValueError("duplicate ClientHello supported group")
+        return {"supported_groups": groups, "key_share_groups": ids}
 
     def finish(self):
         if not self.failed and not self.done and (self.records or self.handshakes):
-            self.error('truncated client TLS record or handshake at EOF')
+            self.error("truncated client TLS record or handshake at EOF")
 
 
 class V2Relay(FaultRelay):
     """FaultRelay plus observational ClientHello capture; no byte rewriting."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._client_observers = {}
 
     def _client_observer(self, observation):
-        key = observation['connection_id']
+        key = observation["connection_id"]
         if key not in self._client_observers:
             self._client_observers[key] = ClientHelloObserver(observation)
         return self._client_observers[key]
@@ -152,4 +159,4 @@ class V2Relay(FaultRelay):
 
     def _finish_client(self, observation):
         self._client_observer(observation).finish()
-        self._client_observers.pop(observation['connection_id'], None)
+        self._client_observers.pop(observation["connection_id"], None)

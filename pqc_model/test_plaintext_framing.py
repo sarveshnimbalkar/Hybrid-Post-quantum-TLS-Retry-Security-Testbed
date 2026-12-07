@@ -1,13 +1,14 @@
 """Real TLS controls for fixed-request framing and positive byte accounting."""
+
 import hashlib
 import json
-from pathlib import Path
 import socket
 import ssl
 import tempfile
 import threading
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 
 from .demo import make_certificates
 from .fixtures_v1 import OPENSSL
@@ -23,8 +24,10 @@ class LegacyFramingTests(unittest.TestCase):
             with self.subTest(declared=declared):
                 events, errors = [], []
                 operation = Operation("1" * 32, b"abcdefgh")
-                server = SimpleNamespace(operation=operation,
-                    event=lambda kind, **fields: events.append({"event": kind, **fields}))
+                server = SimpleNamespace(
+                    operation=operation,
+                    event=lambda kind, **fields: events.append({"event": kind, **fields}),
+                )
                 client, accepted = socket.socketpair()
                 client.settimeout(3)
                 accepted.settimeout(3)
@@ -40,9 +43,13 @@ class LegacyFramingTests(unittest.TestCase):
                 worker = threading.Thread(target=handle, daemon=True)
                 worker.start()
                 try:
-                    client.sendall((f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
-                                    f"Host: localhost\r\nContent-Length: {declared}\r\n\r\n").encode()
-                                   + operation.payload)
+                    client.sendall(
+                        (
+                            f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
+                            f"Host: localhost\r\nContent-Length: {declared}\r\n\r\n"
+                        ).encode()
+                        + operation.payload
+                    )
                     client.shutdown(socket.SHUT_WR)
                     response = bytearray()
                     while chunk := client.recv(4096):
@@ -53,8 +60,12 @@ class LegacyFramingTests(unittest.TestCase):
                 self.assertFalse(worker.is_alive(), "handler did not stop on EOF")
                 self.assertEqual(errors, [])
                 self.assertTrue(response.startswith(expected_status), response)
-                self.assertEqual(any(e["event"] == "request_accepted" for e in events), declared == 8)
-                self.assertEqual([e["byte_count"] for e in events if e["event"] == "body_received"], [8])
+                self.assertEqual(
+                    any(e["event"] == "request_accepted" for e in events), declared == 8
+                )
+                self.assertEqual(
+                    [e["byte_count"] for e in events if e["event"] == "body_received"], [8]
+                )
 
 
 @unittest.skipUnless(OPENSSL.is_file(), "recorded local OpenSSL unavailable")
@@ -70,8 +81,10 @@ class PlaintextFramingTests(unittest.TestCase):
 
     def send_request(self, declared_length):
         operation = Operation("1" * 32, b"abcdefgh")
-        request = (f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
-                   f"Host: localhost\r\nContent-Length: {declared_length}\r\n\r\n").encode() + b"abcdefgh"
+        request = (
+            f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
+            f"Host: localhost\r\nContent-Length: {declared_length}\r\n\r\n"
+        ).encode() + b"abcdefgh"
         server = LocalTLSServer(self.cert, self.key, operation, capture_plaintext=True).start()
         raw = client = None
         response = bytearray()
@@ -108,7 +121,9 @@ class PlaintextFramingTests(unittest.TestCase):
         self.assertEqual(sum(e["byte_count"] for e in reads), len(request))
         self.assertEqual(reads[-1]["plaintext_sha256"], hashlib.sha256(request).hexdigest())
         bodies = [e["details"] for e in events if e["kind"] == "body_received"]
-        self.assertEqual(bodies, [{"byte_count": 8, "payload_sha256": hashlib.sha256(b"abcdefgh").hexdigest()}])
+        self.assertEqual(
+            bodies, [{"byte_count": 8, "payload_sha256": hashlib.sha256(b"abcdefgh").hexdigest()}]
+        )
         closes = [e["details"] for e in events if e["kind"] == "connection_closed"]
         self.assertEqual(len(closes), 1, snapshot)
         self.assertTrue(closes[0]["capture_complete"])
@@ -118,8 +133,10 @@ class PlaintextFramingTests(unittest.TestCase):
     def test_matching_declared_length_accepts_complete_payload(self):
         _, response, snapshot = self.send_request(8)
         self.assertTrue(response.startswith(b"HTTP/1.1 200 OK\r\n"), response)
-        self.assertEqual(json.loads(response.split(b"\r\n\r\n", 1)[1]), {
-            "operation_id": "1" * 32, "payload_sha256": hashlib.sha256(b"abcdefgh").hexdigest()})
+        self.assertEqual(
+            json.loads(response.split(b"\r\n\r\n", 1)[1]),
+            {"operation_id": "1" * 32, "payload_sha256": hashlib.sha256(b"abcdefgh").hexdigest()},
+        )
         self.assertTrue(snapshot["complete"], snapshot)
         self.assertEqual(sum(e["kind"] == "request_accepted" for e in snapshot["events"]), 1)
 

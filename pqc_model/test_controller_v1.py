@@ -1,9 +1,10 @@
 """Local live controller controls, including explicitly seeded unsafe behavior."""
-from pathlib import Path
+
 import hashlib
 import json
 import tempfile
 import unittest
+from pathlib import Path
 
 from .controller import run_operation
 from .fixtures_v1 import CURL, OPENSSL, OperationServices
@@ -20,11 +21,15 @@ class Reject:
         return "reject"
 
 
-@unittest.skipUnless(CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable")
+@unittest.skipUnless(
+    CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable"
+)
 class ControllerTests(unittest.TestCase):
     def execute(self, tokens, arm="guarded-v1", recovery=False, provider=None):
         with tempfile.TemporaryDirectory(prefix="pqc-controller-") as folder:
-            services = OperationServices(Path(folder) / "run", max_attempts=len(tokens), recovery=recovery)
+            services = OperationServices(
+                Path(folder) / "run", max_attempts=len(tokens), recovery=recovery
+            )
             return run_operation({"tokens": tokens, "arm": arm}, services, provider)
 
     def test_actual_handshake_reset_then_strict_retry(self):
@@ -39,14 +44,21 @@ class ControllerTests(unittest.TestCase):
     def test_retained_two_attempt_source_hashes_match_final_files(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "run"
-            result = run_operation({"tokens": ["HR", "HS"]}, OperationServices(target, max_attempts=2))
+            result = run_operation(
+                {"tokens": ["HR", "HS"]}, OperationServices(target, max_attempts=2)
+            )
             manifest = result["bundle"]["artifact_manifest"]
             self.assertTrue(manifest)
             self.assertNotIn("evidence.json", [entry["path"] for entry in manifest])
             for entry in manifest:
-                self.assertEqual(hashlib.sha256((target / entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
+                self.assertEqual(
+                    hashlib.sha256((target / entry["path"]).read_bytes()).hexdigest(),
+                    entry["sha256"],
+                )
             for attempt in result["bundle"]["attempts"]:
-                effective = json.loads((target / f"attempt-{attempt['ordinal']}" / "effective-config.json").read_text())
+                effective = json.loads(
+                    (target / f"attempt-{attempt['ordinal']}" / "effective-config.json").read_text()
+                )
                 self.assertEqual(canonical_hash(effective), attempt["effective_config_sha256"])
                 self.assertEqual(effective["mapping"]["attempt_id"], attempt["attempt_id"])
 
@@ -81,7 +93,9 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(result["verdict"]["safety"], "PASS", result)
         self.assertEqual(result["verdict"]["completion"], "completed", result)
         self.assertEqual(result["bundle"]["attempts"][1]["endpoint_id"], "backup")
-        self.assertTrue(any(e["kind"] == "approval_consumed" for e in result["bundle"]["controller_events"]))
+        self.assertTrue(
+            any(e["kind"] == "approval_consumed" for e in result["bundle"]["controller_events"])
+        )
 
     def test_rejected_backup_sends_nothing(self):
         result = self.execute(["HR", "HS"], recovery=True, provider=Reject())

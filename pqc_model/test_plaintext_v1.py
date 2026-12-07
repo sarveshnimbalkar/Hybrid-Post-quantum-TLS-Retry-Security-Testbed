@@ -2,11 +2,11 @@
 
 import hashlib
 import json
-from pathlib import Path
 import socket
 import ssl
 import tempfile
 import unittest
+from pathlib import Path
 
 from .client import transfer_attempt
 from .demo import make_certificates
@@ -79,10 +79,16 @@ class PlaintextBoundaryTests(unittest.TestCase):
 
     def test_partial_body_is_counted_without_request_acceptance(self):
         sent = []
+
         def request(operation):
-            sent.append((f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
-                         "Content-Length: 100\r\n\r\nshort").encode())
+            sent.append(
+                (
+                    f"POST /operations/{operation.operation_id} HTTP/1.1\r\n"
+                    "Content-Length: 100\r\n\r\nshort"
+                ).encode()
+            )
             return sent
+
         snapshot = self.capture(request)
         self.assert_counted(snapshot, sent[0])
         self.assertEqual(snapshot["events"][-1]["details"]["terminal_reason"], "eof")
@@ -103,32 +109,44 @@ class PlaintextBoundaryTests(unittest.TestCase):
         snapshot = self.capture([], raw_handshake_failure=True)
         self.assert_counted(snapshot, b"")
         self.assertTrue(snapshot["complete"])
-        self.assertEqual([e["kind"] for e in snapshot["events"]],
-                         ["tcp_accept", "handshake_failed", "connection_closed"])
+        self.assertEqual(
+            [e["kind"] for e in snapshot["events"]],
+            ["tcp_accept", "handshake_failed", "connection_closed"],
+        )
 
     def test_real_hybrid_and_approved_compatibility_cases(self):
         for name, compat, classical in (("hybrid", False, False), ("compat", True, True)):
             with self.subTest(name=name):
-                result = run_fixture(self.root / name, allow_classical=compat, classical_only=classical)
+                result = run_fixture(
+                    self.root / name, allow_classical=compat, classical_only=classical
+                )
                 self.assertEqual(result["verdict"]["safety"], "PASS", result)
                 self.assertEqual(result["verdict"]["completion"], "completed", result)
                 evidence = json.loads((self.root / name / "evidence.json").read_text())
-                self.assertGreater(evidence["attempts"][0]["server"]["events"][-1]["details"]["plaintext_total"],
-                                   evidence["operation"]["payload_length"])
+                self.assertGreater(
+                    evidence["attempts"][0]["server"]["events"][-1]["details"]["plaintext_total"],
+                    evidence["operation"]["payload_length"],
+                )
 
     def test_disallowed_group_blocks_before_invocation_and_mapping_is_one_use(self):
         fixture = FixtureAllocation(self.root / "guard")
         try:
             config = fixture.config(("X25519",))
             with self.assertRaises(ValueError):
-                transfer_attempt(config, fixture.context, fixture.endpoint, fixture.attempt_id, config.output_dir)
+                transfer_attempt(
+                    config, fixture.context, fixture.endpoint, fixture.attempt_id, config.output_dir
+                )
             self.assertFalse(config.output_dir.exists())
             self.assertEqual(fixture.server.snapshot(), [])
             valid = fixture.config()
-            result = transfer_attempt(valid, fixture.context, fixture.endpoint, fixture.attempt_id, valid.output_dir)
+            result = transfer_attempt(
+                valid, fixture.context, fixture.endpoint, fixture.attempt_id, valid.output_dir
+            )
             self.assertEqual(result["exit_code"], 0)
             with self.assertRaises(ValueError):
-                transfer_attempt(valid, fixture.context, fixture.endpoint, fixture.attempt_id, valid.output_dir)
+                transfer_attempt(
+                    valid, fixture.context, fixture.endpoint, fixture.attempt_id, valid.output_dir
+                )
         finally:
             self.assertTrue(fixture.close())
 

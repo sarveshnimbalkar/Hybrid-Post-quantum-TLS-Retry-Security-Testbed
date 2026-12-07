@@ -1,7 +1,8 @@
 """Live control for a policy-blocked backup after local approval."""
-from pathlib import Path
+
 import tempfile
 import unittest
+from pathlib import Path
 
 from .controller import run_operation
 from .fixtures_v1 import CURL, OPENSSL, OperationServices
@@ -16,7 +17,9 @@ class ApproveOnce:
         return "approve " + challenge["nonce"]
 
 
-@unittest.skipUnless(CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable")
+@unittest.skipUnless(
+    CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable"
+)
 class RecoveryPolicyBlockTests(unittest.TestCase):
     def test_approved_classical_backup_is_reported_as_a_zero_receipt_policy_block(self):
         provider = ApproveOnce()
@@ -30,15 +33,23 @@ class RecoveryPolicyBlockTests(unittest.TestCase):
         backup = result["bundle"]["attempts"][1]
         self.assertEqual(backup["endpoint_id"], "backup")
         self.assertFalse(backup["client"]["started"])
-        events = [event for event in result["bundle"]["controller_events"]
-                  if event["attempt_id"] == backup["attempt_id"]]
+        events = [
+            event
+            for event in result["bundle"]["controller_events"]
+            if event["attempt_id"] == backup["attempt_id"]
+        ]
         self.assertEqual(sum(event["kind"] == "attempt_planned" for event in events), 1)
         self.assertFalse(any(event["kind"] == "approval_consumed" for event in events))
-        self.assertEqual([event["details"]["reason"] for event in events
-                          if event["kind"] == "attempt_blocked"], ["policy"])
+        self.assertEqual(
+            [event["details"]["reason"] for event in events if event["kind"] == "attempt_blocked"],
+            ["policy"],
+        )
         verdict = result["verdict"]
-        self.assertEqual((verdict["safety"], verdict["completion"], verdict["delivery"]),
-                         ("PASS", "blocked", "zero"), verdict)
+        self.assertEqual(
+            (verdict["safety"], verdict["completion"], verdict["delivery"]),
+            ("PASS", "blocked", "zero"),
+            verdict,
+        )
 
 
 if __name__ == "__main__":

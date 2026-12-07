@@ -1,8 +1,9 @@
 """Constructor ownership regression: post-bind setup failure closes listener."""
-from pathlib import Path
+
 import ssl
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from pqc_model.demo import make_certificates
@@ -27,25 +28,35 @@ class RuntimeV2CleanupTests(unittest.TestCase):
             nonlocal calls
             calls += 1
             if calls == 2:
-                raise ssl.SSLError('seeded second-context configuration failure')
+                raise ssl.SSLError("seeded second-context configuration failure")
             return load_chain(context, *args, **kwargs)
 
         with tempfile.TemporaryDirectory() as directory:
             _, cert, key = make_certificates(OPENSSL, Path(directory))
             try:
-                with patch.object(LocalTLSServer, '__init__', capture), patch.object(
-                        ssl.SSLContext, 'load_cert_chain', fail_second):
-                    with self.assertRaisesRegex(ssl.SSLError, 'seeded second-context'):
-                        Phase2TLSServer(cert, key, Operation.create(),
-                            cap_profile='stable-both', after_connections=1)
+                with (
+                    patch.object(LocalTLSServer, "__init__", capture),
+                    patch.object(ssl.SSLContext, "load_cert_chain", fail_second),
+                ):
+                    with self.assertRaisesRegex(ssl.SSLError, "seeded second-context"):
+                        Phase2TLSServer(
+                            cert,
+                            key,
+                            Operation.create(),
+                            cap_profile="stable-both",
+                            after_connections=1,
+                        )
                 self.assertEqual(len(captured), 1)
                 self.assertIsNone(captured[0].worker.ident)
-                self.assertEqual(captured[0].socket.fileno(), -1,
-                    'constructor must close its bound listener before reraising')
+                self.assertEqual(
+                    captured[0].socket.fileno(),
+                    -1,
+                    "constructor must close its bound listener before reraising",
+                )
             finally:
                 for server in captured:
                     server.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

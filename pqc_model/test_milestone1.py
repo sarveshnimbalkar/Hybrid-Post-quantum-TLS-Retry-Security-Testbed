@@ -1,6 +1,7 @@
 """Independent Milestone 1 evidence and real localhost negative controls."""
-import copy
+
 import contextlib
+import copy
 import io
 import json
 import pathlib
@@ -12,22 +13,36 @@ from .client import transfer
 from .demo import assess, load_relay, make_certificates, run
 from .operation import Operation
 from .tls_server import LocalTLSServer
-
 from .toolchain import CURL, OPENSSL
 
 
 def evidence(operation):
-    client = {"exit_code": 0, "metadata": {"http_code": 200, "ssl_verify_result": 0,
-              "num_connects": 1}, "groups": ["X25519MLKEM768"],
-              "response": operation.acknowledgement}
-    events = [{"event": "tcp_accept", "connection_id": 1, "peer_port": 12345},
-              {"event": "handshake_complete", "tls_version": "TLSv1.3", "session_reused": False},
-              {"event": "body_received", "byte_count": len(operation.payload),
-               "payload_sha256": operation.payload_sha256},
-              {"event": "request_accepted", **operation.acknowledgement},
-              {"event": "response_written"}]
-    wire = [{"serverhello_seen": True, "group": "X25519MLKEM768",
-             "relay_closed": True, "errors": [], "upstream_local_port": 12345}]
+    client = {
+        "exit_code": 0,
+        "metadata": {"http_code": 200, "ssl_verify_result": 0, "num_connects": 1},
+        "groups": ["X25519MLKEM768"],
+        "response": operation.acknowledgement,
+    }
+    events = [
+        {"event": "tcp_accept", "connection_id": 1, "peer_port": 12345},
+        {"event": "handshake_complete", "tls_version": "TLSv1.3", "session_reused": False},
+        {
+            "event": "body_received",
+            "byte_count": len(operation.payload),
+            "payload_sha256": operation.payload_sha256,
+        },
+        {"event": "request_accepted", **operation.acknowledgement},
+        {"event": "response_written"},
+    ]
+    wire = [
+        {
+            "serverhello_seen": True,
+            "group": "X25519MLKEM768",
+            "relay_closed": True,
+            "errors": [],
+            "upstream_local_port": 12345,
+        }
+    ]
     return client, events, wire
 
 
@@ -52,7 +67,10 @@ class EvidenceTests(unittest.TestCase):
             "wire_not_closed": lambda c, e, w: w[0].update(relay_closed=False),
             "wire_mapping": lambda c, e, w: w[0].update(upstream_local_port=999),
             "missing_wire_errors": lambda c, e, w: w[0].pop("errors"),
-            "missing_both_ports": lambda c, e, w: (w[0].update(upstream_local_port=None), e[0].update(peer_port=None)),
+            "missing_both_ports": lambda c, e, w: (
+                w[0].update(upstream_local_port=None),
+                e[0].update(peer_port=None),
+            ),
             "response_before_handshake": lambda c, e, w: e.reverse(),
             "duplicate_body": lambda c, e, w: e.append(copy.deepcopy(e[2])),
             "duplicate_handshake": lambda c, e, w: e.append(copy.deepcopy(e[1])),
@@ -76,7 +94,9 @@ class EvidenceTests(unittest.TestCase):
 
     def test_relay_failed_thread_start_cleans_up(self):
         relay = load_relay()(1)
-        with mock.patch("threading.Thread.start", side_effect=RuntimeError("seeded startup failure")):
+        with mock.patch(
+            "threading.Thread.start", side_effect=RuntimeError("seeded startup failure")
+        ):
             with self.assertRaisesRegex(RuntimeError, "seeded"):
                 relay.start()
         self.assertTrue(relay.close())
@@ -119,8 +139,14 @@ class LiveTLSControls(unittest.TestCase):
         relay = None
         try:
             relay = load_relay()(server.server_port).start()
-            client = transfer(CURL, relay.port, self.other_ca if untrusted else self.ca,
-                              op, output, hostname=hostname)
+            client = transfer(
+                CURL,
+                relay.port,
+                self.other_ca if untrusted else self.ca,
+                op,
+                output,
+                hostname=hostname,
+            )
             client["test_stderr"] = (output / "client.stderr.log").read_text(encoding="utf-8")
         finally:
             relay_closed = relay.close() if relay else True
@@ -137,7 +163,12 @@ class LiveTLSControls(unittest.TestCase):
         op, client, events, wire = evidence_bundle
         self.assertEqual(client["exit_code"], expected_code, client)
         self.assertEqual(len([e for e in events if e["event"] == "tcp_accept"]), 1)
-        self.assertFalse(any(e["event"] in ("body_received", "request_accepted", "response_written") for e in events))
+        self.assertFalse(
+            any(
+                e["event"] in ("body_received", "request_accepted", "response_written")
+                for e in events
+            )
+        )
         self.assertFalse(all(assess(op, client, events, wire, True).values()))
 
     def test_wrong_hostname_rejected(self):

@@ -1,10 +1,16 @@
 PYTHON ?= python3
+QUALITY_PYTHON ?= $(PYTHON)
 BOUND ?= 2
 REPEATS ?= 1
 RUNNER ?= docker
-# Match the Linux host user so bind-mounted evidence remains writable.
+# Only Docker execution targets need the Linux bind-mount identity. Host quality
+# checks also run on Windows and must not invoke unavailable Unix utilities.
+ifneq ($(RUNNER),native)
+ifneq ($(filter demo demo-v2 test campaign clean prepare,$(if $(MAKECMDGOALS),$(MAKECMDGOALS),demo)),)
 export PQC_RUN_UID := $(shell id -u)
 export PQC_RUN_GID := $(shell id -g)
+endif
+endif
 .PHONY: demo demo-v2 test campaign build prepare native-demo native-demo-v2 native-test native-campaign clean native-clean
 ifeq ($(RUNNER),native)
 demo: native-demo
@@ -39,7 +45,19 @@ native-demo-v2:
 native-test:
 	$(PYTHON) -B scripts/check_suite.py
 	$(PYTHON) -B scripts/check_suite.py --legacy
+	$(PYTHON) -B scripts/check_suite.py --analysis
 native-campaign:
 	@out=artifacts/campaign/$(RUN_ID); $(PYTHON) -B -m pqc_model.evaluate_v1 --bound $(BOUND) --repeats $(REPEATS) --output $$out && $(PYTHON) -B scripts/check_suite.py --campaign $$out/summary.json
 native-clean:
 	$(PYTHON) -c "from pathlib import Path; import shutil; root=Path('artifacts').resolve(); base=Path.cwd().resolve(); assert root == base / 'artifacts'; [shutil.rmtree(p) for p in (root/'demo', root/'demo-v2', root/'campaign', root/'campaign-v2') if p.exists() and not p.is_symlink() and p.resolve().parent == root]"
+
+# Developer-only host checks; the TLS container intentionally has no pip.
+.PHONY: quality format
+quality:
+	$(QUALITY_PYTHON) -m ruff check .
+	$(QUALITY_PYTHON) -m ruff format --check .
+	$(QUALITY_PYTHON) -m mypy
+
+format:
+	$(QUALITY_PYTHON) -m ruff check --fix .
+	$(QUALITY_PYTHON) -m ruff format .

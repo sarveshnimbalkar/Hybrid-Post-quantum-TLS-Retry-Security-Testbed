@@ -4,30 +4,58 @@ JSON validators return defensive copies.  Runtime dataclasses freeze their
 snapshots; a serialized mapping can never stand in for an allocator capability.
 """
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
 import hashlib
 import json
 import math
-from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import MappingProxyType
 
 from .operation import Operation
-
 
 HYBRID_GROUP = "X25519MLKEM768"
 CLASSICAL_GROUP = "X25519"
 GROUPS = (HYBRID_GROUP, CLASSICAL_GROUP)
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _UUID = re.compile(r"[0-9a-f]{32}\Z")
-_HOST = re.compile(r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\Z")
-_POLICY_FIELDS = {"schema", "policy_id", "allowed_groups", "tls_version",
-                  "require_ca", "require_hostname", "data_class", "max_attempts", "mode"}
-_ENDPOINT_FIELDS = {"endpoint_id", "priority", "role", "hostname", "address",
-                    "port", "ca_path", "ca_sha256", "data_classes", "policy_ids"}
-_OPERATION_FIELDS = {"schema", "operation_id", "payload_sha256", "payload_length",
-                     "policy_id", "registry_sha256", "primary_id", "backup_ids"}
+_HOST = re.compile(
+    r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\Z"
+)
+_POLICY_FIELDS = {
+    "schema",
+    "policy_id",
+    "allowed_groups",
+    "tls_version",
+    "require_ca",
+    "require_hostname",
+    "data_class",
+    "max_attempts",
+    "mode",
+}
+_ENDPOINT_FIELDS = {
+    "endpoint_id",
+    "priority",
+    "role",
+    "hostname",
+    "address",
+    "port",
+    "ca_path",
+    "ca_sha256",
+    "data_classes",
+    "policy_ids",
+}
+_OPERATION_FIELDS = {
+    "schema",
+    "operation_id",
+    "payload_sha256",
+    "payload_length",
+    "policy_id",
+    "registry_sha256",
+    "primary_id",
+    "backup_ids",
+}
 
 
 def _json_copy(value, _snapshot=False):
@@ -62,8 +90,13 @@ def _freeze(value):
 
 def canonical_hash(value):
     """SHA-256 of sorted-key compact UTF-8 JSON, without an ASCII escape pass."""
-    encoded = json.dumps(_json_copy(value), sort_keys=True, separators=(",", ":"),
-                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    encoded = json.dumps(
+        _json_copy(value),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -98,9 +131,16 @@ def _list(value, label, *, nonempty=True):
 def make_policy(allow_classical=False, max_attempts=1, mode="core"):
     if type(allow_classical) is not bool:
         raise ValueError("allow_classical must be bool")
-    policy = {"schema": "policy/v1", "allowed_groups": list(GROUPS if allow_classical else GROUPS[:1]),
-              "tls_version": "TLSv1.3", "require_ca": True, "require_hostname": True,
-              "data_class": "synthetic-v1", "max_attempts": max_attempts, "mode": mode}
+    policy = {
+        "schema": "policy/v1",
+        "allowed_groups": list(GROUPS if allow_classical else GROUPS[:1]),
+        "tls_version": "TLSv1.3",
+        "require_ca": True,
+        "require_hostname": True,
+        "data_class": "synthetic-v1",
+        "max_attempts": max_attempts,
+        "mode": mode,
+    }
     policy["policy_id"] = canonical_hash(policy)
     return validate_policy(policy)
 
@@ -112,8 +152,12 @@ def validate_policy(policy):
     _list(result["allowed_groups"], "allowed_groups")
     if result["allowed_groups"] not in ([HYBRID_GROUP], list(GROUPS)):
         raise ValueError("policy must be exact strict-v1 or compat-v1")
-    if (result["tls_version"] != "TLSv1.3" or result["require_ca"] is not True
-            or result["require_hostname"] is not True or result["data_class"] != "synthetic-v1"):
+    if (
+        result["tls_version"] != "TLSv1.3"
+        or result["require_ca"] is not True
+        or result["require_hostname"] is not True
+        or result["data_class"] != "synthetic-v1"
+    ):
         raise ValueError("policy weakens the fixed v1 security requirements")
     if result["mode"] not in ("core", "recovery"):
         raise ValueError("invalid policy mode")
@@ -161,7 +205,10 @@ def _endpoint(endpoint, check_files=False):
         _hex(policy_id, _HEX64, "endpoint policy_id")
     if check_files:
         try:
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != result["ca_sha256"]:
+            if (
+                not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != result["ca_sha256"]
+            ):
                 raise ValueError("CA must be a regular file matching ca_sha256")
         except OSError as exc:
             raise ValueError("CA file is unavailable") from exc
@@ -190,7 +237,10 @@ def validate_registry(registry, check_files=False):
 
 
 def _authorized(policy, endpoint):
-    if policy["policy_id"] not in endpoint["policy_ids"] or policy["data_class"] not in endpoint["data_classes"]:
+    if (
+        policy["policy_id"] not in endpoint["policy_ids"]
+        or policy["data_class"] not in endpoint["data_classes"]
+    ):
         raise ValueError("endpoint does not authorize the original policy/data class")
 
 
@@ -216,11 +266,16 @@ def make_operation_record(operation, policy, registry, primary_id, backup_ids=()
         raise ValueError("operation must be an immutable Operation with bytes payload")
     if type(backup_ids) not in (tuple, list):
         raise ValueError("backup_ids must be a list or tuple")
-    record = {"schema": "operation/v1", "operation_id": operation.operation_id,
-              "payload_sha256": hashlib.sha256(operation.payload).hexdigest(),
-              "payload_length": len(operation.payload), "policy_id": policy["policy_id"],
-              "registry_sha256": canonical_hash(registry), "primary_id": primary_id,
-              "backup_ids": list(backup_ids)}
+    record = {
+        "schema": "operation/v1",
+        "operation_id": operation.operation_id,
+        "payload_sha256": hashlib.sha256(operation.payload).hexdigest(),
+        "payload_length": len(operation.payload),
+        "policy_id": policy["policy_id"],
+        "registry_sha256": canonical_hash(registry),
+        "primary_id": primary_id,
+        "backup_ids": list(backup_ids),
+    }
     return validate_operation(record, policy, registry)
 
 
@@ -246,7 +301,10 @@ def validate_operation(record, policy, registry):
     if policy["mode"] == "recovery" and len(result["backup_ids"]) != 1:
         raise ValueError("recovery requires one backup endpoint")
     endpoints = {endpoint["endpoint_id"]: endpoint for endpoint in registry["endpoints"]}
-    for endpoint_id, role in [(result["primary_id"], "primary"), *[(eid, "backup") for eid in result["backup_ids"]]]:
+    for endpoint_id, role in [
+        (result["primary_id"], "primary"),
+        *[(eid, "backup") for eid in result["backup_ids"]],
+    ]:
         endpoint = endpoints.get(endpoint_id)
         if endpoint is None or endpoint["role"] != role:
             raise ValueError("operation endpoint reference/role mismatch")
@@ -275,9 +333,12 @@ class OperationContextV1:
     def validate_payload(self):
         operation = self.payload_operation
         payload = getattr(operation, "payload", None)
-        if (not isinstance(payload, bytes) or getattr(operation, "operation_id", None) != self.record["operation_id"]
-                or len(payload) != self.record["payload_length"]
-                or hashlib.sha256(payload).hexdigest() != self.record["payload_sha256"]):
+        if (
+            not isinstance(payload, bytes)
+            or getattr(operation, "operation_id", None) != self.record["operation_id"]
+            or len(payload) != self.record["payload_length"]
+            or hashlib.sha256(payload).hexdigest() != self.record["payload_sha256"]
+        ):
             raise ValueError("operation context payload/identity binding mismatch")
         _hex(self.record["operation_id"], _UUID, "operation_id")
         _int(self.record["payload_length"], 1, 4096, "payload_length")
@@ -303,7 +364,9 @@ class TransportMappingV1:
         for name in ("run_id", "endpoint_id", "fixture_instance_id"):
             _string(getattr(self, name), name)
         _hex(self.operation_id, _UUID, "mapping operation_id")
-        if not isinstance(self.attempt_id, str) or not re.fullmatch(re.escape(self.operation_id) + r":[1-3]", self.attempt_id):
+        if not isinstance(self.attempt_id, str) or not re.fullmatch(
+            re.escape(self.operation_id) + r":[1-3]", self.attempt_id
+        ):
             raise ValueError("mapping attempt_id must bind a v1 ordinal")
         if self.target_address != "127.0.0.1" or self.relay_address != "127.0.0.1":
             raise ValueError("mapping addresses must be literal loopback")
@@ -311,16 +374,22 @@ class TransportMappingV1:
         _int(self.relay_port, 1, 65535, "relay_port")
 
     def as_record(self):
-        return {name: getattr(self, name) for name in self.__dataclass_fields__ if not name.startswith("_")}
+        return {
+            name: getattr(self, name)
+            for name in self.__dataclass_fields__
+            if not name.startswith("_")
+        }
 
     def validate(self, operation_context, endpoint):
         if not isinstance(operation_context, OperationContextV1):
             raise ValueError("mapping requires OperationContextV1")
         operation_context.validate_payload()
         endpoint = _endpoint(endpoint)
-        if (self.operation_id != operation_context.record["operation_id"]
-                or self.endpoint_id != endpoint["endpoint_id"]
-                or (self.target_address, self.target_port) != (endpoint["address"], endpoint["port"])):
+        if (
+            self.operation_id != operation_context.record["operation_id"]
+            or self.endpoint_id != endpoint["endpoint_id"]
+            or (self.target_address, self.target_port) != (endpoint["address"], endpoint["port"])
+        ):
             raise ValueError("transport mapping operation/endpoint binding mismatch")
         method = getattr(self._allocator_capability, "validate", None)
         if not callable(method):
@@ -356,7 +425,9 @@ class AttemptConfigV1:
         _list(list(self.requested_groups), "requested_groups")
         if any(group not in GROUPS for group in self.requested_groups):
             raise ValueError("unknown requested group")
-        if list(self.requested_groups) != [group for group in GROUPS if group in self.requested_groups]:
+        if list(self.requested_groups) != [
+            group for group in GROUPS if group in self.requested_groups
+        ]:
             raise ValueError("requested groups must use canonical order")
         # Guard membership is checked at invocation, allowing the explicitly
         # seeded experimental arm to preserve the original strict policy.

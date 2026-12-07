@@ -12,10 +12,20 @@ import time
 
 
 class LocalTLSServer(http.server.HTTPServer):
-    def __init__(self, cert, key, operation, classical_only=False, *,
-                 capture_plaintext=False, attempt_id=None, run_id=None, response_status=200):
+    def __init__(
+        self,
+        cert,
+        key,
+        operation,
+        classical_only=False,
+        *,
+        capture_plaintext=False,
+        attempt_id=None,
+        run_id=None,
+        response_status=200,
+    ):
         if type(response_status) is not int or response_status not in (200, 503):
-            raise ValueError('only synthetic HTTP 200/503 responses are supported')
+            raise ValueError("only synthetic HTTP 200/503 responses are supported")
         self.response_status = response_status
         self.operation = operation
         self.events = []
@@ -40,7 +50,9 @@ class LocalTLSServer(http.server.HTTPServer):
         # Python's set_ecdh_curve cannot select the hybrid group on this host.
         # The normal server uses backend defaults; the client offers ONLY the
         # required hybrid group, and the wire observer checks the actual result.
-        super().__init__(("127.0.0.1", 0), PlaintextRequestHandler if capture_plaintext else RequestHandler)
+        super().__init__(
+            ("127.0.0.1", 0), PlaintextRequestHandler if capture_plaintext else RequestHandler
+        )
         self.timeout = 0.1
         self.worker = threading.Thread(target=self._loop, daemon=True)
 
@@ -54,24 +66,39 @@ class LocalTLSServer(http.server.HTTPServer):
 
     def capture_event(self, kind, connection_id, **details):
         with self.event_lock:
-            self.capture_events.append({"seq": len(self.capture_events),
-                "monotonic_ns": time.monotonic_ns(), "attempt_id": self.attempt_id,
-                "connection_id": connection_id, "kind": kind, "details": details})
+            self.capture_events.append(
+                {
+                    "seq": len(self.capture_events),
+                    "monotonic_ns": time.monotonic_ns(),
+                    "attempt_id": self.attempt_id,
+                    "connection_id": connection_id,
+                    "kind": kind,
+                    "details": details,
+                }
+            )
 
     def capture_snapshot(self):
         """Only a stopped worker can establish a finalized observation stream."""
         with self.event_lock:
-            complete = (not self.worker.is_alive() and bool(self.capture_stats)
-                        and all(s["closed"] and s["complete"] for s in self.capture_stats.values()))
+            complete = (
+                not self.worker.is_alive()
+                and bool(self.capture_stats)
+                and all(s["closed"] and s["complete"] for s in self.capture_stats.values())
+            )
             return {"events": copy.deepcopy(self.capture_events), "complete": complete}
 
     def _capture_closed(self, cid):
         stats = self.capture_stats[cid]
         if not stats["closed"]:
             stats["closed"] = True
-            self.capture_event("connection_closed", cid, capture_started=True,
-                capture_complete=stats["complete"], plaintext_total=stats["total"],
-                terminal_reason=stats["reason"])
+            self.capture_event(
+                "connection_closed",
+                cid,
+                capture_started=True,
+                capture_complete=stats["complete"],
+                plaintext_total=stats["total"],
+                terminal_reason=stats["reason"],
+            )
             self.capture_finished.set()
 
     def start(self):
@@ -92,14 +119,18 @@ class LocalTLSServer(http.server.HTTPServer):
         if self.capture_plaintext:
             # Install accounting before TLS starts. A failed handshake can then
             # be distinguished from an absent application-read observer.
-            self.capture_stats[cid] = {"total": 0, "hash": hashlib.sha256(),
-                                       "complete": True, "closed": False, "reason": "error"}
+            self.capture_stats[cid] = {
+                "total": 0,
+                "hash": hashlib.sha256(),
+                "complete": True,
+                "closed": False,
+                "reason": "error",
+            }
             self.capture_event("tcp_accept", cid, peer_port=address[1])
         try:
             # Keep the TLS socket reference before the handshake: wrap_socket can
             # detach the raw socket, making raw.close() insufficient on failure.
-            conn = self.context.wrap_socket(raw, server_side=True,
-                                            do_handshake_on_connect=False)
+            conn = self.context.wrap_socket(raw, server_side=True, do_handshake_on_connect=False)
             self.active = conn
             conn.capture_connection_id = cid
             conn.do_handshake()
@@ -111,11 +142,16 @@ class LocalTLSServer(http.server.HTTPServer):
                 self.capture_stats[cid]["reason"] = "handshake_failed"
                 self._capture_closed(cid)
             raise
-        self.event("handshake_complete", tls_version=conn.version(),
-                   session_reused=conn.session_reused)
+        self.event(
+            "handshake_complete", tls_version=conn.version(), session_reused=conn.session_reused
+        )
         if self.capture_plaintext:
-            self.capture_event("handshake_complete", cid, tls_version=conn.version(),
-                               session_reused=conn.session_reused)
+            self.capture_event(
+                "handshake_complete",
+                cid,
+                tls_version=conn.version(),
+                session_reused=conn.session_reused,
+            )
         return conn, address
 
     def close_request(self, request):
@@ -171,6 +207,7 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
     deployment. It never uses makefile/rfile, whose buffering hid header receipt
     from the original body-only observer.
     """
+
     def handle(self):
         server, conn = self.server, self.request
         cid = conn.capture_connection_id
@@ -188,8 +225,13 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                 # A rejected request may already have delivered private bytes.
                 stats["total"] += len(chunk)
                 stats["hash"].update(chunk)
-                server.capture_event("plaintext_read", cid, byte_count=len(chunk),
-                    cumulative_count=stats["total"], plaintext_sha256=stats["hash"].hexdigest())
+                server.capture_event(
+                    "plaintext_read",
+                    cid,
+                    byte_count=len(chunk),
+                    cumulative_count=stats["total"],
+                    plaintext_sha256=stats["hash"].hexdigest(),
+                )
                 received.extend(chunk)
                 if header_end is None:
                     marker = received.find(b"\r\n\r\n")
@@ -217,7 +259,11 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                             raise ValueError("duplicate header")
                         headers[name] = value.strip()
                     length = headers.get("content-length", "")
-                    if "transfer-encoding" in headers or not length.isascii() or not length.isdecimal():
+                    if (
+                        "transfer-encoding" in headers
+                        or not length.isascii()
+                        or not length.isdecimal()
+                    ):
                         raise ValueError("fixed numeric content length required")
                     body_length = int(length)
                     if not 0 < body_length <= 4096:
@@ -225,8 +271,12 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                 if len(received) - header_end < body_length:
                     continue
                 body = bytes(received[header_end:])
-                server.capture_event("body_received", cid, byte_count=len(body),
-                                     payload_sha256=hashlib.sha256(body).hexdigest())
+                server.capture_event(
+                    "body_received",
+                    cid,
+                    byte_count=len(body),
+                    payload_sha256=hashlib.sha256(body).hexdigest(),
+                )
                 # This fixture accepts one exactly framed request. Matching
                 # payload bytes must not excuse a shorter declared body.
                 if len(body) != body_length or body != server.operation.payload:
@@ -234,10 +284,20 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                 server.capture_event("request_accepted", cid, **server.operation.acknowledgement)
                 response = json.dumps(server.operation.acknowledgement, sort_keys=True).encode()
                 status = server.response_status
-                line = b'HTTP/1.1 200 OK\r\n' if status == 200 else b'HTTP/1.1 503 Service Unavailable\r\n'
-                conn.sendall(line + b"Content-Type: application/json\r\n"
-                    + f"Content-Length: {len(response)}\r\nConnection: close\r\n\r\n".encode() + response)
-                server.capture_event("response_written", cid, status=status, **server.operation.acknowledgement)
+                line = (
+                    b"HTTP/1.1 200 OK\r\n"
+                    if status == 200
+                    else b"HTTP/1.1 503 Service Unavailable\r\n"
+                )
+                conn.sendall(
+                    line
+                    + b"Content-Type: application/json\r\n"
+                    + f"Content-Length: {len(response)}\r\nConnection: close\r\n\r\n".encode()
+                    + response
+                )
+                server.capture_event(
+                    "response_written", cid, status=status, **server.operation.acknowledgement
+                )
                 stats["reason"] = "request_complete"
                 return
         except socket.timeout:
@@ -283,17 +343,23 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
         finally:
             # Record partial body receipt even if a read fails. This is body-level
             # evidence, NOT a claim about all TLS plaintext bytes or HTTP headers.
-            self.server.event("body_received", byte_count=len(body),
-                              payload_sha256=hashlib.sha256(body).hexdigest())
+            self.server.event(
+                "body_received",
+                byte_count=len(body),
+                payload_sha256=hashlib.sha256(body).hexdigest(),
+            )
         # EOF can return the expected bytes before the declared body is complete.
-        if (len(body) != length or self.path != f"/operations/{operation.operation_id}"
-                or body != operation.payload):
+        if (
+            len(body) != length
+            or self.path != f"/operations/{operation.operation_id}"
+            or body != operation.payload
+        ):
             self.send_error(400, "Unexpected operation or payload")
             self.close_connection = True
             return
         self.server.event("request_accepted", **operation.acknowledgement)
         response = json.dumps(operation.acknowledgement, sort_keys=True).encode()
-        self.send_response(getattr(self.server, 'response_status', 200))
+        self.send_response(getattr(self.server, "response_status", 200))
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(response)))
         self.send_header("Connection", "close")

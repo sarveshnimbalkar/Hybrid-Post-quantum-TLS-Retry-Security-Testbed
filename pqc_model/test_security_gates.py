@@ -1,9 +1,10 @@
 """Regression controls for actual review findings; all mutations are synthetic."""
+
 import copy
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from .client import transfer_attempt, transfer_seeded_attempt
@@ -28,8 +29,11 @@ def two_attempts(first="E01_hybrid_complete", recovery=False):
         bundle["operation"]["backup_ids"] = ["backup"]
     bundle["operation"]["registry_sha256"] = canonical_hash(bundle["registry"])
     second = copy.deepcopy(golden_case("E01_hybrid_complete")["bundle"]["attempts"][0])
-    second.update(ordinal=2, attempt_id=bundle["operation"]["operation_id"] + ":2",
-                  endpoint_id="backup" if recovery else primary["endpoint_id"])
+    second.update(
+        ordinal=2,
+        attempt_id=bundle["operation"]["operation_id"] + ":2",
+        endpoint_id="backup" if recovery else primary["endpoint_id"],
+    )
     for event in second["server"]["events"]:
         event["attempt_id"] = second["attempt_id"]
         event["connection_id"] += "-second"
@@ -70,14 +74,18 @@ class SecurityGateTests(unittest.TestCase):
                 event["details"]["endpoint_id"] = second["endpoint_id"]
         result = assess(bundle)
         self.assertEqual(result["safety"], "INCONCLUSIVE", result)
-        self.assertTrue(any("recovery permits only" in reason for reason in result["reasons"]), result)
+        self.assertTrue(
+            any("recovery permits only" in reason for reason in result["reasons"]), result
+        )
 
     def test_initial_backup_never_passes_as_primary(self):
         bundle = two_attempts(recovery=True)
         bundle["attempts"] = bundle["attempts"][:1]
         aid = bundle["attempts"][0]["attempt_id"]
         bundle["attempts"][0]["endpoint_id"] = "backup"
-        bundle["controller_events"] = [e for e in bundle["controller_events"] if e["attempt_id"] == aid]
+        bundle["controller_events"] = [
+            e for e in bundle["controller_events"] if e["attempt_id"] == aid
+        ]
         for event in bundle["controller_events"]:
             if event["kind"] == "attempt_planned":
                 event["details"]["endpoint_id"] = "backup"
@@ -93,6 +101,7 @@ class SecurityGateTests(unittest.TestCase):
 
     def test_post_base_initialization_failure_closes_resources(self):
         captured = {}
+
         def base(instance, *args, **kwargs):
             instance.cleanup_ok = True
             instance.errors = []
@@ -100,8 +109,15 @@ class SecurityGateTests(unittest.TestCase):
             instance.server = mock.Mock()
             instance.relay.close.return_value = instance.server.close.return_value = True
             captured.update(relay=instance.relay, server=instance.server)
-        with mock.patch.object(FixtureAllocation, "__init__", base), mock.patch.object(
-                OperationServices, "_initialize_operation", side_effect=RuntimeError("seeded setup error")):
+
+        with (
+            mock.patch.object(FixtureAllocation, "__init__", base),
+            mock.patch.object(
+                OperationServices,
+                "_initialize_operation",
+                side_effect=RuntimeError("seeded setup error"),
+            ),
+        ):
             with self.assertRaises(RuntimeError):
                 OperationServices(Path("unused"))
         captured["relay"].close.assert_called_once()
@@ -123,7 +139,13 @@ class LiveTransportGateTests(unittest.TestCase):
                 services.begin(1)
                 config = services.config(("X25519",))
                 with self.assertRaises(ValueError):
-                    transfer_seeded_attempt(config, services.context, services.endpoint, services.attempt_id, config.output_dir)
+                    transfer_seeded_attempt(
+                        config,
+                        services.context,
+                        services.endpoint,
+                        services.attempt_id,
+                        config.output_dir,
+                    )
                 self.assertFalse(services._used)
                 self.assertFalse(config.output_dir.exists())
                 self.assertEqual(services.server.snapshot(), [])
@@ -136,7 +158,13 @@ class LiveTransportGateTests(unittest.TestCase):
             try:
                 services.begin(1)
                 config = services.config()
-                raw = transfer_attempt(config, services.context, services.endpoint, services.attempt_id, config.output_dir)
+                raw = transfer_attempt(
+                    config,
+                    services.context,
+                    services.endpoint,
+                    services.attempt_id,
+                    config.output_dir,
+                )
                 self.assertEqual(raw["exit_code"], 0)
                 services.end_attempt()
                 with self.assertRaises(ValueError):
@@ -150,7 +178,13 @@ class LiveTransportGateTests(unittest.TestCase):
             try:
                 services.begin(1, fault="R")
                 config = services.config()
-                transfer_attempt(config, services.context, services.endpoint, services.attempt_id, config.output_dir)
+                transfer_attempt(
+                    config,
+                    services.context,
+                    services.endpoint,
+                    services.attempt_id,
+                    config.output_dir,
+                )
                 services.end_attempt()
                 self.assertTrue(services._verified_zero)
                 with self.assertRaises(ValueError):

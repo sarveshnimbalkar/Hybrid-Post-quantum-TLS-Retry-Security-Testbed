@@ -1,10 +1,11 @@
 """Regression checks for owned request bytes and independent resource teardown."""
+
 import base64
 import json
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from .client import _transfer, transfer_attempt
@@ -43,12 +44,20 @@ class RuntimeAuditTests(unittest.TestCase):
                 services.policy = {"allowed_groups": ["X25519MLKEM768"]}
                 services.endpoint = {}
                 services.operation = Operation.create()
-                cleanup = services.relay.close if failing == "relay" else services.server.pause_attempt
+                cleanup = (
+                    services.relay.close if failing == "relay" else services.server.pause_attempt
+                )
                 cleanup.return_value = False
-                with mock.patch("pqc_model.fixtures_v1.make_policy", return_value={"policy_id": "test"}) as policy_factory, \
-                        mock.patch("pqc_model.fixtures_v1.validate_registry", return_value={"endpoints": []}), \
-                        mock.patch("pqc_model.fixtures_v1.make_operation_record"), \
-                        mock.patch("pqc_model.fixtures_v1.OperationContextV1"):
+                with (
+                    mock.patch(
+                        "pqc_model.fixtures_v1.make_policy", return_value={"policy_id": "test"}
+                    ) as policy_factory,
+                    mock.patch(
+                        "pqc_model.fixtures_v1.validate_registry", return_value={"endpoints": []}
+                    ),
+                    mock.patch("pqc_model.fixtures_v1.make_operation_record"),
+                    mock.patch("pqc_model.fixtures_v1.OperationContextV1"),
+                ):
                     with self.assertRaisesRegex(ValueError, "initial fixture cleanup failed"):
                         services._initialize_operation(False, 2)
                     policy_factory.assert_not_called()
@@ -62,7 +71,10 @@ class RuntimeAuditTests(unittest.TestCase):
         services = self.services()
         services.relay.close.side_effect = OSError("seeded relay cleanup failure")
         services.server.capture_snapshot.return_value = {"events": [], "complete": True}
-        with mock.patch("pqc_model.fixtures_v1._wire_snapshot", return_value={"observations": [], "complete": True}):
+        with mock.patch(
+            "pqc_model.fixtures_v1._wire_snapshot",
+            return_value={"observations": [], "complete": True},
+        ):
             self.assertFalse(services.end_attempt())
         services.server.pause_attempt.assert_called_once()
         self.assertFalse(services._verified_zero)
@@ -82,35 +94,60 @@ class RuntimeAuditTests(unittest.TestCase):
         operation = Operation(Operation.create().operation_id, b"@literal\nbody\r\n\xff")
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
+
             def mutate():
                 (output / "request.json").write_bytes(b"changed after binding")
+
             result = SimpleNamespace(returncode=0, stdout=b"{}", stderr=b"")
             with mock.patch("pqc_model.client.subprocess.run", return_value=result) as run:
-                _transfer("curl", 443, Path("ca.pem"), operation, output,
-                          "localhost", "X25519MLKEM768", pre_spawn=mutate)
+                _transfer(
+                    "curl",
+                    443,
+                    Path("ca.pem"),
+                    operation,
+                    output,
+                    "localhost",
+                    "X25519MLKEM768",
+                    pre_spawn=mutate,
+                )
             options = {}
             for line in run.call_args.kwargs["input"].decode().splitlines():
                 if " = " in line:
                     key, value = line.split(" = ", 1)
                     options[key] = json.loads(value)
-            self.assertEqual(base64.b64decode(options["variable"].split("=", 1)[1]), operation.payload)
+            self.assertEqual(
+                base64.b64decode(options["variable"].split("=", 1)[1]), operation.payload
+            )
             self.assertEqual(options["expand-data-raw"], "{{pqc_payload:64dec}}")
             self.assertNotIn("data-binary", options)
             self.assertEqual((output / "request.json").read_bytes(), b"changed after binding")
 
     def test_nul_payload_rejected_before_transfer_subprocess(self):
         operation = Operation(Operation.create().operation_id, b"before\0after")
-        with tempfile.TemporaryDirectory() as folder, mock.patch("pqc_model.client.subprocess.run") as run:
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch("pqc_model.client.subprocess.run") as run,
+        ):
             with self.assertRaises(ValueError):
-                _transfer("curl", 443, Path("ca.pem"), operation, Path(folder),
-                          "localhost", "X25519MLKEM768")
+                _transfer(
+                    "curl",
+                    443,
+                    Path("ca.pem"),
+                    operation,
+                    Path(folder),
+                    "localhost",
+                    "X25519MLKEM768",
+                )
             run.assert_not_called()
 
 
-@unittest.skipUnless(CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable")
+@unittest.skipUnless(
+    CURL.is_file() and OPENSSL.is_file(), "recorded local TLS toolchain unavailable"
+)
 class OwnedPayloadLiveTests(unittest.TestCase):
     def test_partial_metadata_log_retains_diagnostic_reason_across_retry(self):
         from .controller import run_operation
+
         original_write = Path.write_text
 
         def partial_metadata(path, content, *args, **kwargs):
@@ -130,14 +167,18 @@ class OwnedPayloadLiveTests(unittest.TestCase):
             partial = artifacts[client["stdout_path"]]
             self.assertEqual(partial["state"], "partial")
             import hashlib
-            self.assertEqual(partial["sha256"], hashlib.sha256(
-                (services.output / client["stdout_path"]).read_bytes()).hexdigest())
+
+            self.assertEqual(
+                partial["sha256"],
+                hashlib.sha256((services.output / client["stdout_path"]).read_bytes()).hexdigest(),
+            )
             self.assertIn(raw["diagnostic_errors"][0], partial["reason"])
             self.assertEqual(result["verdict"]["safety"], "PASS")
             self.assertEqual(result["verdict"]["completion"], "completed")
 
     def test_missing_metadata_log_has_explicit_availability_without_dangling_path(self):
         from .controller import run_operation
+
         original_write = Path.write_text
 
         def fail_metadata(path, *args, **kwargs):
@@ -170,8 +211,13 @@ class OwnedPayloadLiveTests(unittest.TestCase):
                 config = allocation.config()
                 with mock.patch("pqc_model.client.subprocess.run") as run:
                     with self.assertRaises(ValueError):
-                        transfer_attempt(config, allocation.context, allocation.endpoint,
-                                         allocation.attempt_id, config.output_dir)
+                        transfer_attempt(
+                            config,
+                            allocation.context,
+                            allocation.endpoint,
+                            allocation.attempt_id,
+                            config.output_dir,
+                        )
                     run.assert_not_called()
             finally:
                 allocation.close()
@@ -182,8 +228,13 @@ class OwnedPayloadLiveTests(unittest.TestCase):
             allocation = FixtureAllocation(Path(folder) / "run", operation=operation)
             try:
                 config = allocation.config()
-                raw = transfer_attempt(config, allocation.context, allocation.endpoint,
-                                       allocation.attempt_id, config.output_dir)
+                raw = transfer_attempt(
+                    config,
+                    allocation.context,
+                    allocation.endpoint,
+                    allocation.attempt_id,
+                    config.output_dir,
+                )
                 self.assertEqual(raw["exit_code"], 0, raw)
                 self.assertEqual(raw["response"], operation.acknowledgement)
             finally:
