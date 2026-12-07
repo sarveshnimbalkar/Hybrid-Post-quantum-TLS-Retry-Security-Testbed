@@ -10,7 +10,7 @@ logs have null paths and unavailable entries; write-failed partial files retain
 their measured hash, partial state and diagnostic reason. These states survive
 later attempts. Parsed client metadata remains in the raw client-result JSON.
 
-`run_fixture(output, *, allow_classical=False, classical_only=False, curl=CURL, openssl=OPENSSL)` runs one real attempt into a new directory and persists `evidence.json` and `verdict.json`. Setup/normalization errors preserve available snapshots in `fixture-error.json` and raise. They do not become PASS. `load_wire_module()` loads the historical [pqc_wire.py](../../topic-selection/pqc_wire.py) observer without editing it.
+`run_fixture(output, *, allow_classical=False, classical_only=False, curl=CURL, openssl=OPENSSL)` runs one real attempt into a new directory and persists `evidence.json` and `verdict.json`. Setup/normalization errors preserve available snapshots in `fixture-error.json` and raise. They do not become PASS. `load_wire_module()` loads the active [wire.py](../../pqc_model/wire.py) observer; archived pilots retain a separate historical observer copy.
 
 Before enumerating the artifact manifest, `collect_bundle` atomically writes
 `relay-<ordinal>.raw.json` with full relay observations and reset-close outcomes.

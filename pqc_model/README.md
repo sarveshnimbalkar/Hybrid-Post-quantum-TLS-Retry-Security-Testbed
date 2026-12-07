@@ -1,5 +1,8 @@
 # Hybrid Post-Quantum TLS Retry Security Testbed
 
+> Current engineering layout and test counts: [Phase 5 status](../docs/PHASE5_STATUS.md).
+> Older milestone verification numbers below describe their original snapshots.
+
 Phase 2: [status and verification](../docs/PHASE2_STATUS.md) and
 [v2 model guide](../docs/model/README_V2.md).
 
@@ -45,7 +48,7 @@ while preserving the original byte hash and body-only coverage.
 
 The strict model test command is `python -B scripts/check_suite.py`; any skipped
 test fails this gate. Legacy tests run separately with
-`python -B -m unittest discover -s topic-selection -v`.
+`python -B -m unittest discover -s archive/topic-selection -v`.
 Other direct entry points are
 `-m pqc_model.evaluate_v1`, `-m pqc_model.controller --recovery`, and
 `-m pqc_model.demo`, invoked with the recorded Python executable.
@@ -64,7 +67,7 @@ An existing output directory is rejected to preserve earlier results.
 | Source capture and local resource ownership | [Fixtures](../docs/fixtures/README.md) | fixtures_v1.py |
 | Fault placement and occurrence evidence | [Faults](../docs/faults/README.md) | fault_proxy.py |
 | Bounded retries and resend gates | [Controller](../docs/controller/README.md) | controller.py |
-| Specific backup consent and expiry | [Recovery](docs/recovery/README.md) | recovery.py |
+| Specific backup consent and expiry | [Recovery](../contrib/recovery/README.md) | contrib/recovery/consent.py; recovery.py compatibility shim |
 | Evidence schemas and verdict rules | [Evidence](../docs/evidence/README.md) | evidence_v1.py |
 | Finite sequence generation and predictions | [Model](../docs/model/README.md) | model_v1.py, generator_v1.py |
 | Execution comparison and readable reports | [Reporting](../docs/reporting/README.md) | evaluate_v1.py, report_v1.py |

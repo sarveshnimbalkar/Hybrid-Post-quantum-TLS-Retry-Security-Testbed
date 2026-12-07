@@ -18,7 +18,7 @@ responsibilities to implement, not claims that new modules already exist.
 | 2 | Extend the finite model and live controls | Local implementation and native Windows/Kali verification recorded; v2 Docker/CI acceptance pending |
 | 3 | Measure real client retry configurations | Multi-stack v3 path and 66-row measurement completed locally; one prediction mismatch preserved |
 | 4 | Compare independent observers and establish rigor | Local Scapy observer, comparison, mutation and repeat driver implemented; full tagged N=30 campaign completed with unresolved measurement/validation limitations |
-| 5 | Consolidate engineering and documentation | Proposed as a full phase; individual infrastructure/docs already exist |
+| 5 | Consolidate engineering and documentation | Implemented locally: archive/contrib separation, metadata, quality gates and gradual typing; new CI/container verification pending |
 | 6 | Produce the evidence-backed paper | Proposed and conditional on experiments and human full-text review |
 | 7 | Package the benchmark and practitioner outputs | Proposed; no upstream or publication outcome is claimed |
 
@@ -231,30 +231,34 @@ not discovered client vulnerabilities.
 
 ## Phase 5 — engineering quality
 
-**Proposed architecture:** reorganize the existing repository around the research
-core, while retaining tests and provenance. Move legacy pilots into an archive
-and peripheral recovery work into `contrib/` or an appendix. Add scenario extension
-guidance, contributor/release metadata, a license, consistent documentation and
-limitations, plus formatting/lint/type checks in CI. These are intended repository
-boundaries; the moves and full checklist are not complete in this checkout.
+**Implemented locally, with external verification pending.** The research core
+owns its active observer. Archived pilots retain their own tests and frozen-child
+isolation; peripheral consent has a contrib implementation and compatibility shim.
+Runtime provenance includes the actual implementation. Frozen historical evidence
+and preregistration records were not rewritten by relocation or formatting.
 
 ```mermaid
 flowchart TB
-    accTitle: Proposed phase five repository architecture
-    accDescr: The existing repository is organized around the experiment core, with archived pilots and peripheral recovery separated. Documentation and CI support reviewed releases.
-    repo["Existing research repository"] --> core["Experiment core and scenario extension interface"]
-    repo --> archive["Archive legacy topic-selection pilots"]
-    repo --> contrib["Peripheral recovery in contrib or appendix, tests retained"]
-    core --> docs["Architecture, limitations, scenario and contributor guides"]
-    core --> checks["Tests, skip gates, formatter, linter and type checker"]
-    docs --> release["License, citation metadata and tagged releases"]
-    checks --> release
+    accTitle: Implemented phase five engineering architecture
+    accDescr: Active research code is separated from archived pilots and peripheral consent. Strict tests and scoped quality checks support documented development, while remote CI and releases remain separate gates.
+    repo["Research repository"] --> core["pqc_model: active model, observer, runtime and evidence"]
+    repo --> archive["archive/topic-selection: pilots + strict legacy tests"]
+    repo --> contrib["contrib/recovery: consent implementation + compatibility shim"]
+    core --> provenance["Runtime hashes include actual contrib code"]
+    core --> checks["Core + archived + posthoc strict suites"]
+    repo --> quality["Ruff over active code; strict mypy over three boundary modules"]
+    repo --> docs["MIT, citation, contribution, security, scenarios and limits"]
+    checks --> ci["Configured CI; new remote run pending"]
+    quality --> ci
+    docs --> release["Future reviewed release or paper artifact; not yet published"]
 ```
 
-Existing Docker/CI/docs are foundations rather than proof the entire phase is
-done. `topic-selection/` and [`pqc_model/recovery.py`](../pqc_model/recovery.py)
-remain in their current locations. Later documentation must preserve bounded-model,
-loopback, RSA-authentication, capture-linkage and timing limitations.
+See [Phase 5 status](PHASE5_STATUS.md), [checklist](PHASE5_CHECKLIST.md),
+[scenario guide](HOWTO_ADD_SCENARIO.md), [limitations](../limitations.md),
+[archive](../archive/topic-selection/README.md) and
+[contrib](../contrib/recovery/README.md). Typing is explicitly gradual rather
+than a claim of whole-project static verification. Older phase test counts and
+hashes remain tied to their original snapshots. No Phase 5 push is authorized.
 
 ## Phase 6 — paper
 
@@ -317,4 +321,4 @@ weaken policy. Expected labels and predictions are comparison inputs only.
 Bounded enumeration covers a declared model and depth, not all TLS behavior.
 The [current architecture](ARCHITECTURE.md) and linked phase status records remain
 the implementation references; Phase 3 describes locally measured configurations with a preserved prediction mismatch;
-Phase 4 distinguishes implemented components from pending measurements; Phases 5–7 describe proposed work.
+Phase 4 distinguishes implemented components from pending measurements; Phase 5 records local engineering work; Phases 6–7 describe proposed work.

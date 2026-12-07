@@ -22,4 +22,4 @@ The [backup configuration](../../pqc_model/config/authorized_backups.v1.json) is
 python -m unittest pqc_model.test_contract_v1 -v
 ```
 
-The contract (not included in this source-only checkout) records the design; current code and test evidence determine implemented behavior.
+The implementation and schema in `pqc_model/policy.py`, together with the contract tests, define the current checked behavior; historical design notes do not override that evidence.

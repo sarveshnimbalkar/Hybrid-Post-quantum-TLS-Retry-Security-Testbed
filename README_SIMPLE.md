@@ -27,13 +27,14 @@ This project records what happened and checks whether another attempt is allowed
    and maximum number of attempts.
 3. **Start local services.** Create a test server and a relay between client
    and server. The relay can interrupt a selected part of the handshake.
-4. **Send the request.** Curl performs the encrypted transfer and certificate
-   checks on the connection carrying the request.
+4. **Send the request.** The demo uses curl; the separate real-client study also
+   uses Go and SunJSSE configurations. Each selected client performs the encrypted
+   transfer and certificate checks on the connection carrying the request.
 5. **Record evidence.** Collect client logs, wire observations and the bytes
    returned by the server's plaintext reads, including data from rejected requests.
 6. **Decide whether to stop or retry.** Continue only when complete evidence
    establishes zero receipt and the original policy still permits the next attempt.
-   A backup transfer also needs a valid one-use approval.
+   The peripheral recovery experiment additionally requires one-use backup approval.
 7. **Write a report.** Compare observed behavior with predictions made before
    the experiment, and save JSON and HTML results.
 
@@ -108,3 +109,6 @@ TLS stack do not establish universal security or research novelty.
 - [Evidence meanings and limits](docs/evidence/README.md)
 - [Validation and strict gates](docs/validation/README.md)
 - [Current native and container status](docs/PHASE1_STATUS.md)
+
+Current engineering status and test counts: [Phase 5](docs/PHASE5_STATUS.md).
+Legacy pilots are archived; recovery consent is a separate contrib component.

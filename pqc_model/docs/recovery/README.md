@@ -1,6 +1,7 @@
 # Local recovery consent
 
-`pqc_model.recovery` implements process-local consent; it never opens a socket or
+`pqc_model.recovery` exposes the [peripheral consent implementation](../../../contrib/recovery/README.md)
+through a compatibility shim. It implements process-local consent; it never opens a socket or
 sends payload bytes. The controller owns the prerequisite: a fully accounted,
 closed primary attempt with verified zero application receipt. Primary success,
 partial receipt, unknown receipt, or failed cleanup must stop without prompting.
