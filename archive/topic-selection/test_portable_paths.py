@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class PortablePathsTests(unittest.TestCase):
@@ -17,12 +17,12 @@ class PortablePathsTests(unittest.TestCase):
         for name in ('pqc_hardened_pilot.py', 'pqc_retry_pilot.py'):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 destination = Path(directory) / name
-                for support in (ROOT / 'topic-selection').glob('*.py'):
+                for support in (ROOT / 'archive/topic-selection').glob('*.py'):
                     (Path(directory) / support.name).write_text(support.read_text(), encoding='utf-8')
                 # Keep imports available while isolating the retry pilot's existing output writes.
                 env = dict(os.environ, PQC_OPENSSL=str(Path(directory) / 'custom ssl.exe'),
                            PQC_CURL=str(Path(directory) / 'custom curl.exe'),
-                           PYTHONPATH=os.pathsep.join((str(ROOT / 'topic-selection'), str(ROOT))))
+                           PYTHONPATH=os.pathsep.join((str(ROOT / 'archive/topic-selection'), str(ROOT))))
                 probe = """import json, runpy, subprocess, sys
 class StopProbe(Exception): pass
 def capture(command, **kwargs):
@@ -43,7 +43,7 @@ except StopProbe: pass
     def test_hardened_import_preserves_search_path_and_creates_no_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
             script = Path(directory) / 'pqc_hardened_pilot.py'
-            script.write_text((ROOT / 'topic-selection/pqc_hardened_pilot.py').read_text())
+            script.write_text((ROOT / 'archive/topic-selection/pqc_hardened_pilot.py').read_text())
             probe = "import runpy, sys; before=list(sys.path); runpy.run_path(sys.argv[1]); assert sys.path == before"
             result = subprocess.run([sys.executable, '-B', '-c', probe, str(script)],
                                     cwd=directory, env=dict(os.environ, PYTHONPATH=str(ROOT)),

@@ -8,19 +8,19 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class FrozenRunnerTests(unittest.TestCase):
     def test_frozen_dependency_runs_without_live_source_or_pythonpath(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            legacy = root / 'topic-selection'
-            legacy.mkdir()
+            legacy = root / 'archive/topic-selection'
+            legacy.mkdir(parents=True)
             package = root / 'pqc_model'
             package.mkdir()
             for name in ('pqc_loop_runner.py', 'pqc_hardened_pilot.py', 'pqc_evidence.py', 'pqc_wire.py'):
-                (legacy / name).write_bytes((ROOT / 'topic-selection' / name).read_bytes())
+                (legacy / name).write_bytes((ROOT / 'archive/topic-selection' / name).read_bytes())
             for name in ('__init__.py', 'toolchain.py'):
                 (package / name).write_bytes((ROOT / 'pqc_model' / name).read_bytes())
             original_toolchain = (package / 'toolchain.py').read_bytes()
@@ -30,7 +30,7 @@ class FrozenRunnerTests(unittest.TestCase):
 real_run = subprocess.run
 launcher = pathlib.Path(sys.argv[1])
 def probe(command, **kwargs):
-    (launcher.parent.parent / 'pqc_model/toolchain.py').write_text('raise RuntimeError("mutable source imported")')
+    (launcher.parent.parents[1] / 'pqc_model/toolchain.py').write_text('raise RuntimeError("mutable source imported")')
     code = 'import runpy,sys; runpy.run_path(sys.argv[1]); import pqc_model.toolchain as t; print(t.__file__)'
     return real_run([sys.executable, '-I', '-B', '-c', code, command[1]], **kwargs)
 subprocess.run = probe

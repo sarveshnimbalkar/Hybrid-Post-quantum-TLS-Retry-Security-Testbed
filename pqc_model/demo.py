@@ -3,7 +3,6 @@
 import argparse
 import copy
 import hashlib
-import importlib.util
 import json
 import pathlib
 import ssl
@@ -33,33 +32,89 @@ def make_certificates(openssl, output):
     ca, ca_key = output / "ca.pem", output / "ca-key.pem"
     cert, key, csr = output / "server.pem", output / "server-key.pem", output / "server.csr"
     extensions = output / "server.ext"
-    extensions.write_text("subjectAltName=DNS:localhost\nbasicConstraints=critical,CA:FALSE\n"
-                          "keyUsage=critical,digitalSignature,keyEncipherment\n"
-                          "extendedKeyUsage=serverAuth\n", encoding="ascii")
+    extensions.write_text(
+        "subjectAltName=DNS:localhost\nbasicConstraints=critical,CA:FALSE\n"
+        "keyUsage=critical,digitalSignature,keyEncipherment\n"
+        "extendedKeyUsage=serverAuth\n",
+        encoding="ascii",
+    )
     commands = [
-        ["req", "-x509", "-newkey", "rsa:2048", "-noenc", "-sha256",
-         "-keyout", str(ca_key), "-out", str(ca), "-days", "1", "-subj", "/CN=Milestone1 Local CA",
-         "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign"],
-        ["req", "-new", "-newkey", "rsa:2048", "-noenc", "-sha256",
-         "-keyout", str(key), "-out", str(csr), "-subj", "/CN=localhost"],
-        ["x509", "-req", "-in", str(csr), "-CA", str(ca), "-CAkey", str(ca_key),
-         "-set_serial", "0x" + uuid.uuid4().hex, "-out", str(cert), "-days", "1",
-         "-sha256", "-extfile", str(extensions)],
+        [
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-noenc",
+            "-sha256",
+            "-keyout",
+            str(ca_key),
+            "-out",
+            str(ca),
+            "-days",
+            "1",
+            "-subj",
+            "/CN=Milestone1 Local CA",
+            "-addext",
+            "basicConstraints=critical,CA:TRUE",
+            "-addext",
+            "keyUsage=critical,keyCertSign,cRLSign",
+        ],
+        [
+            "req",
+            "-new",
+            "-newkey",
+            "rsa:2048",
+            "-noenc",
+            "-sha256",
+            "-keyout",
+            str(key),
+            "-out",
+            str(csr),
+            "-subj",
+            "/CN=localhost",
+        ],
+        [
+            "x509",
+            "-req",
+            "-in",
+            str(csr),
+            "-CA",
+            str(ca),
+            "-CAkey",
+            str(ca_key),
+            "-set_serial",
+            "0x" + uuid.uuid4().hex,
+            "-out",
+            str(cert),
+            "-days",
+            "1",
+            "-sha256",
+            "-extfile",
+            str(extensions),
+        ],
     ]
     for index, command in enumerate(commands):
-        result = subprocess.run([str(openssl), *command], capture_output=True, text=True, timeout=15)
+        result = subprocess.run(
+            [str(openssl), *command], capture_output=True, text=True, timeout=15
+        )
         (output / f"certificate-{index}.log").write_text(result.stderr, encoding="utf-8")
         result.check_returncode()
     return ca, cert, key
 
 
 def load_relay():
-    # Reuse the previously tested wire observer without editing the old pilot.
-    path = ROOT / "topic-selection" / "pqc_wire.py"
-    spec = importlib.util.spec_from_file_location("milestone1_wire", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.WireRelay
+    from .wire import WireRelay
+
+    return WireRelay
+
+
+def runtime_source_paths():
+    """Measure active package code and the implementation behind recovery's shim."""
+    return (
+        list((ROOT / "pqc_model").glob("*.py"))
+        + list((ROOT / "contrib").glob("*.py"))
+        + list((ROOT / "contrib/recovery").glob("*.py"))
+    )
 
 
 def _assess(operation, client, events, wire, cleanup_ok):
@@ -74,26 +129,39 @@ def _assess(operation, client, events, wire, cleanup_ok):
         "http_200": metadata.get("http_code") == 200,
         # Verification result 0 alone is insufficient: pair it with a successful
         # transfer and an exact acknowledgement from this operation.
-        "certificate_verified": client.get("exit_code") == 0 and metadata.get("ssl_verify_result") == 0,
+        "certificate_verified": client.get("exit_code") == 0
+        and metadata.get("ssl_verify_result") == 0,
         "one_connection": len(accepts) == 1 and metadata.get("num_connects") == 1,
-        "fresh_tls13": len(handshakes) == 1 and handshakes[0]["tls_version"] == "TLSv1.3"
-                       and handshakes[0]["session_reused"] is False,
+        "fresh_tls13": len(handshakes) == 1
+        and handshakes[0]["tls_version"] == "TLSv1.3"
+        and handshakes[0]["session_reused"] is False,
         "client_hybrid_group": client.get("groups") == ["X25519MLKEM768"],
-        "wire_hybrid_group": len(wire) == 1 and wire[0].get("serverhello_seen") is True
-                             and wire[0].get("group") == "X25519MLKEM768"
-                             and wire[0].get("relay_closed") is True and wire[0].get("errors") == [],
+        "wire_hybrid_group": len(wire) == 1
+        and wire[0].get("serverhello_seen") is True
+        and wire[0].get("group") == "X25519MLKEM768"
+        and wire[0].get("relay_closed") is True
+        and wire[0].get("errors") == [],
         "wire_server_link": len(wire) == len(accepts) == 1
-                            and isinstance(accepts[0].get("peer_port"), int)
-                            and wire[0].get("upstream_local_port") == accepts[0]["peer_port"],
-        "exact_body_receipt": len(receipts) == 1 and receipts[0]["byte_count"] == len(operation.payload)
-                              and receipts[0]["payload_sha256"] == operation.payload_sha256,
-        "operation_accepted": len(accepted) == 1 and
-                              {k: accepted[0][k] for k in operation.acknowledgement} == operation.acknowledgement,
+        and isinstance(accepts[0].get("peer_port"), int)
+        and wire[0].get("upstream_local_port") == accepts[0]["peer_port"],
+        "exact_body_receipt": len(receipts) == 1
+        and receipts[0]["byte_count"] == len(operation.payload)
+        and receipts[0]["payload_sha256"] == operation.payload_sha256,
+        "operation_accepted": len(accepted) == 1
+        and {k: accepted[0][k] for k in operation.acknowledgement} == operation.acknowledgement,
         "matching_acknowledgement": client.get("response") == operation.acknowledgement,
         "response_written": sum(e["event"] == "response_written" for e in events) == 1,
-        "no_server_errors": not any(e["event"] in ("handler_error", "handshake_failed") for e in events),
-        "ordered_server_events": [e["event"] for e in events] == ["tcp_accept", "handshake_complete",
-                                     "body_received", "request_accepted", "response_written"],
+        "no_server_errors": not any(
+            e["event"] in ("handler_error", "handshake_failed") for e in events
+        ),
+        "ordered_server_events": [e["event"] for e in events]
+        == [
+            "tcp_accept",
+            "handshake_complete",
+            "body_received",
+            "request_accepted",
+            "response_written",
+        ],
         "cleanup_completed": cleanup_ok,
     }
 
@@ -115,22 +183,41 @@ def run(curl, openssl, output_root):
     result = {"status": "inconclusive", "scope": "one serial fresh localhost hybrid TLS request"}
     try:
         from .fixtures_v1 import _runtime_provenance
-        runtime_provenance = _runtime_provenance(metadata_output=output / 'container-image.raw.json')
+
+        runtime_provenance = _runtime_provenance(
+            metadata_output=output / "container-image.raw.json"
+        )
         operation = Operation.create()
         versions = {}
         for name, binary, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
             version = subprocess.run([str(binary), flag], capture_output=True, text=True, timeout=5)
             version.check_returncode()
-            versions[name] = {"path": str(pathlib.Path(binary).resolve()), "version": version.stdout,
-                              "binary_sha256": hashlib.sha256(pathlib.Path(binary).read_bytes()).hexdigest()}
+            versions[name] = {
+                "path": str(pathlib.Path(binary).resolve()),
+                "version": version.stdout,
+                "binary_sha256": hashlib.sha256(pathlib.Path(binary).read_bytes()).hexdigest(),
+            }
         if "OpenSSL/" not in versions["curl"]["version"]:
-            raise RuntimeError("This adapter requires an OpenSSL-backed curl; backend not confirmed")
-        sources = list(pathlib.Path(__file__).parent.glob("*.py")) + [ROOT / "topic-selection/pqc_wire.py"]
-        hashes = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
-        result.update(operation_id=operation.operation_id, payload_sha256=operation.payload_sha256,
-                      environment={**versions, "python": sys.version, "python_executable": sys.executable,
-                                   "server_openssl": ssl.OPENSSL_VERSION,
-                                   "runtime_provenance": runtime_provenance}, source_sha256=hashes)
+            raise RuntimeError(
+                "This adapter requires an OpenSSL-backed curl; backend not confirmed"
+            )
+        sources = runtime_source_paths()
+        hashes = {
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sources
+        }
+        result.update(
+            operation_id=operation.operation_id,
+            payload_sha256=operation.payload_sha256,
+            environment={
+                **versions,
+                "python": sys.version,
+                "python_executable": sys.executable,
+                "server_openssl": ssl.OPENSSL_VERSION,
+                "runtime_provenance": runtime_provenance,
+            },
+            source_sha256=hashes,
+        )
         ca, cert, key = make_certificates(openssl, output)
         server = LocalTLSServer(cert, key, operation)
         server.start()
@@ -167,29 +254,50 @@ def run(curl, openssl, output_root):
         except Exception as exc:
             result.setdefault("diagnostic_errors", []).append(f"wire snapshot: {exc!r}")
             result.setdefault("error", "Wire evidence unavailable")
-    availability = {"client": client is not None, "server": events is not None, "wire": wire is not None}
-    result.update(client=client, server_events=events, wire=wire,
-                  evidence_availability=availability,
-                  missing_evidence=[name for name, available in availability.items() if not available])
+    availability = {
+        "client": client is not None,
+        "server": events is not None,
+        "wire": wire is not None,
+    }
+    result.update(
+        client=client,
+        server_events=events,
+        wire=wire,
+        evidence_availability=availability,
+        missing_evidence=[name for name, available in availability.items() if not available],
+    )
     if "error" not in result:
         try:
             checks = assess(operation, client, events, wire, cleanup_ok)
-            checks["source_unchanged"] = all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
-                                              for name, digest in hashes.items())
-            result.update(status="passed" if all(checks.values()) else "inconclusive", checks=checks)
+            checks["source_unchanged"] = all(
+                hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+                for name, digest in hashes.items()
+            )
+            result.update(
+                status="passed" if all(checks.values()) else "inconclusive", checks=checks
+            )
         except Exception as exc:
             # An assessment/provenance error must not suppress captured evidence.
             result["error"] = f"Assessment failed: {exc!r}"
     result["cleanup_ok"] = cleanup_ok
     write_json(output / "result.json", result)
-    print(json.dumps({"status": result["status"], "result": str(output / "result.json"),
-                      "failed_checks": [k for k, v in result.get("checks", {}).items() if not v],
-                      "error": result.get("error")}, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": result["status"],
+                "result": str(output / "result.json"),
+                "failed_checks": [k for k, v in result.get("checks", {}).items() if not v],
+                "error": result.get("error"),
+            },
+            indent=2,
+        )
+    )
     return 0 if result["status"] == "passed" else 1
 
 
 def main():
     from .toolchain import CURL, OPENSSL
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--curl", type=pathlib.Path, default=CURL)
     parser.add_argument("--openssl", type=pathlib.Path, default=OPENSSL)

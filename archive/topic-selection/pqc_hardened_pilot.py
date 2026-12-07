@@ -16,7 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 # Direct script execution must also work from an unrelated working directory.
 _search_path = sys.path[:]
 try:
-    sys.path.insert(0, str(ROOT.parent))
+    package_root = next((parent for parent in ROOT.parents
+                         if (parent / 'pqc_model').is_dir()), ROOT.parent)
+    sys.path.insert(0, str(package_root))
     from pqc_model.toolchain import discover_tool
 finally:
     sys.path[:] = _search_path

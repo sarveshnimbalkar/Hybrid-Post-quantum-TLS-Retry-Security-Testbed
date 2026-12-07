@@ -11,9 +11,12 @@ out = root / 'pqc-hardened-runs' / uuid.uuid4().hex
 source = out / 'source'
 source.mkdir(parents=True)
 hashes = {}
+repository = root.parents[1]
 for name in ('topic-selection/pqc_hardened_pilot.py', 'topic-selection/pqc_evidence.py',
              'topic-selection/pqc_wire.py', 'pqc_model/__init__.py', 'pqc_model/toolchain.py'):
-    data = (root.parent / name).read_bytes()
+    input_path = (root / pathlib.Path(name).name if name.startswith('topic-selection/')
+                  else repository / name)
+    data = input_path.read_bytes()
     destination = source / name
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
