@@ -126,3 +126,16 @@ Docker/Compose and CI execution results are recorded in the
 Independent TLS-stack evaluation, live prior-art replication, full-paper
 evaluation and novelty/acceptance claims remain deferred. No deployed-client
 vulnerability is claimed.
+
+## Phase 4 observer and repeat analysis
+
+The optional `capture_v4`, `observer_v4`, `compare_v4`, `statistics_v4`,
+`mutation_v4`, `fixture_pin_v4`, `awake_v4`, `prior_art_v4` and `repeat_v4` modules
+add bounded relay streams, independent Scapy decoding, finite comparisons,
+descriptive intervals, source mutations and a tagged resumable repeat driver.
+Read the [actual Phase 4 results](../docs/PHASE4_RESULTS.md),
+[diagnostics](../docs/PHASE4_DIAGNOSTICS.md) and separately labelled
+[posthoc analysis](../analysis/phase4/README.md) before interpreting their output.
+The full local campaign has 1,980 recorded attempts, including invalid scenarios
+and inconclusives. It does not establish globally minimal evidence, universal
+client safety or production readiness. Raw evidence and local preregistration tags are excluded from source publication.

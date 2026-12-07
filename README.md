@@ -30,7 +30,7 @@ read [Phase 2 status](docs/PHASE2_STATUS.md).
 For the locally implemented OpenSSL, Go and SunJSSE client configurations and
 the measured matrix and preserved mismatch, read [Phase 3 status](docs/PHASE3_STATUS.md).
 
-The [latest independent audit and repairs](docs/audit-25fa983/README.md) records
+The [earlier independent audit and repairs](docs/audit-25fa983/README.md) records
 three confirmed issues and fresh Windows verification (161 model + 22 legacy tests).
 
 For current Windows/Linux verification and container limitations, read the
@@ -45,3 +45,10 @@ covers P1–P4; experiments use only synthetic payloads and loopback endpoints.
 The module guides identify current source responsibilities. Legacy
 topic-selection code remains in this checkout; it is not evidence of novelty
 or independent research reproduction.
+
+For the local independent observer, mutation checks and completed 1,980-attempt
+campaign, read [Phase 4 results](docs/PHASE4_RESULTS.md) and
+[remaining gates](docs/PHASE4_STATUS.md). Raw evidence and local preregistration tags are excluded from source publication.
+
+The [Phase 4 bug audit](docs/PHASE4_BUG_AUDIT.md) records three repaired issue
+groups, regression evidence and unchanged offline outcomes on the saved campaign.

@@ -17,7 +17,7 @@ responsibilities to implement, not claims that new modules already exist.
 | 1 | Make the existing experiment reproducible | Runner implemented; an identified earlier Linux/Docker/CI run and sample are recorded |
 | 2 | Extend the finite model and live controls | Local implementation and native Windows/Kali verification recorded; v2 Docker/CI acceptance pending |
 | 3 | Measure real client retry configurations | Multi-stack v3 path and 66-row measurement completed locally; one prediction mismatch preserved |
-| 4 | Compare independent observers and establish rigor | Proposed; v2 explicitly records observer comparison as not performed |
+| 4 | Compare independent observers and establish rigor | Local Scapy observer, comparison, mutation and repeat driver implemented; full tagged N=30 campaign completed with unresolved measurement/validation limitations |
 | 5 | Consolidate engineering and documentation | Proposed as a full phase; individual infrastructure/docs already exist |
 | 6 | Produce the evidence-backed paper | Proposed and conditional on experiments and human full-text review |
 | 7 | Package the benchmark and practitioner outputs | Proposed; no upstream or publication outcome is claimed |
@@ -174,47 +174,60 @@ shared TLS session. Independent observer comparison is not performed in v3.
 [evidence](PHASE3_EVIDENCE.md), [runtime](../pqc_model/runtime_v3.py) and
 [evaluator](../pqc_model/evaluate_v3.py) describe the implemented boundaries.
 The local bootstrap is pinned for Windows x64. Bound H/C capability probes and
-a preregistered six-case � eleven-configuration measurement completed across
+a preregistered six-case � eleven-configuration measurement completed across
 three TLS families. See the [results](PHASE3_RESULTS.md): one curl availability/
 connection-count prediction mismatch remains, so strict zero-mismatch acceptance
 is false. Deliberately narrowing wrappers account for the observed violations.
 `execution_v3.py` checks fault/capability execution separately from safety.
-Linux/container v3 acceptance and Phase 4 observer/repetition work remain open.
+Linux/container v3 acceptance remains open; Phase 4 local implementation and measurement status follow below.
 
 ## Phase 4 — independent observers and rigor
 
-**Proposed architecture:** preserve one evidence recording per execution and give
-identical evidence to each checker. Add independently written wire extraction
-using tshark or Scapy; test prior-art analyzers only when obtainable and compatible.
-Compare operation checking with per-connection checking both with and without
-request linkage. Controlled evidence removal measures which fields are necessary;
-mutation tests measure whether tests catch weakened classifiers. Neither exercise
-should silently convert missing evidence to PASS.
+**Implemented locally; full repeat campaign recorded.** Each execution retains
+one set of relay TLS bytes, fixture receipts and connection identifiers. Scapy
+2.6.1 independently decodes hello fields from those same streams. This is parser
+independence, not an independent network recording or proof of peer delivery.
+The linked and unlinked finite classifiers compare against the project assessor;
+its labels are a reference, not asserted independent ground truth.
 
 ```mermaid
 flowchart TB
-    accTitle: Proposed phase four observer architecture
-    accDescr: Repeated preregistered executions produce identical checker inputs. Observer comparisons, evidence ablation, classifier mutation and model mismatches inform the evidence specification.
-    prereg["Signed or tagged preregistration before full campaign"] --> runs["Matched sequences, 30 repetitions each and cost measurements"]
-    runs --> recording["Frozen wire, client, receipt and linkage evidence"]
-    recording --> operation["Operation-level checker"]
-    recording --> connection["Per-connection checker with and without linkage"]
-    recording --> independent["Independent wire checker and obtainable prior-art analyzers"]
-    operation --> analysis["False-safe, false-violation, inconclusive and mismatch analysis"]
-    connection --> analysis
-    independent --> analysis
-    probes["Evidence ablation and classifier mutation tests"] --> analysis
-    analysis --> specification["Minimal evidence specification, confidence intervals and cost"]
+    accTitle: Implemented phase four measurement and analysis architecture
+    accDescr: A local annotated preregistration tag binds the matrix and hashes. Loopback executions produce bounded relay streams and receipts. Independent decoding, finite comparisons, statistical analysis and separate posthoc checks consume retained evidence.
+    tag["Local annotated tag: manifest and source/runtime hashes"] --> driver["Repeat driver: 6 cases × 11 configurations × 30 attempts"]
+    driver --> fixture["Synthetic loopback TLS fixture and bounded fault relay"]
+    fixture --> raw["Durable raw streams, receipts, execution and fault records"]
+    raw --> reference["Project operation assessor: reference labels"]
+    raw --> scapy["Pinned Scapy hello/HRR/group decoder"]
+    scapy --> comparisons["Linked/unlinked comparisons and field ablations"]
+    reference --> comparisons
+    raw --> external["Original passive parser on derived synthetic pcap framing"]
+    comparisons --> report["Actual denominators, variability, Wilson intervals and mismatches"]
+    external --> report
+    raw --> posthoc["Separately dated posthoc eligibility baseline"]
+    mutants["Three real classifier source mutants and offline tests"] --> report
 ```
 
-This phase targets RQ2 and RQ4, with a short RQ3 control-cost analysis. It must report
-flake rates, confidence intervals, mutation kill rate and causes of model/reality
-mismatches. Deterministic fault triggers do not imply deterministic OS timing.
-The plan names the arXiv 2605.02978 analyzer and IEEE verifier as candidates;
-availability, input compatibility and actual execution remain unverified here.
-The current [v2 assessor](../pqc_model/evidence_v2.py) imports v1 witness helpers,
-so it does not satisfy this independence requirement. A timeline is justified
-only if a real measured violation exists.
+The seven-row pilot and 66-attempt suspended diagnostic remain separate from the
+completed 1,980-attempt campaign (11 invalid scenarios, 169 model-mismatch rows).
+See [measured results](PHASE4_RESULTS.md) for actual counts and limitations. The tag is local and unsigned; source publication excludes raw evidence and
+preregistration tags. Automatic idle sleep is temporarily prevented during the driver, without
+changing firewall, display, lock or persistent power settings.
+
+The accessible arXiv analyzer actually processed ten pilot connections offline.
+Its pcap headers, segmentation and timestamps were synthesized around exact TLS
+bytes; this is not reproduction of its paper's live experiments. The IEEE
+verifier remains unavailable. The original unlinked checker is conservative;
+a separately dated posthoc pilot analysis records that limitation without
+rewriting frozen predictions or outputs. Ablations measure these finite checkers,
+not globally minimal evidence or universal necessity of request linkage.
+
+See [status](PHASE4_STATUS.md), [observer boundaries](PHASE4_OBSERVER.md),
+[statistics and mutation](PHASE4_RIGOR.md), [prior art](PHASE4_PRIOR_ART.md) and
+[posthoc methodology](PHASE4_METHOD_LIMITS.md). Compatibility fallback false-block
+counts remain unmeasured by the strict-hybrid matrix. Phase 4 container execution
+and remote CI have not been verified. Seeded narrowing wrappers are controls,
+not discovered client vulnerabilities.
 
 ## Phase 5 — engineering quality
 
@@ -304,4 +317,4 @@ weaken policy. Expected labels and predictions are comparison inputs only.
 Bounded enumeration covers a declared model and depth, not all TLS behavior.
 The [current architecture](ARCHITECTURE.md) and linked phase status records remain
 the implementation references; Phase 3 describes locally measured configurations with a preserved prediction mismatch;
-diagrams for Phases 4–7 describe proposed work.
+Phase 4 distinguishes implemented components from pending measurements; Phases 5–7 describe proposed work.

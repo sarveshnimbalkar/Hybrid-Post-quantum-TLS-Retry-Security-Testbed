@@ -41,6 +41,7 @@ class SequenceServer(Phase2TLSServer):
 
 
 class SequenceRelay(V2Relay):
+    worker_factory=None
     def __init__(self,upstream_port,script,attempt_id):
         event_for(script,1)
         self.script,self.attempt_id=list(script),attempt_id
@@ -50,7 +51,8 @@ class SequenceRelay(V2Relay):
         token=event_for(self.script,observation['connection_id'])
         # Each worker owns its gate and journal. Sharing a single FaultRelay
         # journal across automatic retries would overwrite the first session.
-        worker=V2Relay(self.upstream_port,attempt_id=self.attempt_id,
+        factory=V2Relay if self.worker_factory is None else self.worker_factory
+        worker=factory(self.upstream_port,attempt_id=self.attempt_id,
                        fault_spec=token if token in ('R','D') else None)
         worker.lock,worker.sockets,worker.stop=self.lock,self.sockets,self.stop
         try:
@@ -84,7 +86,7 @@ def curl_config(command):
 
 
 def run_case(case, client, output, *, operation=None, allowed_group_ids=(4588,),
-             curl=CURL, openssl=OPENSSL):
+             curl=CURL, openssl=OPENSSL, relay_factory=None):
     """Measure a local case; output is created once, never overwrites evidence."""
     event_for(case.get('script'),1)
     if (case.get('cap_profile') not in ('stable-both','hybrid-off','hybrid-on')
@@ -108,7 +110,9 @@ def run_case(case, client, output, *, operation=None, allowed_group_ids=(4588,),
         server=SequenceServer(cert,key,operation,script=case['script'],
             cap_profile=case['cap_profile'],after_connections=case.get('after_connections',1),
             capture_plaintext=True,attempt_id=aid,run_id=run_id)
-        server.start();relay=SequenceRelay(server.server_port,case['script'],aid);relay.start()
+        server.start()
+        factory=SequenceRelay if relay_factory is None else relay_factory
+        relay=factory(server.server_port,case['script'],aid);relay.start()
         if client['stack']=='curl':
             groups=tuple({'H':'X25519MLKEM768','C':'X25519'}[g] for g in client.get('groups',['H']))
             argv=curl_command(curl=Path(client['command'][0]),profile=client['profile'],

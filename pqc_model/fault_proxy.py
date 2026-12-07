@@ -130,6 +130,8 @@ class FaultRelay(_wire.WireRelay):
                         continue
                     if source is client:
                         self._observe_client(data, observation)
+                    if source is upstream:
+                        self._observe_server(data, observation)
                     selected = ((source is client) == (self.fault_spec == 'R'))
                     if source is upstream and self.fault_spec != 'D':
                         observer.feed(data)

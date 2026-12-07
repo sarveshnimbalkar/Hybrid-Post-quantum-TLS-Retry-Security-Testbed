@@ -173,6 +173,9 @@ class WireRelay:
     def _observe_client(self, data, observation):
         """Optional diagnostic hook before forwarding client bytes."""
 
+    def _observe_server(self, data, observation):
+        """Optional diagnostic hook for relay-received server bytes."""
+
     def _finish_client(self, observation):
         """Optional diagnostic hook when a connection terminates."""
 
@@ -205,6 +208,7 @@ class WireRelay:
                     if source is client:
                         self._observe_client(data, observation)
                     if source is upstream:
+                        self._observe_server(data, observation)
                         observer.feed(data)
                     target.sendall(data)
         except (OSError, ValueError) as exc:
