@@ -1,140 +1,107 @@
-# Hybrid Post-Quantum TLS Retry Security Testbed
+<p align="center">
+  <img src="docs/assets/overview.svg" alt="TLS Retry Testbed: inject a failure, observe the retry, check the original security policy" width="100%">
+</p>
 
-A research tool for checking whether retries preserve an operation's original TLS
-key-exchange policy. It separates **safety**, **delivery** and **completion**, and
-retains disagreements between predictions and measured behavior.
+<h1 align="center">Hybrid Post-Quantum TLS Retry Testbed</h1>
 
-It uses synthetic markers, disposable test certificates and loopback services.
-Deliberately narrowing retry wrappers are positive controls, not discoveries of
-vulnerabilities in client defaults. Read the [limitations](limitations.md) before
-using results in a paper or comparing tools.
+<p align="center">
+  <strong>Does a failed connection change the security of the next attempt?</strong><br>
+  A local research tool for testing TLS retries, collecting evidence, and checking policy.
+</p>
 
-## One-command demonstration
+<p align="center">
+  <a href="docs/REPRODUCIBILITY.md">Run it</a> ·
+  <a href="docs/ARCHITECTURE.md">Understand it</a> ·
+  <a href="docs/RESULTS.md">Read the findings</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-On Linux with Docker Engine, the Compose plugin and Make installed:
+## Why this exists
+
+A request fails. Your application retries. Did that retry keep the original
+cryptographic requirements? Did the server already receive any of the request?
+
+This testbed makes selected failures repeatable, records what the client and
+server observed, and checks the resulting operation against its original policy.
+It is intended for researchers, students, and developers testing retry code.
+
+**The experiments use synthetic data and local servers.** The tool does not
+secure your browser or scan arbitrary Internet services.
+
+## Try it
+
+On **Linux**, install Docker Engine, the Compose plugin, Make, and Git. Then:
 
 ```sh
+git clone https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed.git
+cd Hybrid-Post-quantum-TLS-Retry-Security-Testbed
 make demo
 ```
 
-This builds the pinned toolchain and runs a small curl-based demonstration in a
-container with no external network, a read-only root filesystem and writable
-local evidence. Each invocation preserves a fresh directory under
-`artifacts/demo/`; open its `report.html`. Building the image requires downloads;
-the experiment itself uses loopback. See [reproduction](docs/REPRODUCIBILITY.md)
-and the [recorded container sample](examples/phase1-container/README.md).
+Open `artifacts/demo/<run-id>/report.html`. The first build downloads the
+toolchain; the experiment itself runs without external networking.
 
-```sh
-make test                         # core, archived legacy and posthoc strict suites
-make campaign BOUND=2 REPEATS=1    # bounded v1 campaign, not the full client matrix
-make clean                        # removes only named generated demo/campaign outputs
-```
+| I want to… | Command |
+| --- | --- |
+| Run the small curl demonstration | `make demo` |
+| Run all three strict test suites | `make test` |
+| Run a larger v1 campaign | `make campaign BOUND=2 REPEATS=1` |
 
-With an already compatible native TLS toolchain, use `make RUNNER=native demo`.
-The native Python interpreter must actually support the required TLS features;
-installing quality tools does not establish hybrid TLS capability.
+**Windows or native Linux?** Follow the [setup guide](docs/REPRODUCIBILITY.md#native-setup).
+Windows has an [all-in-one runner](scripts/run_all.ps1) for tests, a small curl
+campaign, and its result check. A TLS-capable toolchain is required.
 
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    spec["Bounded scenario + original operation policy"] --> predictions["Frozen predictions / tagged repeat plan"]
-    spec --> client["Selected curl, Go or SunJSSE configuration"]
-    client --> relay["Loopback fault relay"]
-    relay --> server["Local TLS server + plaintext-read capture"]
-    client --> records["Invocation, wire and server records"]
-    relay --> records
-    server --> records
-    records --> assess["Evidence validation + safety / delivery / completion"]
-    records --> observer["Independent Scapy parsing + finite baselines"]
-    predictions --> report["Comparison, variability, mismatches and limits"]
-    assess --> report
-    observer --> report
+    A["Define request + policy"] --> B["Run client through fault relay"]
+    B --> C["Capture connection + server receipt"]
+    C --> D["Check evidence against policy"]
+    D --> E["Save JSON + HTML report"]
 ```
 
-The default demo exercises the curl path. The separate real-client campaign
-measured eleven named configurations across OpenSSL-backed curl, Go and SunJSSE;
-it is not an unconstrained test of every library default. See the
-[system architecture](docs/ARCHITECTURE.md),
-[architecture of every phase](docs/PHASE_ARCHITECTURES.md) and
-[simple explanation](README_SIMPLE.md).
+The quick demo uses **curl**. Separate experiments cover selected **Go** and
+**Java / SunJSSE** configurations. Predictions are recorded before experiments;
+differences between predictions and measurements stay visible.
 
-## Research questions and evidence
+| Report label | How to read it |
+| --- | --- |
+| **PASS** | Evidence supports compliant receipt or verified zero receipt. The request may still have failed. |
+| **VIOLATION** | Corroborated receipt broke the declared policy. |
+| **INCONCLUSIVE** | The available evidence cannot support a definite verdict. |
 
-| Question | Experiment / implementation | What is currently supported |
-| --- | --- | --- |
-| RQ1: Which selected clients preserve policy after failure? | Six-case, eleven-configuration v3 matrix | [Measured client results](docs/PHASE3_RESULTS.md); narrowing wrappers remain controls |
-| RQ2: What evidence supports a delivery-policy verdict? | Independent parsing, linked/unlinked baselines and field ablations | [Phase 4 results](docs/PHASE4_RESULTS.md); globally minimal evidence and universal linkage necessity are not established |
-| RQ3: What do policy-preserving controls prevent, and at what cost? | Guarded configurations, completion and invocation durations | Observed control behavior; compatibility false blocks and causal guard overhead remain unmeasured |
-| RQ4: Where does the model disagree with execution? | Frozen predictions versus retained observations | [Mismatch diagnostics](docs/PHASE4_DIAGNOSTICS.md), including invalid scenarios and unknown causes |
+Some wrappers intentionally weaken their group selection to test detection.
+Those **seeded controls are not discoveries of vulnerabilities in library defaults**.
 
-The Phase 4 local repeat recorded 1,980 attempts, including 11 invalid fault
-scenarios, 120 reference inconclusives and 169 model-mismatch rows. These counts
-are preserved historical results, not promises for a rerun. Posthoc analyses are
-labelled separately. [The subsequent audit](docs/PHASE4_BUG_AUDIT.md) fixed parser
-and input-validation issues without changing outcomes in offline reassessment.
-Full raw evidence and local preregistration tags were not published.
+## What the experiments found
 
-## Repository map
+The recorded repeat study contains **1,980 attempts** across six selected cases
+and eleven configurations. It retained **11 invalid fault scenarios**,
+**120 reference inconclusives**, and **169 prediction-mismatch rows**.
+All 281 reference violations occurred in deliberately narrowing wrappers.
 
-- [`pqc_model/`](pqc_model/README.md): active model, policy, clients, loopback
-  fixtures, observers, assessors and regression tests; the active wire relay is
-  `pqc_model/wire.py`.
-- [`clients/`](clients/README.md): real Go and Java client configurations.
-- [`analysis/phase4/`](analysis/phase4/README.md): explicitly posthoc offline
-  eligibility comparison and completed-campaign checks.
-- [`archive/topic-selection/`](archive/topic-selection/README.md): retained pilots
-  and their legacy tests, separated from the active observer.
-- [`contrib/recovery/`](contrib/recovery/README.md): peripheral one-use consent
-  experiment, with compatibility imports and integrated tests retained.
-- [`docs/`](docs/ARCHITECTURE.md): architecture, reproduction, phase records and
-  [scenario-extension guide](docs/HOWTO_ADD_SCENARIO.md).
+These are historical measurements of a specific source and environment.
+Read [results and open questions](docs/RESULTS.md) for their meaning and limits.
 
-## Developer checks
+## Find your way around
 
-Use Python 3.11+ for the isolated quality environment:
+| Path | Purpose |
+| --- | --- |
+| [`pqc_model/`](pqc_model/README.md) | Runtime, models, evidence checks, reports, and core tests |
+| [`clients/`](clients/README.md) | Go and Java experiment clients |
+| [`docs/`](docs/README.md) | Setup, architecture, technical reference, and research records |
+| [`analysis/phase4/`](analysis/phase4/README.md) | Posthoc analysis of recorded campaigns |
+| [`examples/`](examples/README.md) | Selected recorded examples |
+| [`contrib/recovery/`](contrib/recovery/README.md) | Optional backup-approval experiment |
+| [`archive/`](archive/topic-selection/README.md) | Historical pilots; outside the active implementation |
 
-```sh
-python3 -m venv .venv-quality
-.venv-quality/bin/python -m pip install -r requirements-quality.txt
-make quality QUALITY_PYTHON=.venv-quality/bin/python
-```
+## Scope and contribution
 
-On Windows, the equivalent commands use `.venv-quality/Scripts/python.exe`:
-
-```powershell
-py -3.11 -m venv .venv-quality
-.venv-quality/Scripts/python.exe -m pip install -r requirements-quality.txt
-.venv-quality/Scripts/python.exe -m ruff check .
-.venv-quality/Scripts/python.exe -m ruff format --check .
-.venv-quality/Scripts/python.exe -m mypy
-```
-
-Ruff covers active core, scripts, analysis, contrib and deployment Python, excluding
-archived pilots and immutable data. Strict mypy currently covers **three public
-boundary modules**: operation identity, tool discovery and statistics. This is
-gradual adoption, not whole-project static verification. CI adds a separate
-quality job; local checks do not prove a remote job or new container build passed.
-Current phase evidence and test counts are centralized in
-[Phase 5 status](docs/PHASE5_STATUS.md); older phase counts describe their recorded
-snapshots and are not overwritten.
-
-## Limits, license and contribution
-
-The model is finite and selected scenarios run on loopback, not real Internet
-paths or middleboxes. Sessions are fresh: resumption, 0-RTT, pooling, redirects
-and terminating proxies are outside the measured scope. The fixtures use RSA
+This is a bounded research testbed. It does not establish universal TLS security,
+production readiness, or research novelty. Experiments use fresh sessions and RSA
 certificates; hybrid key exchange does not make authentication post-quantum.
-Wire parsing shares recorded bytes and does not establish independently
-captured ground truth. Timing is nondeterministic, and pins age.
+See the [limitations](limitations.md) before making claims from the results.
 
-Phase 4 container verification, approved compatibility fallback false-block
-measurement and the unavailable IEEE artifact comparison remain open. No claim
-of production readiness, exhaustive correctness, novelty or publication
-acceptance follows from passing tests. See [limitations](limitations.md) and
-[human research gates](docs/HUMAN_TODO.md).
-
-Original project code is [MIT licensed](LICENSE); retain third-party notices.
-[CITATION.cff](CITATION.cff) requests scholarly attribution without inventing a
-paper DOI or release. Read [CONTRIBUTING](CONTRIBUTING.md) and
-[SECURITY](SECURITY.md) before contributing or reporting sensitive findings.
+[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) ·
+[Security reports](SECURITY.md) · [Citation metadata](CITATION.cff)

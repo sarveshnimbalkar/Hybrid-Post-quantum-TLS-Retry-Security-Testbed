@@ -1,8 +1,8 @@
 # Contributing
 
 Contributions should make this research testbed easier to inspect and reproduce.
-Start with the [README](README.md), [working-model guide](pqc_model/README.md),
-[reproduction guide](docs/REPRODUCIBILITY.md) and [limitations](limitations.md).
+Start with the [README](README.md), [documentation index](docs/README.md),
+[setup guide](docs/REPRODUCIBILITY.md) and [limitations](limitations.md).
 For sensitive reports, follow [SECURITY.md](SECURITY.md).
 
 Use a focused branch and describe the problem, changed behavior, affected scope
@@ -19,6 +19,7 @@ Run from the repository root with a compatible local toolchain:
 ```sh
 python -B scripts/check_suite.py
 python -B scripts/check_suite.py --legacy
+python -B scripts/check_suite.py --analysis
 ```
 
 The strict suite gate rejects skips and empty suites. Some tests need the TLS
@@ -56,3 +57,48 @@ campaign artifacts, local executables, private keys, credentials or machine-loca
 paths as portable configuration. Small reviewed synthetic examples can document
 formats. Preserve third-party notices and attribution; the project's MIT license
 does not relicense third-party code or dependencies.
+
+## Formatting and types
+
+Use a separate Python 3.11+ environment for developer tools. It need not be the
+TLS-capable interpreter used for live experiments.
+
+```sh
+python3 -m venv .venv-quality
+.venv-quality/bin/python -m pip install -r requirements-quality.txt
+make quality QUALITY_PYTHON=.venv-quality/bin/python
+```
+
+On Windows, use `.venv-quality/Scripts/python.exe` and run:
+
+```powershell
+.venv-quality/Scripts/python.exe -m ruff check .
+.venv-quality/Scripts/python.exe -m ruff format --check .
+.venv-quality/Scripts/python.exe -m mypy
+```
+
+Ruff covers active Python code, excluding archives and immutable data. Strict
+mypy covers three boundary modules: operation identity, tool discovery, and
+statistics. This is gradual typing, not whole-project verification.
+
+## Documentation ownership
+
+Keep one primary home for each topic: [README](README.md) for orientation,
+[setup](docs/REPRODUCIBILITY.md) for commands,
+[architecture](docs/ARCHITECTURE.md) for component relationships,
+[reference](docs/REFERENCE.md) for detailed v1 contracts, and
+[results](docs/RESULTS.md) for findings. Link to the owning guide rather than
+adding another introductory README. Directory READMEs should explain their
+directory's purpose and link onward. Check paths and anchors when moving a guide.
+
+## Publication and evidence
+
+Published source includes tests, module documentation, synthetic fixtures,
+runner configuration, and selected historical verification records. Full
+generated campaigns, dependency downloads, local tools, private keys, and local
+preregistration tags are excluded unless explicitly selected for publication.
+The [recorded example](examples/README.md) identifies the retained sample.
+
+Historical paths and counts describe their original source and environment.
+They are not fresh results for the current checkout. Recreate disposable test
+certificates; do not reuse old fixture keys or install fixture trust globally.

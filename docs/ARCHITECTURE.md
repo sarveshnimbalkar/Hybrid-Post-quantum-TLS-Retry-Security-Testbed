@@ -39,7 +39,7 @@ invokes selected curl, Go and SunJSSE configurations, observes their actual TCP
 sessions, and binds server plaintext-read events to wire evidence. The v4 path
 retains bounded relay streams, applies independent Scapy parsing and finite
 comparison baselines, and reports repeat variability and model disagreements.
-The current [README diagram](../README.md#architecture) and
+The current [README diagram](../README.md#how-it-works) and
 [phase architecture guide](PHASE_ARCHITECTURES.md) distinguish these paths.
 
 Active relay code is `pqc_model/wire.py`. Legacy pilots/tests are archived under
