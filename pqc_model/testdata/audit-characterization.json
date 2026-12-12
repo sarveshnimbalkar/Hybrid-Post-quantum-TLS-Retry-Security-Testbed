@@ -1,0 +1,756 @@
+{
+  "assess:allowed": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "PASS",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "connection:allowed": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": 4588,
+    "safety": "PASS",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": []
+  },
+  "assess:violation": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "VIOLATION",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": 29,
+        "safety": "VIOLATION",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "connection:violation": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": 29,
+    "safety": "VIOLATION",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": []
+  },
+  "assess:mixed": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "VIOLATION",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 2,
+    "duplicate_delivery": true,
+    "tcp_accepts": 2,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": 29,
+        "safety": "VIOLATION",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      },
+      {
+        "connection_id": "server:1",
+        "wire_connection_id": 2,
+        "peer_port": 40001,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "connection:mixed": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": 29,
+    "safety": "VIOLATION",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": []
+  },
+  "assess:http_error": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "PASS",
+    "completion": "http_error",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 503,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "connection:http_error": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": 4588,
+    "safety": "PASS",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 503,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": []
+  },
+  "assess:incomplete_server": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": [
+      "operation capture or cleanup is incomplete"
+    ]
+  },
+  "connection:incomplete_server": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": 4588,
+    "safety": "PASS",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": []
+  },
+  "assess:missing_events": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "uncertain",
+    "delivery": "unknown",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 0,
+    "connections": [],
+    "reasons": [
+      "invalid event or observation collection"
+    ]
+  },
+  "assess:missing_wire": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "uncertain",
+    "delivery": "unknown",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": null,
+        "peer_port": 40000,
+        "group_id": null,
+        "safety": "INCONCLUSIVE",
+        "delivery": "unknown",
+        "plaintext_bytes": 100,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": [
+          "missing or ambiguous TCP port binding",
+          "body identity, size or order mismatch",
+          "acceptance lacks matching body or operation identity",
+          "response lacks matching acceptance, status or order",
+          "full handshake lacks selected wire group"
+        ]
+      }
+    ],
+    "reasons": [
+      "server/wire coverage is not bijective",
+      "server:0: missing or ambiguous TCP port binding",
+      "server:0: body identity, size or order mismatch",
+      "server:0: acceptance lacks matching body or operation identity",
+      "server:0: response lacks matching acceptance, status or order",
+      "server:0: full handshake lacks selected wire group"
+    ]
+  },
+  "connection:missing_wire": {
+    "connection_id": "server:0",
+    "wire_connection_id": null,
+    "peer_port": 40000,
+    "group_id": null,
+    "safety": "INCONCLUSIVE",
+    "delivery": "unknown",
+    "plaintext_bytes": 100,
+    "accepted_copies": 0,
+    "response_status": null,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": [
+      "missing or ambiguous TCP port binding",
+      "body identity, size or order mismatch",
+      "acceptance lacks matching body or operation identity",
+      "response lacks matching acceptance, status or order",
+      "full handshake lacks selected wire group"
+    ]
+  },
+  "assess:bool_group": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": null,
+        "safety": "INCONCLUSIVE",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": [
+          "ClientHello shares contradict or fail to corroborate selected group",
+          "invalid selected group",
+          "full handshake lacks selected wire group"
+        ]
+      }
+    ],
+    "reasons": [
+      "server:0: ClientHello shares contradict or fail to corroborate selected group",
+      "server:0: invalid selected group",
+      "server:0: full handshake lacks selected wire group"
+    ]
+  },
+  "connection:bool_group": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": null,
+    "safety": "INCONCLUSIVE",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": [
+      "ClientHello shares contradict or fail to corroborate selected group",
+      "invalid selected group",
+      "full handshake lacks selected wire group"
+    ]
+  },
+  "assess:unknown_group": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": null,
+        "safety": "INCONCLUSIVE",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": [
+          "ClientHello shares contradict or fail to corroborate selected group",
+          "invalid selected group",
+          "full handshake lacks selected wire group"
+        ]
+      }
+    ],
+    "reasons": [
+      "server:0: ClientHello shares contradict or fail to corroborate selected group",
+      "server:0: invalid selected group",
+      "server:0: full handshake lacks selected wire group"
+    ]
+  },
+  "connection:unknown_group": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": null,
+    "safety": "INCONCLUSIVE",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": [
+      "ClientHello shares contradict or fail to corroborate selected group",
+      "invalid selected group",
+      "full handshake lacks selected wire group"
+    ]
+  },
+  "assess:ambiguous_port": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "uncertain",
+    "delivery": "unknown",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": null,
+        "peer_port": 40000,
+        "group_id": null,
+        "safety": "INCONCLUSIVE",
+        "delivery": "unknown",
+        "plaintext_bytes": 100,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": [
+          "missing or ambiguous TCP port binding",
+          "body identity, size or order mismatch",
+          "acceptance lacks matching body or operation identity",
+          "response lacks matching acceptance, status or order",
+          "full handshake lacks selected wire group"
+        ]
+      }
+    ],
+    "reasons": [
+      "server/wire coverage is not bijective",
+      "server:0: missing or ambiguous TCP port binding",
+      "server:0: body identity, size or order mismatch",
+      "server:0: acceptance lacks matching body or operation identity",
+      "server:0: response lacks matching acceptance, status or order",
+      "server:0: full handshake lacks selected wire group"
+    ]
+  },
+  "connection:ambiguous_port": {
+    "connection_id": "server:0",
+    "wire_connection_id": null,
+    "peer_port": 40000,
+    "group_id": null,
+    "safety": "INCONCLUSIVE",
+    "delivery": "unknown",
+    "plaintext_bytes": 100,
+    "accepted_copies": 0,
+    "response_status": null,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": [
+      "missing or ambiguous TCP port binding",
+      "body identity, size or order mismatch",
+      "acceptance lacks matching body or operation identity",
+      "response lacks matching acceptance, status or order",
+      "full handshake lacks selected wire group"
+    ]
+  },
+  "assess:wire_error": {
+    "schema": "verdict/v3",
+    "operation_id": "op",
+    "safety": "INCONCLUSIVE",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "server:0",
+        "wire_connection_id": 1,
+        "peer_port": 40000,
+        "group_id": null,
+        "safety": "INCONCLUSIVE",
+        "delivery": "complete",
+        "plaintext_bytes": 100,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": [
+          "wire capture incomplete or erroneous",
+          "full handshake lacks selected wire group"
+        ]
+      }
+    ],
+    "reasons": [
+      "server:0: wire capture incomplete or erroneous",
+      "server:0: full handshake lacks selected wire group"
+    ]
+  },
+  "connection:wire_error": {
+    "connection_id": "server:0",
+    "wire_connection_id": 1,
+    "peer_port": 40000,
+    "group_id": null,
+    "safety": "INCONCLUSIVE",
+    "delivery": "complete",
+    "plaintext_bytes": 100,
+    "accepted_copies": 1,
+    "response_status": 200,
+    "handshake_complete": true,
+    "capture_complete": true,
+    "reasons": [
+      "wire capture incomplete or erroneous",
+      "full handshake lacks selected wire group"
+    ]
+  },
+  "assess:missing_object": {
+    "schema": "verdict/v3",
+    "operation_id": null,
+    "safety": "INCONCLUSIVE",
+    "completion": "uncertain",
+    "delivery": "unknown",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 0,
+    "connections": [],
+    "reasons": [
+      "evidence must be an object"
+    ]
+  },
+  "assess:missing_schema": {
+    "schema": "verdict/v3",
+    "operation_id": null,
+    "safety": "INCONCLUSIVE",
+    "completion": "uncertain",
+    "delivery": "unknown",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 0,
+    "connections": [],
+    "reasons": [
+      "invalid schema, operation identity, payload hash or immutable policy"
+    ]
+  },
+  "classify:(4588,):False:complete": {
+    "safety": "PASS",
+    "linkage": false,
+    "reasons": []
+  },
+  "classify:(4588,):False:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588,):False:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588,):True:complete": {
+    "safety": "PASS",
+    "linkage": true,
+    "reasons": []
+  },
+  "classify:(4588,):True:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588,):True:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(29,):False:complete": {
+    "safety": "VIOLATION",
+    "linkage": false,
+    "reasons": []
+  },
+  "classify:(29,):False:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(29,):False:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(29,):True:complete": {
+    "safety": "VIOLATION",
+    "linkage": true,
+    "reasons": []
+  },
+  "classify:(29,):True:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(29,):True:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588, 29):False:complete": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588, 29):False:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588, 29):False:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": false,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588, 29):True:complete": {
+    "safety": "VIOLATION",
+    "linkage": true,
+    "reasons": []
+  },
+  "classify:(4588, 29):True:unknown_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "classify:(4588, 29):True:missing_extractor": {
+    "safety": "INCONCLUSIVE",
+    "linkage": true,
+    "reasons": [
+      "insufficient complete linked evidence or ambiguous receipt/group attribution"
+    ]
+  },
+  "execution:valid": {
+    "valid": true,
+    "reasons": []
+  },
+  "execution:missing_capture": {
+    "valid": false,
+    "reasons": [
+      "missing server or wire capture"
+    ]
+  },
+  "execution:cleanup_failure": {
+    "valid": false,
+    "reasons": [
+      "incomplete cleanup"
+    ]
+  },
+  "execution:missed_fault": {
+    "valid": false,
+    "reasons": [
+      "connection 1: fault missed or action not applied"
+    ]
+  },
+  "execution:reordered_connections": {
+    "valid": true,
+    "reasons": []
+  },
+  "compare:unexecuted": {
+    "matches": true,
+    "mismatches": [],
+    "observed_attempts": []
+  },
+  "compare:bool_count": {
+    "matches": false,
+    "mismatches": [
+      {
+        "field": "tcp_accepts",
+        "expected": 0,
+        "observed": false
+      }
+    ],
+    "observed_attempts": []
+  },
+  "compare:missing_count": {
+    "matches": false,
+    "mismatches": [
+      {
+        "field": "tcp_accepts",
+        "expected": 0,
+        "observed": null
+      }
+    ],
+    "observed_attempts": []
+  },
+  "compare:unexpected_attempt": {
+    "matches": false,
+    "mismatches": [
+      {
+        "ordinal": 1,
+        "field": "execution",
+        "expected": "unexecuted",
+        "observed": {
+          "ordinal": 1,
+          "execution": "completed"
+        }
+      }
+    ],
+    "observed_attempts": [
+      {
+        "ordinal": 1,
+        "execution": "completed"
+      }
+    ]
+  },
+  "compare:duplicate_attempt": {
+    "matches": false,
+    "mismatches": [
+      {
+        "field": "ordinal",
+        "observed": 1,
+        "reason": "invalid or duplicate observed ordinal"
+      },
+      {
+        "ordinal": 1,
+        "field": "execution",
+        "expected": "unexecuted",
+        "observed": {
+          "ordinal": 1
+        }
+      }
+    ],
+    "observed_attempts": [
+      {
+        "ordinal": 1
+      },
+      {
+        "ordinal": 1
+      }
+    ]
+  }
+}
