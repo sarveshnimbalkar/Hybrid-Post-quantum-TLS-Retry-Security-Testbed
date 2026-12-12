@@ -2,12 +2,14 @@
 
 import argparse
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 CLASSIFIERS = ("pqc_model/evidence_v3.py", "pqc_model/compare_v4.py")
 
 
-def check(report, threshold=90):
+def check(report: Mapping[str, Any], threshold: int = 90) -> list[str]:
     failures = []
     files = {name.replace("\\", "/"): value for name, value in report["files"].items()}
     for name in CLASSIFIERS:
@@ -29,7 +31,7 @@ def check(report, threshold=90):
     return failures
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path, help="JSON from python -m coverage json")
     args = parser.parse_args()
