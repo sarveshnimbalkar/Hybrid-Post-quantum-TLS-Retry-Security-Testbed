@@ -263,23 +263,26 @@ after the final Phase 5 bug audit; raw evidence and release tags remain separate
 
 ## Phase 6 — paper
 
-**Proposed architecture:** the paper consumes verified artifacts; it must not
-create experimental facts. Combine the formal operation-level property, scenario
-definitions, real-client matrix, observer comparisons, cost and mismatch records.
-Related-work cells require full-text evidence. Human review of inaccessible IEEE
-material remains a gate, and novelty remains provisional until that review.
+**Implemented local draft, human review pending:** the paper consumes frozen
+artifacts through hash-checked offline reporting utilities. Formal definitions,
+selected live results, observer comparisons and mismatch records feed a draft
+with exact claim bindings. Machine checks do not establish scientific truth.
+Related-work cells require full-text evidence; unavailable IEEE material and
+human source verification remain gates. Novelty remains provisional.
 
 ```mermaid
 flowchart TB
-    accTitle: Proposed phase six paper evidence architecture
-    accDescr: Formal definitions and measured artifacts feed a conditional paper. Full-text related work and human review constrain claims before publication preparation.
-    formal["Formal property and bounded scenario definitions"] --> draft["Six-to-eight-page draft and artifact appendix"]
-    results["Verified client, evidence, cost and mismatch artifacts"] --> draft
+    accTitle: Local phase six paper evidence architecture
+    accDescr: Frozen artifacts feed hash-checked offline displays and a draft with claim bindings. Human verification and declarations remain open before any submission.
+    formal["Formal property and bounded scenario definitions"] --> draft["Short-paper draft and artifact appendix"]
+    results["Frozen client evidence, cost and mismatch artifacts"] --> offline["Hash-checked offline CSVs, displays and provenance"]
+    offline --> draft
     texts["Full-text related-work evidence"] --> overlap["Overlap table and provisional novelty assessment"]
     human["Human review of unavailable full text and artifacts"] --> overlap
     overlap --> draft
     draft --> claims["Claim-to-evidence review, limitations and negative results"]
     claims --> figures["Data-backed figures, ethics and artifact references"]
+    figures --> gate["Human source verification, declarations and venue review: OPEN"]
 ```
 
 RQ2 is the planned headline, RQ1/RQ4 support it, and RQ3 is a short control section.
@@ -287,7 +290,8 @@ The formal rule, bounded generator, measured cross-stack map, evidence analysis
 and reusable benchmark are conditional contributions. The guard, a seeded bypass
 and a new vulnerability are not automatically contributions. Unavailable full-text
 cells must remain `UNVERIFIED - needs human`; producing a draft does not establish
-novelty, acceptance or publication.
+novelty, acceptance or publication. See the [paper guide](../paper/README.md),
+[Phase 6 status](PHASE6_STATUS.md) and [research gates](GATE_TODO.md).
 
 ## Phase 7 — impact
 
@@ -322,4 +326,4 @@ weaken policy. Expected labels and predictions are comparison inputs only.
 Bounded enumeration covers a declared model and depth, not all TLS behavior.
 The [current architecture](ARCHITECTURE.md) and linked phase status records remain
 the implementation references; Phase 3 describes locally measured configurations with a preserved prediction mismatch;
-Phase 4 distinguishes implemented components from pending measurements; Phase 5 records local engineering work; Phases 6–7 describe proposed work.
+Phase 4 distinguishes implemented components from pending measurements; Phase 5 records local engineering work; Phase 6 records a local paper draft with human gates; Phase 7 remains proposed.

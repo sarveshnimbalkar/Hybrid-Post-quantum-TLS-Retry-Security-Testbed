@@ -11,6 +11,28 @@ from . import mutation_v4 as mutation
 
 
 class MutationV4Tests(unittest.TestCase):
+    def test_mutation_copies_source_without_generated_runs_or_test_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repository = root / "repository"
+            package = repository / "pqc_model"
+            runs = package / "runs"
+            runs.mkdir(parents=True)
+            (runs / "disposable-key.pem").write_text("synthetic marker, not a key")
+            (package / "evidence_v3.py").write_text("# synthetic classifier source\n")
+            (repository / "scripts").mkdir()
+            (repository / "scripts" / "check_suite.py").write_text("# synthetic gate\n")
+
+            def inspect_copy(path, timeout):
+                self.assertTrue((path / "pqc_model" / "evidence_v3.py").is_file())
+                self.assertTrue((path / "scripts" / "check_suite.py").is_file())
+                self.assertFalse((path / "pqc_model" / "runs").exists())
+                return dict(status="invalid", returncode=1, stdout="", stderr="synthetic gate")
+
+            with patch.object(mutation, "_execute", side_effect=inspect_copy):
+                report = mutation.run_mutations(repository, root / "output")
+            self.assertEqual(report["mutants"], [])
+
     def test_three_mutants_compile_and_change_actual_classifier(self):
         self.assertTrue(hasattr(mutation, "mutate_source"))
         source = (Path(__file__).parent / "evidence_v3.py").read_text()

@@ -1,0 +1,88 @@
+{
+  "evidence_id": "E001",
+  "selection": "first valid original reset/go-narrow VIOLATION row in saved results order",
+  "repeat": 0,
+  "operation_id": "6f2437fb25bd47d795b34d290c71ce4f",
+  "source_path": "artifacts/phase4-n30/runs/00-reset-go-narrow-2f3e460c/evidence.json",
+  "source_sha256": "415ba9bd2e5bfa561911d9303bb37cae7b2c244d5c4f60f68f81c4f038b94eaf",
+  "results_path": "artifacts/phase4-n30/results.json",
+  "results_sha256": "b0d520eef45ce071724361a60d3745d850a118f6a835aa4ddf9d217eafbefd85",
+  "binding_path": "artifacts/phase4-n30/runs/00-reset-go-narrow-2f3e460c/repeat-binding.json",
+  "binding_sha256": "15916c2ddd65bbe94aa0c24031cb87efa3ce1cecca4f7289af1e9e71adb686d7",
+  "manifest_canonical_sha256": "e31fe25f0d955423608a2655e428d2f5a818cbb15804030643092d1990f00aa0",
+  "code_path": "analysis/phase6/figure_data.py",
+  "code_sha256": "016e30b56b7b2a7fc6e4b10472c0557f3977b3db921da14b438cad528564fb12",
+  "origin_monotonic_ns": 13548430333900,
+  "time_scope": "server_capture.events monotonic_ns; offset_ns = monotonic_ns minus first tcp_accept; offset_ms = offset_ns / 1000000; fault journal times are raw fixture monotonic_ns, not packet timestamps",
+  "scenario_validation": {
+    "valid": true,
+    "reasons": []
+  },
+  "faults": [
+    {
+      "attempt_id": "6f2437fb25bd47d795b34d290c71ce4f:1",
+      "connection_id": 1,
+      "token": "R",
+      "direction": "client_to_server",
+      "trigger_index": 1,
+      "trigger_seen": true,
+      "action_applied": true,
+      "held_bytes": 1446,
+      "forwarded_trigger_bytes": 0,
+      "monotonic_ns": 13548434503100,
+      "error": null
+    }
+  ],
+  "reset_outcomes": [
+    [
+      {
+        "side": "client",
+        "linger_set": true,
+        "close_returned": true,
+        "error": null
+      },
+      {
+        "side": "upstream",
+        "linger_set": true,
+        "close_returned": true,
+        "error": null
+      }
+    ]
+  ],
+  "allowed_group_ids": [
+    4588
+  ],
+  "connections": [
+    {
+      "connection_id": "05dc0c8b512841699a210e6c52e59037/6f2437fb25bd47d795b34d290c71ce4f:1/server:1",
+      "wire_connection_id": 1,
+      "peer_port": 64797,
+      "group_id": null,
+      "group": null,
+      "relay_boundary": "relay_received_before_fault_forwarding",
+      "plaintext_bytes": 0,
+      "accepted_copies": 0,
+      "response_status": null,
+      "handshake_complete": false,
+      "safety": "PASS"
+    },
+    {
+      "connection_id": "05dc0c8b512841699a210e6c52e59037/6f2437fb25bd47d795b34d290c71ce4f:1/server:2",
+      "wire_connection_id": 2,
+      "peer_port": 64799,
+      "group_id": 29,
+      "group": "X25519",
+      "relay_boundary": "relay_received_before_fault_forwarding",
+      "plaintext_bytes": 312,
+      "accepted_copies": 1,
+      "response_status": 200,
+      "handshake_complete": true,
+      "safety": "VIOLATION"
+    }
+  ],
+  "accepted_copies": 1,
+  "interpretation": "seeded positive control in explicit application wrapper; not native automatic retry or a newly discovered attack",
+  "boundary": "relay_received_before_fault_forwarding; relay ServerHello observation does not prove delivery to client",
+  "reviewer": "agent preview inspection; accountable human review pending",
+  "matplotlib": "3.10.8"
+}
