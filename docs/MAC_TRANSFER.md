@@ -2,8 +2,16 @@
 
 The transfer branch is `transfer/mac-2026-12-14`. It preserves the exact paused
 audit work and local paper/reporting drafts. It is a work-in-progress snapshot,
-not a passing release. `main` contains the seven previously committed audit
+not a complete audit release. `main` contains the seven previously committed audit
 improvements through `18f5a58`.
+
+The original transfer ZIP preserves the earlier paused checkpoint. The two
+unfinished regressions in that snapshot are now fixed on this branch. After
+verifying and extracting that ZIP, update from inside its `project/` directory:
+
+```sh
+git pull --ff-only origin transfer/mac-2026-12-14
+```
 
 ## Start from the transfer ZIP
 
@@ -59,7 +67,8 @@ the Go/Java study needs separately validated toolchains on another platform.
 ## Resume the paused audit
 
 Read [the checkpoint](AUDIT_RESUME.md) before running the complete suite or
-applying candidates. Two new regression tests are intentionally still RED.
+applying candidates. The two originally RED regression tests are now fixed;
+use the branch update above when starting from the original ZIP.
 The full post-refactor golden verification was interrupted and must be rerun:
 
 ```sh

@@ -1,0 +1,50 @@
+test_mutation_copies_source_without_generated_runs_or_test_keys (pqc_model.test_mutation_v4.MutationV4Tests.test_mutation_copies_source_without_generated_runs_or_test_keys) ... FAIL
+test_normal_execution_enters_original_path_without_touching_artifacts (pqc_model.test_verifier_optimization.VerifierOptimizationTests.test_normal_execution_enters_original_path_without_touching_artifacts) ... ok
+test_optimized_execution_rejected_before_any_acquisition_path_access (pqc_model.test_verifier_optimization.VerifierOptimizationTests.test_optimized_execution_rejected_before_any_acquisition_path_access) ... ERROR
+
+======================================================================
+ERROR: test_optimized_execution_rejected_before_any_acquisition_path_access (pqc_model.test_verifier_optimization.VerifierOptimizationTests.test_optimized_execution_rejected_before_any_acquisition_path_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_verifier_optimization.py", line 31, in test_optimized_execution_rejected_before_any_acquisition_path_access
+    namespace["main"]()
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\analysis\phase4\verify_completed.py", line 21, in main
+    root = Path("artifacts/phase4-n30").resolve()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1183, in _execute_mock_call
+    raise effect
+pqc_model.test_verifier_optimization.OriginalPathReached
+
+======================================================================
+FAIL: test_mutation_copies_source_without_generated_runs_or_test_keys (pqc_model.test_mutation_v4.MutationV4Tests.test_mutation_copies_source_without_generated_runs_or_test_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_mutation_v4.py", line 33, in test_mutation_copies_source_without_generated_runs_or_test_keys
+    report = mutation.run_mutations(repository, root / "output")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\mutation_v4.py", line 117, in run_mutations
+    baseline = _execute(root, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\unittest\mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Sarvesh\Desktop\WINTER PROJECT 1\.publish-code\pqc_model\test_mutation_v4.py", line 29, in inspect_copy
+    self.assertFalse((path / "pqc_model" / "runs").exists())
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.326s
+
+FAILED (failures=1, errors=1)
