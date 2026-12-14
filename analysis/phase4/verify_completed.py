@@ -18,6 +18,10 @@ from pqc_model.repeat_v4 import (
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError(
+            "Completed-campaign verification requires assertions; run without -O or -OO."
+        )
     root = Path("artifacts/phase4-n30").resolve()
     manifest = json.loads((root / "manifest.json").read_text())
     assert source_fingerprints(manifest["clients"]) == manifest["source_sha256"]
