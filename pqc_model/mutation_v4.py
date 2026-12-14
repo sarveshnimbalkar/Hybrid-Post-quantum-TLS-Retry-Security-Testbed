@@ -112,7 +112,8 @@ def run_mutations(repository, output, timeout=20):
             shutil.copytree(
                 repository / folder,
                 root / folder,
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+                # Generated runs contain disposable keys, not mutation-test inputs.
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "runs"),
             )
         baseline = _execute(root, timeout)
         report["baseline"] = baseline
