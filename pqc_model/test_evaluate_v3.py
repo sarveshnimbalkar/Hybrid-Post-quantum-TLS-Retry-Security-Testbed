@@ -74,7 +74,8 @@ class EvaluateV3Tests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 m.write_json(Path("progress.json"), {})
             self.assertEqual(write.call_count, 6)
-        with (
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with (  # noqa: SIM117
             patch.object(m, "_WINDOWS", False),
             patch.object(m, "_write_json_once", side_effect=error),
             patch.object(m.time, "sleep"),
@@ -268,14 +269,18 @@ class EvaluateV3Tests(unittest.TestCase):
                 state = {"ran": False}
 
                 def measure(*args, **kwargs):
-                    state["ran"] = True
-                    if mutation == "manifest":
-                        path.write_text("changed during campaign")
+                    # Callback completes within this iteration before captured variables change.
+                    state["ran"] = True  # noqa: B023
+                    # Callback completes within this iteration before captured variables change.
+                    if mutation == "manifest":  # noqa: B023
+                        # Callback completes within this iteration before captured variables change.
+                        path.write_text("changed during campaign")  # noqa: B023
                     return {"verdict": {"safety": "PASS"}}
 
                 def fingerprints(*args):
                     return (
-                        {} if state["ran"] and mutation == "source" else manifest["source_sha256"]
+                        # Callback completes within this iteration before captured variables change.
+                        {} if state["ran"] and mutation == "source" else manifest["source_sha256"]  # noqa: B023
                     )
 
                 with (
