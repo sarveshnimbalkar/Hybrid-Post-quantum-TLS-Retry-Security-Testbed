@@ -75,10 +75,12 @@ def hypothesis(case, client):
         cap = case["cap_profile"]
         classical = (cap == "hybrid-off" and switched) or (cap == "hybrid-on" and not switched)
         token = event_for(case["script"], ordinal)
-        failure = token == "R" or (classical and group == "H") or token == "D"
+        # Scenario tokens describe synthetic faults, not credentials.
+        failure = token == "R" or (classical and group == "H") or token == "D"  # noqa: S105
         if not failure:
             copies += 1
-            if token != "5":
+            # Scenario tokens describe synthetic faults, not credentials.
+            if token != "5":  # noqa: S105
                 completion = "completed"
                 break
             any503 = True
@@ -417,10 +419,16 @@ def evaluate(manifest_path, output):
     rel = path.relative_to(root).as_posix()
     # A file hash alone cannot establish preregistration. Require actual local
     # Git history containing these exact bytes before the first measurement.
-    commit = subprocess.check_output(
-        ["git", "log", "-1", "--format=%H", "--", rel], cwd=root, text=True
+    # Run local Git for repository binding checks with arguments and no shell.
+    commit = subprocess.check_output(  # noqa: S603
+        # Git is an intentional PATH dependency; arguments run without a shell.
+        # Git is an intentional PATH dependency; arguments run without a shell.
+        ["git", "log", "-1", "--format=%H", "--", rel],  # noqa: S607
+        cwd=root,
+        text=True,  # noqa: S607
     ).strip()
-    if not commit or subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=root) != raw:
+    # Run local Git for repository binding checks with arguments and no shell. Git is an intentional PATH dependency; arguments run without a shell.
+    if not commit or subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=root) != raw:  # noqa: S603, S607
         raise ValueError("predictions must be locally committed before executing")
     fingerprints = source_fingerprints(manifest["clients"])
     if fingerprints != manifest["source_sha256"]:
