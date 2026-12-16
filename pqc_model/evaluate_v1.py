@@ -18,7 +18,8 @@ from .policy import canonical_hash, make_policy
 from .report_v1 import compare_expected, compare_observers, render_report
 
 
-def compare_execution(prediction, bundle):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def compare_execution(prediction, bundle):  # noqa: C901
     """A matching safety label cannot hide a missed trigger or wrong path."""
     # Coverage cannot be established by structurally inconsistent evidence,
     # even when its controller labels and final group match the prediction.
