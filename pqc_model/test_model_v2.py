@@ -14,7 +14,8 @@ class V2Tests(unittest.TestCase):
 
         for bound, counts in [(1, (48, 48, 0)), (2, (432, 344, 88)), (3, (3504, 2168, 1336))]:
             self.assertEqual(
-                enumeration_counts(bound), dict(zip(("raw", "kept", "pruned"), counts))
+                enumeration_counts(bound),
+                dict(zip(("raw", "kept", "pruned"), counts, strict=False)),
             )
         cases = enumerate_cases(3)
         self.assertEqual(
