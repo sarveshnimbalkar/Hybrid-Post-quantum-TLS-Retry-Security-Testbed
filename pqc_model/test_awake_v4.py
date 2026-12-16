@@ -9,7 +9,8 @@ class AwakeV4Tests(unittest.TestCase):
     def test_request_is_restored_even_when_measurement_raises(self):
         m = importlib.import_module("pqc_model.awake_v4")
         api = Mock(return_value=1)
-        with patch.object(m, "_windows_api", return_value=api), patch.object(m, "_WINDOWS", True):
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with patch.object(m, "_windows_api", return_value=api), patch.object(m, "_WINDOWS", True):  # noqa: SIM117
             with self.assertRaisesRegex(RuntimeError, "measurement"):
                 with m.keep_awake():
                     raise RuntimeError("measurement")
@@ -18,7 +19,8 @@ class AwakeV4Tests(unittest.TestCase):
     def test_failed_request_stops_before_measurement(self):
         m = importlib.import_module("pqc_model.awake_v4")
         api = Mock(return_value=0)
-        with patch.object(m, "_windows_api", return_value=api), patch.object(m, "_WINDOWS", True):
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with patch.object(m, "_windows_api", return_value=api), patch.object(m, "_WINDOWS", True):  # noqa: SIM117
             with self.assertRaises(OSError):
                 with m.keep_awake():
                     self.fail("measurement started without requested idle-sleep protection")
