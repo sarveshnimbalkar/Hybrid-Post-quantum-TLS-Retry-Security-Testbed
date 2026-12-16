@@ -29,7 +29,8 @@ class GateTests(unittest.TestCase):
                         "import unittest\nclass Control(unittest.TestCase):\n"
                         "    def test_control(self):\n        " + body + "\n"
                     )
-                    result = subprocess.run(
+                    # Run this interpreter on the source-controlled suite gate without a shell.
+                    result = subprocess.run(  # noqa: S603
                         [sys.executable, "-B", str(runner), "--analysis"],
                         capture_output=True,
                         text=True,
@@ -85,7 +86,8 @@ class GateTests(unittest.TestCase):
                         "import unittest\nclass Control(unittest.TestCase):\n"
                         "    def test_control(self):\n        " + body + "\n"
                     )
-                    result = subprocess.run(
+                    # Run this interpreter on the source-controlled suite gate without a shell.
+                    result = subprocess.run(  # noqa: S603
                         [sys.executable, "-B", str(runner), "--legacy"],
                         capture_output=True,
                         text=True,
