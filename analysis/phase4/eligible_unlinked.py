@@ -10,7 +10,8 @@ def _number(value, low=0, high=2**63 - 1):
     return type(value) is int and low <= value <= high
 
 
-def classify(envelope, parsed):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def classify(envelope, parsed):  # noqa: C901
     """Return the posthoc unlinked outcome under fresh TLS 1.3/no-0RTT scope."""
     result = dict(
         safety="INCONCLUSIVE",
