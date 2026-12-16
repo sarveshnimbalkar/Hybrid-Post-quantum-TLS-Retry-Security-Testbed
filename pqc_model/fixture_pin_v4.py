@@ -85,7 +85,8 @@ def fixture_fingerprints():
 def fixture_versions():
     paths = _actual_paths()
     command = [str(paths["openssl"].resolve(strict=True)), "version", "-a"]
-    completed = subprocess.run(command, capture_output=True, text=True, timeout=15, check=True)
+    # Run the strictly resolved local OpenSSL path with fixed arguments and no shell.
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=15, check=True)  # noqa: S603
     return dict(
         python=sys.version,
         python_implementation=sys.implementation.name,
