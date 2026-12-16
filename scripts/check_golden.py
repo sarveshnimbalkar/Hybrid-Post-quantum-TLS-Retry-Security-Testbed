@@ -9,22 +9,23 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis/phase4"))
 
 
-def digest(value):
+def digest(value: Any) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def read_json(path):
+def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def contained(root, relative):
+def contained(root: Path, relative: Any) -> Path:
     if not isinstance(relative, str) or not relative:
         raise ValueError("missing relative evidence path")
     target = (root / relative).resolve()
@@ -33,13 +34,13 @@ def contained(root, relative):
     return target
 
 
-def equal(actual, expected, label):
+def equal(actual: Any, expected: Any, label: str) -> None:
     # Compare serialized values: bool and int must not compare equal here.
     if digest(actual) != digest(expected):
         raise ValueError("reassessment differs: " + label)
 
 
-def artifacts(run_root):
+def artifacts(run_root: Path) -> int:
     manifest = read_json(run_root / "artifacts.json")
     if type(manifest) is not dict or not {"evidence.json", "case.json"} <= set(manifest):
         raise ValueError("missing artifact hash map")
@@ -50,7 +51,7 @@ def artifacts(run_root):
     return len(manifest)
 
 
-def reassess(root, count, *, phase4=False):
+def reassess(root: Path, count: int, *, phase4: bool = False) -> dict[str, Any]:
     from pqc_model.evidence_v3 import assess
     from pqc_model.execution_v3 import validate_execution
 
@@ -58,6 +59,9 @@ def reassess(root, count, *, phase4=False):
     rows = read_json(root / "results.json")
     if type(rows) is not list or len(rows) != count:
         raise ValueError(f"expected {count} completed campaign rows")
+    outputs: list[dict[str, Any]]
+    inputs: list[str]
+    identities: set[tuple[Any, Any, Any]]
     outputs, inputs, identities = [], [], set()
     artifact_count = 0
     if phase4:
@@ -99,10 +103,10 @@ def reassess(root, count, *, phase4=False):
     )
 
 
-def collect(phase3, phase4):
-    from analyze_completed import analyze
+def collect(phase3: Path, phase4: Path) -> dict[str, Any]:
+    from analyze_completed import analyze  # type: ignore[import-not-found]
 
-    report = dict(
+    report: dict[str, Any] = dict(
         schema="offline-golden-invariants/v1",
         phase3=reassess(phase3, 66),
         phase4=reassess(phase4, 1980, phase4=True),
@@ -117,7 +121,7 @@ def collect(phase3, phase4):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--phase3", type=Path, default=ROOT / "docs/phase3-verification/campaign-final"
