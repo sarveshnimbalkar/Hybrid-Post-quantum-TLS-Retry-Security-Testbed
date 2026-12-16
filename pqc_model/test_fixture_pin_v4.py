@@ -24,7 +24,8 @@ class FixturePinTests(unittest.TestCase):
             self.assertNotIn(str(library.resolve()), removed)
 
     def test_required_module_missing_is_error(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with tempfile.TemporaryDirectory() as directory:  # noqa: SIM117
             with self.assertRaises(FileNotFoundError):
                 collect_fingerprints([Path(directory) / "_ssl.pyd"], [], windows=True)
 
