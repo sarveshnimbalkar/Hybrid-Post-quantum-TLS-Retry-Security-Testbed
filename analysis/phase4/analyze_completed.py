@@ -43,7 +43,7 @@ def _subset(rows):
     observed = [r.get("observed") if isinstance(r.get("observed"), dict) else {} for r in originals]
     pairs = [
         (o.get("safety"), r["posthoc"].get("safety"))
-        for o, r in zip(observed, rows)
+        for o, r in zip(observed, rows, strict=False)
         if _label(o.get("safety"))
         and isinstance(r.get("posthoc"), dict)
         and _label(r["posthoc"].get("safety"))
