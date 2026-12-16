@@ -16,7 +16,8 @@ class VerifierOptimizationTests(unittest.TestCase):
         namespace = {"__name__": "verifier_guard_test", "__file__": str(source)}
         # The verifier prepends its project root during import; isolate that side effect.
         with mock.patch.object(sys, "path", list(sys.path)):
-            exec(
+            # Execute only source-controlled verifier code to test its optimization guard.
+            exec(  # noqa: S102
                 compile(
                     source.read_text(encoding="utf-8"), str(source), "exec", optimize=optimization
                 ),
