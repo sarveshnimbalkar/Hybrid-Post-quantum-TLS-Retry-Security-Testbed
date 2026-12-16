@@ -110,6 +110,33 @@ def observed_outputs():
 
 
 class AuditCharacterizationTests(unittest.TestCase):
+    def test_linked_positive_witness_survives_incomplete_capture(self):
+        for section in ("server_capture", "wire"):
+            with self.subTest(section=section):
+                case = envelope((29,))
+                case[section]["complete"] = False
+                parsed = [dict(connection_id=1, status="observed", selected_group=29, errors=[])]
+                self.assertEqual(
+                    compare_v4.classify(case, parsed, linkage=True),
+                    dict(safety="VIOLATION", linkage=True, reasons=[]),
+                )
+
+    def test_malformed_later_connection_retains_frozen_exception_result(self):
+        case = envelope((29, 4588))
+        case["server_capture"]["events"][-1]["details"] = None
+        parsed = [
+            dict(connection_id=i + 1, status="observed", selected_group=g, errors=[])
+            for i, g in enumerate((29, 4588))
+        ]
+        self.assertEqual(
+            compare_v4.classify(case, parsed, linkage=True),
+            dict(
+                safety="INCONCLUSIVE",
+                linkage=True,
+                reasons=["invalid evidence: 'NoneType' object has no attribute 'get'"],
+            ),
+        )
+
     def test_frozen_complete_outputs_and_reason_order(self):
         expected = json.loads(
             (Path(__file__).parent / "testdata" / "audit-characterization.json").read_text(
