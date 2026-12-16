@@ -19,7 +19,8 @@ class CompletedAnalysisTests(unittest.TestCase):
 
     def test_malformed_cell_identity_is_explicitly_rejected(self):
         for field in ("case_id", "configuration"):
-            with self.subTest(field=field):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with self.subTest(field=field):  # noqa: SIM117
                 with self.assertRaisesRegex(ValueError, "case_id|configuration"):
                     summarize([dict(original={field: []}, posthoc=None)])
 
