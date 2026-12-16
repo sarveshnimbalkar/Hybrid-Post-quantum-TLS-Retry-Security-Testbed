@@ -1,0 +1,21 @@
+services:
+  phase3:
+    image: pqc-testbed:phase3-linux-arm64
+    build:
+      context: .
+      dockerfile: Dockerfile.phase3-linux-arm64
+      additional_contexts:
+        toolchains: "${PQC_LINUX_TOOLCHAINS:-../../.setup/linux-arm64-downloads}"
+    user: "${PQC_RUN_UID:-1000}:${PQC_RUN_GID:-1000}"
+    environment:
+      PQC_CONTAINER_METADATA: /workspace/artifacts/phase3-linux/container-image.json
+      PYTHONDONTWRITEBYTECODE: "1"
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - .:/workspace:ro
+      - ./artifacts:/workspace/artifacts
