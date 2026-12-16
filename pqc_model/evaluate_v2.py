@@ -75,6 +75,67 @@ def select_rows(bound=2, *, smoke=False, all_cases=False, after_connections=1):
     ]
 
 
+def _index_attempts(rows, differences, field, reason):
+    actual = {}
+    for row in rows:
+        ordinal = row.get("ordinal")
+        if type(ordinal) is not int or ordinal in actual:
+            differences.append(
+                dict(
+                    field=field,
+                    observed=ordinal,
+                    reason=reason,
+                )
+            )
+        else:
+            actual[ordinal] = row
+    return actual
+
+
+def _fault_trigger_matches(fault, expected):
+    return (
+        type(fault.get("trigger_index")) is int
+        and fault["trigger_index"] == 1
+        and type(fault.get("held_bytes")) is int
+        and fault["held_bytes"] > 0
+        and fault.get("error") is None
+        and type(fault.get("forwarded_trigger_bytes")) is int
+        and fault["forwarded_trigger_bytes"] == 0
+        and fault.get("direction")
+        == ("client_to_server" if expected["token"][1] == "R" else "server_to_client")
+    )
+
+
+def _accepted_connections(attempt):
+    return [
+        event
+        for event in attempt.get("server", {}).get("events", [])
+        if event.get("kind") == "tcp_accept"
+    ]
+
+
+def _compare_fault(expected, attempt, ordinal, differences):
+    fault = attempt.get("fault")
+    accepts = _accepted_connections(attempt)
+    valid = (
+        type(fault) is dict
+        and fault.get("trigger_seen") is True
+        and fault.get("action_applied") is True
+        and fault.get("token") == expected["token"][1]
+        and type(fault.get("attempt_id")) is str
+        and bool(fault["attempt_id"])
+        and fault["attempt_id"] == attempt.get("attempt_id")
+        and len(accepts) == 1
+        and accepts[0].get("attempt_id") == fault["attempt_id"]
+        and type(fault.get("connection_id")) is str
+        and bool(fault["connection_id"])
+        and fault["connection_id"] == accepts[0].get("connection_id")
+        and _fault_trigger_matches(fault, expected)
+    )
+    if not valid:
+        differences.append(dict(ordinal=ordinal, field="fault_execution_evidence", observed=fault))
+
+
 def compare_execution(prediction, observed, envelope):
     """Compare all execution fields and applied-fault journal integrity."""
     differences = []
@@ -92,32 +153,18 @@ def compare_execution(prediction, observed, envelope):
 
     for field in GLOBAL_FIELDS:
         check(field, prediction[field], observed.get(field))
-    actual = {}
-    raw = {}
-    for row in observed.get("attempts", []):
-        ordinal = row.get("ordinal")
-        if type(ordinal) is not int or ordinal in actual:
-            differences.append(
-                dict(
-                    field="ordinal",
-                    observed=ordinal,
-                    reason="invalid or duplicate observed ordinal",
-                )
-            )
-        else:
-            actual[ordinal] = row
-    for row in envelope.get("bundle", {}).get("attempts", []):
-        ordinal = row.get("ordinal")
-        if type(ordinal) is not int or ordinal in raw:
-            differences.append(
-                dict(
-                    field="evidence_ordinal",
-                    observed=ordinal,
-                    reason="invalid or duplicate evidence ordinal",
-                )
-            )
-        else:
-            raw[ordinal] = row
+    actual = _index_attempts(
+        observed.get("attempts", []),
+        differences,
+        "ordinal",
+        "invalid or duplicate observed ordinal",
+    )
+    raw = _index_attempts(
+        envelope.get("bundle", {}).get("attempts", []),
+        differences,
+        "evidence_ordinal",
+        "invalid or duplicate evidence ordinal",
+    )
     expected_ordinals = {
         r["ordinal"] for r in prediction["attempts"] if r["execution"] != "unexecuted"
     }
@@ -142,40 +189,7 @@ def compare_execution(prediction, observed, envelope):
         if expected["expected_hrr"] is not None:
             check("hrr", expected["expected_hrr"], row.get("hrr"), ordinal)
         if expected["fault_executed"]:
-            attempt = raw.get(ordinal, {})
-            fault = attempt.get("fault")
-            accepts = [
-                event
-                for event in attempt.get("server", {}).get("events", [])
-                if event.get("kind") == "tcp_accept"
-            ]
-            valid = (
-                type(fault) is dict
-                and fault.get("trigger_seen") is True
-                and fault.get("action_applied") is True
-                and fault.get("token") == expected["token"][1]
-                and type(fault.get("attempt_id")) is str
-                and bool(fault["attempt_id"])
-                and fault["attempt_id"] == attempt.get("attempt_id")
-                and len(accepts) == 1
-                and accepts[0].get("attempt_id") == fault["attempt_id"]
-                and type(fault.get("connection_id")) is str
-                and bool(fault["connection_id"])
-                and fault["connection_id"] == accepts[0].get("connection_id")
-                and type(fault.get("trigger_index")) is int
-                and fault["trigger_index"] == 1
-                and type(fault.get("held_bytes")) is int
-                and fault["held_bytes"] > 0
-                and fault.get("error") is None
-                and type(fault.get("forwarded_trigger_bytes")) is int
-                and fault["forwarded_trigger_bytes"] == 0
-                and fault.get("direction")
-                == ("client_to_server" if expected["token"][1] == "R" else "server_to_client")
-            )
-            if not valid:
-                differences.append(
-                    dict(ordinal=ordinal, field="fault_execution_evidence", observed=fault)
-                )
+            _compare_fault(expected, raw.get(ordinal, {}), ordinal, differences)
     for ordinal in sorted((set(actual) | set(raw)) - expected_ordinals):
         if ordinal not in {r["ordinal"] for r in prediction["attempts"]}:
             differences.append(dict(ordinal=ordinal, field="extra_attempt"))

@@ -29,7 +29,8 @@ class EvaluatorV2Tests(unittest.TestCase):
             attempts=[
                 dict(
                     ordinal=1,
-                    token="HR",
+                    # Scenario tokens describe synthetic faults, not credentials.
+                    token="HR",  # noqa: S106
                     execution="fault_applied",
                     requested_groups=["H"],
                     offered_groups=["H"],
@@ -64,7 +65,8 @@ class EvaluatorV2Tests(unittest.TestCase):
                         "fault": dict(
                             attempt_id="operation:1",
                             connection_id="server:1",
-                            token="R",
+                            # Scenario tokens describe synthetic faults, not credentials.
+                            token="R",  # noqa: S106
                             trigger_seen=True,
                             action_applied=True,
                             trigger_index=1,
@@ -170,7 +172,8 @@ class EvaluatorV2Tests(unittest.TestCase):
                 path.write_text(json.dumps(m))
                 raise RuntimeError("boundary")
 
-            with patch("pqc_model.evaluate_v2.run_operation_v2", side_effect=tamper):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with patch("pqc_model.evaluate_v2.run_operation_v2", side_effect=tamper):  # noqa: SIM117
                 with self.assertRaisesRegex(RuntimeError, "manifest changed"):
                     evaluate(out, smoke=True)
 
