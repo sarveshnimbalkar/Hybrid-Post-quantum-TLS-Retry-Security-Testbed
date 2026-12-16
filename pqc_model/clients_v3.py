@@ -13,12 +13,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 PROFILES = ("curl-default-retries", "curl-retry", "curl-retry-all-errors")
 GROUPS = ("X25519MLKEM768", "X25519")
 
 
-def _absolute_path(value):
+def _absolute_path(value: object) -> str:
     if (
         not isinstance(value, Path)
         or not value.is_absolute()
@@ -28,7 +29,16 @@ def _absolute_path(value):
     return str(value)
 
 
-def curl_command(*, curl, profile, port, ca, operation_id, payload, groups):
+def curl_command(
+    *,
+    curl: Path,
+    profile: str,
+    port: int,
+    ca: Path,
+    operation_id: str,
+    payload: bytes,
+    groups: tuple[str, ...],
+) -> list[str]:
     """Build a proposed argv; do not execute or assert observed client behavior.
 
     The default profile leaves curl's retry setting untouched. All profiles
@@ -94,7 +104,7 @@ def curl_command(*, curl, profile, port, ca, operation_id, payload, groups):
     return command
 
 
-def inventory():
+def inventory() -> dict[str, Any]:
     """Run only fixed version queries; store bounded diagnostic text.
 
     PATH selection is recorded rather than silently replacing an unsuitable
@@ -108,10 +118,10 @@ def inventory():
         ("java", ["-version"]),
         ("node", ["--version"]),
     )
-    rows = []
+    rows: list[dict[str, Any]] = []
     for name, arguments in queries:
         executable = shutil.which(name)
-        row = dict(
+        row: dict[str, Any] = dict(
             tool=name,
             executable=executable,
             state="missing",
@@ -142,7 +152,7 @@ def inventory():
     )
 
 
-def main():
+def main() -> None:
     argparse.ArgumentParser(description=__doc__).parse_args()
     print(json.dumps(inventory(), indent=2))
 
