@@ -24,41 +24,57 @@ def main():
         )
     root = Path("artifacts/phase4-n30").resolve()
     manifest = json.loads((root / "manifest.json").read_text())
-    assert source_fingerprints(manifest["clients"]) == manifest["source_sha256"]
-    assert dependency_fingerprints() == manifest["scapy_sha256"]
-    assert fixture_fingerprints() == manifest["fixture_sha256"]
-    assert json.loads(Path("pqc_model/testdata/v4/prereg-n30.json").read_text()) == manifest
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert source_fingerprints(manifest["clients"]) == manifest["source_sha256"]  # noqa: S101
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert dependency_fingerprints() == manifest["scapy_sha256"]  # noqa: S101
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert fixture_fingerprints() == manifest["fixture_sha256"]  # noqa: S101
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert json.loads(Path("pqc_model/testdata/v4/prereg-n30.json").read_text()) == manifest  # noqa: S101
     print("Source, runtime, dependency and manifest pins verified.", flush=True)
     # The population is already complete. Reject incompleteness before invoking
     # recovery, whose interruption path would otherwise persist unknown rows.
-    assert len(list((root / "rows").glob("*.json"))) == len(manifest["tasks"]) == 1980
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert len(list((root / "rows").glob("*.json"))) == len(manifest["tasks"]) == 1980  # noqa: S101
     saved = _recover_rows(root, manifest["tasks"], manifest)
     rows = json.loads((root / "results.json").read_text())
-    assert rows == [saved[i] for i in sorted(saved)]
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert rows == [saved[i] for i in sorted(saved)]  # noqa: S101
     print("All saved evidence bindings and result rows verified.", flush=True)
     summary = json.loads((root / "summary.json").read_text())
     # JSON object keys are strings, including integer outcome categories.
     # Normalize the recomputation through its actual serialization contract.
     recomputed = json.loads(json.dumps(summarize(rows, manifest["repeats"])))
-    assert all(summary[k] == value for k, value in recomputed.items())
-    assert summary["manifest_sha256"] == canonical_hash(manifest)
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert all(summary[k] == value for k, value in recomputed.items())  # noqa: S101
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert summary["manifest_sha256"] == canonical_hash(manifest)  # noqa: S101
     tag = summary["preregistration_tag"]
-    assert (
-        subprocess.check_output(["git", "cat-file", "-t", "refs/tags/" + tag], text=True).strip()
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert (  # noqa: S101
+        # Run local Git for repository binding checks with arguments and no shell. Git is an intentional PATH dependency; arguments run without a shell.
+        subprocess.check_output(["git", "cat-file", "-t", "refs/tags/" + tag], text=True).strip()  # noqa: S603, S607
         == "tag"
     )
-    assert (
-        subprocess.check_output(["git", "rev-parse", tag + "^{commit}"], text=True).strip()
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert (  # noqa: S101
+        # Run local Git for repository binding checks with arguments and no shell. Git is an intentional PATH dependency; arguments run without a shell.
+        subprocess.check_output(["git", "rev-parse", tag + "^{commit}"], text=True).strip()  # noqa: S603, S607
         == summary["preregistration_commit"]
     )
-    assert (
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert (  # noqa: S101
         json.loads(
-            subprocess.check_output(["git", "show", tag + ":pqc_model/testdata/v4/prereg-n30.json"])
+            # Run local Git for repository binding checks with arguments and no shell. Git is an intentional PATH dependency; arguments run without a shell.
+            subprocess.check_output(["git", "show", tag + ":pqc_model/testdata/v4/prereg-n30.json"])  # noqa: S603, S607
         )
         == manifest
     )
-    assert len({(r["case_id"], r["configuration"]) for r in rows}) == 66
-    assert all(s["attempted"] == 30 and s["statistics"]["n"] == 30 for s in summary["series"])
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert len({(r["case_id"], r["configuration"]) for r in rows}) == 66  # noqa: S101
+    # The entry guard rejects optimized Python before these verification assertions.
+    assert all(s["attempted"] == 30 and s["statistics"]["n"] == 30 for s in summary["series"])  # noqa: S101
     report = dict(
         verified=True,
         rows=len(rows),
