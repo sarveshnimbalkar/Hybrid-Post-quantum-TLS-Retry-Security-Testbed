@@ -222,7 +222,8 @@ def generate(root, out, plots=True):
                 "Posthoc eligible (not preregistered)",
             ]
             maximum = max(item["count"] for table in tables.values() for item in table)
-            for ax, (name, table), title in zip(axes, tables.items(), titles):
+            # Keep the descriptive table-name binding in this plotting-only iteration.
+            for ax, (name, table), title in zip(axes, tables.items(), titles, strict=False):  # noqa: B007
                 matrix = [
                     [
                         next(
