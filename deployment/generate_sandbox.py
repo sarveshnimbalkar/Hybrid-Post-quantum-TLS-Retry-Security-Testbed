@@ -22,9 +22,10 @@ def main(argv=None):
     for host in hosts:
         if not host.is_dir():
             parser.error(f"host directory does not exist: {host}")
-    tree = ET.parse(Path(__file__).with_name("research-offline.wsb"))
+    # Parse only the fixed source-controlled sibling Sandbox template.
+    tree = ET.parse(Path(__file__).with_name("research-offline.wsb"))  # noqa: S314
     mappings = ET.SubElement(tree.getroot(), "MappedFolders")
-    for host, guest in zip(hosts, (r"C:\ResearchSource", r"C:\ResearchTools")):
+    for host, guest in zip(hosts, (r"C:\ResearchSource", r"C:\ResearchTools"), strict=False):
         mapping = ET.SubElement(mappings, "MappedFolder")
         ET.SubElement(mapping, "HostFolder").text = str(host)
         ET.SubElement(mapping, "SandboxFolder").text = guest
