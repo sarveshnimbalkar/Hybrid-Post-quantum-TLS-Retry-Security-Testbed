@@ -75,7 +75,8 @@ class RepeatV4Tests(unittest.TestCase):
         self.assertTrue(
             callable(getattr(m, "_collect_results", None)), "cancellation guard missing"
         )
-        with patch.object(m, "as_completed", side_effect=KeyboardInterrupt):
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with patch.object(m, "as_completed", side_effect=KeyboardInterrupt):  # noqa: SIM117
             with self.assertRaises(KeyboardInterrupt):
                 m._collect_results(futures, {}, Path("."), {})
         for future in futures:
@@ -180,7 +181,8 @@ class RepeatV4Tests(unittest.TestCase):
                 row = m._execute(0, task, {}, output)
             self.assertIn("worker failed", row["error"])
             self.assertNotIn("observed", row)
-            with patch.object(m, "write_json", side_effect=OSError("disk failed")):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with patch.object(m, "write_json", side_effect=OSError("disk failed")):  # noqa: SIM117
                 with self.assertRaisesRegex(OSError, "disk failed"):
                     m._execute(1, task, {}, output)
 
@@ -228,7 +230,8 @@ class RepeatV4Tests(unittest.TestCase):
             m.write_json(run / "artifacts.json", artifacts)
             row = m._bind_measurement(row, manifest, output)
             m.write_json(output / "rows" / "0000.json", row)
-            with patch("pqc_model.evidence_v3.assess", return_value={"safety": "VIOLATION"}):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with patch("pqc_model.evidence_v3.assess", return_value={"safety": "VIOLATION"}):  # noqa: SIM117
                 with self.assertRaisesRegex(ValueError, "verdict"):
                     m._recover_rows(output, tasks, manifest)
 
@@ -277,7 +280,8 @@ class RepeatV4Tests(unittest.TestCase):
         self.assertTrue(callable(getattr(m, "_driver_lock", None)), "single driver guard missing")
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
-            with m._driver_lock(output):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with m._driver_lock(output):  # noqa: SIM117
                 with self.assertRaisesRegex(RuntimeError, "active campaign driver"):
                     with m._driver_lock(output):
                         self.fail("second driver entered")
