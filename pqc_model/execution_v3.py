@@ -6,42 +6,189 @@ Historical envelopes without actual capability events remain unverified.
 """
 
 
-def validate_execution(envelope, case):
-    """Return scenario eligibility and reasons without changing the evidence."""
-    reasons = []
+def _integer(value, low=0, high=None):
+    return type(value) is int and value >= low and (high is None or value <= high)
 
-    def require(condition, reason):
-        if not condition:
-            reasons.append(reason)
 
-    def integer(value, low=0, high=None):
-        return type(value) is int and value >= low and (high is None or value <= high)
-
-    if type(envelope) is not dict or type(case) is not dict:
-        return dict(valid=False, reasons=["malformed envelope or case"])
-    script = case.get("script")
-    profile, threshold = case.get("cap_profile"), case.get("after_connections", 1)
-    if (
+def _valid_case(script, profile, threshold):
+    return not (
         type(script) is not list
         or not 1 <= len(script) <= 3
         or any(type(t) is not str or t not in ("S", "R", "D", "5") for t in script)
         or profile not in ("stable-both", "hybrid-off", "hybrid-on")
-        or not integer(threshold, 1)
-    ):
-        return dict(valid=False, reasons=["invalid execution case"])
-    capture, wire = envelope.get("server_capture"), envelope.get("wire")
-    caps = envelope.get("capability_events")
-    if type(capture) is not dict or type(wire) is not dict:
-        return dict(valid=False, reasons=["missing server or wire capture"])
-    events, observations = capture.get("events"), wire.get("observations")
-    if (
+        or not _integer(threshold, 1)
+    )
+
+
+def _valid_collections(events, observations, caps):
+    return not (
         type(events) is not list
         or any(type(e) is not dict for e in events)
         or type(observations) is not list
         or any(type(o) is not dict for o in observations)
         or type(caps) is not list
         or any(type(c) is not dict for c in caps)
-    ):
+    )
+
+
+def _connection_identity(
+    observation, accepted, expected_attempt, server_ids, peer_ports, require, label
+):
+    details = accepted.get("details")
+    details = details if type(details) is dict else {}
+    port, cid, aid = (
+        details.get("peer_port"),
+        accepted.get("connection_id"),
+        accepted.get("attempt_id"),
+    )
+    require(
+        type(cid) is str and bool(cid) and cid not in server_ids,
+        label + "invalid server connection ID",
+    )
+    if type(cid) is str:
+        server_ids.add(cid)
+    require(
+        _integer(port, 1, 65535) and port not in peer_ports,
+        label + "invalid or repeated server peer port",
+    )
+    if _integer(port, 1, 65535):
+        peer_ports.add(port)
+    require(
+        _integer(observation.get("upstream_local_port"), 1, 65535)
+        and observation.get("upstream_local_port") == port,
+        label + "server peer order mismatch",
+    )
+    require(
+        expected_attempt is not None and aid == expected_attempt,
+        label + "server attempt mismatch",
+    )
+    require(observation.get("relay_closed") is True, label + "relay capture not closed")
+    return cid, aid
+
+
+def _responses(events, cid, token, require, label):
+    if token in ("S", "5"):
+        responses = [
+            e
+            for e in events
+            if e.get("connection_id") == cid and e.get("kind") == "response_written"
+        ]
+        for response in responses:
+            response_details = response.get("details")
+            status = response_details.get("status") if type(response_details) is dict else None
+            require(
+                type(status) is int and status == (503 if token == "5" else 200),  # noqa: S105 - scenario token, not a credential
+                label + "script response status mismatch",
+            )
+
+
+def _fault_identity(fault, observation, aid, token, require, label):
+    require(fault.get("token") == token, label + "fault token mismatch")
+    direction = "client_to_server" if token == "R" else "server_to_client"  # noqa: S105 - scenario token
+    require(fault.get("direction") == direction, label + "fault direction mismatch")
+    require(
+        _integer(fault.get("connection_id"), 1)
+        and fault.get("connection_id") == observation["connection_id"],
+        label + "fault ordinal mismatch",
+    )
+    require(fault.get("attempt_id") == aid, label + "fault attempt mismatch")
+    require(
+        type(fault.get("trigger_index")) is int and fault["trigger_index"] == 1,
+        label + "invalid fault trigger index",
+    )
+
+
+def _fault_action(fault, require, label):
+    require(
+        fault.get("trigger_seen") is True and fault.get("action_applied") is True,
+        label + "fault missed or action not applied",
+    )
+    require(_integer(fault.get("held_bytes"), 1), label + "fault held no trigger bytes")
+    require(
+        type(fault.get("forwarded_trigger_bytes")) is int and fault["forwarded_trigger_bytes"] == 0,
+        label + "trigger forwarding not zero",
+    )
+    require(
+        "error" in fault and fault["error"] is None,
+        label + "fault error or missing error field",
+    )
+
+
+def _fault(observation, aid, token, require, label):
+    fault = observation.get("fault")
+    if token not in ("R", "D"):
+        require(
+            "fault" in observation and fault is None,
+            label + "unexpected or missing fault journal",
+        )
+    elif type(fault) is not dict:
+        require(False, label + "missing fault journal")
+    else:
+        _fault_identity(fault, observation, aid, token, require, label)
+        _fault_action(fault, require, label)
+
+
+def _reset(observation, token, require, label):
+    if token == "R":  # noqa: S105 - scenario token, not a credential
+        resets = observation.get("reset_outcomes")
+        good = type(resets) is list and len(resets) == 2 and all(type(r) is dict for r in resets)
+        if good:
+            good = sorted(str(r.get("side")) for r in resets) == ["client", "upstream"] and all(
+                r.get("linger_set") is True
+                and r.get("close_returned") is True
+                and "error" in r
+                and r["error"] is None
+                for r in resets
+            )
+        require(good, label + "abortive close not verified on both sockets")
+
+
+def _capability(cap, ordinal, aid, profile, threshold, listener, require, label):
+    require(
+        _integer(cap.get("accept_index"), 1) and cap["accept_index"] == ordinal,
+        label + "capability accept ordinal mismatch",
+    )
+    require(cap.get("attempt_id") == aid, label + "capability attempt mismatch")
+    classical = (profile == "hybrid-off" and ordinal > threshold) or (
+        profile == "hybrid-on" and ordinal <= threshold
+    )
+    require(
+        cap.get("server_mode") == ("classical" if classical else "both"),
+        label + "server capability schedule mismatch",
+    )
+    listener_port = cap.get("listener_port")
+    require(_integer(listener_port, 1, 65535), label + "invalid capability listener port")
+    if listener is None:
+        listener = listener_port
+    require(listener_port == listener, label + "capability listener changed")
+    return listener
+
+
+def _expected_attempt(envelope):
+    attempt = envelope.get("operation_id")
+    return attempt + ":1" if type(attempt) is str and attempt else None
+
+
+def validate_execution(envelope, case):
+    """Return scenario eligibility and ordered reasons without changing evidence."""
+    reasons = []
+
+    def require(condition, reason):
+        if not condition:
+            reasons.append(reason)
+
+    if type(envelope) is not dict or type(case) is not dict:
+        return dict(valid=False, reasons=["malformed envelope or case"])
+    script = case.get("script")
+    profile, threshold = case.get("cap_profile"), case.get("after_connections", 1)
+    if not _valid_case(script, profile, threshold):
+        return dict(valid=False, reasons=["invalid execution case"])
+    capture, wire = envelope.get("server_capture"), envelope.get("wire")
+    caps = envelope.get("capability_events")
+    if type(capture) is not dict or type(wire) is not dict:
+        return dict(valid=False, reasons=["missing server or wire capture"])
+    events, observations = capture.get("events"), wire.get("observations")
+    if not _valid_collections(events, observations, caps):
         return dict(
             valid=False,
             reasons=["missing or malformed execution observations or capability events"],
@@ -54,7 +201,7 @@ def validate_execution(envelope, case):
     require(
         len(accepts) == len(observations) == len(caps), "connection or capability count mismatch"
     )
-    if any(not integer(o.get("connection_id"), 1) for o in observations):
+    if any(not _integer(o.get("connection_id"), 1) for o in observations):
         return dict(valid=False, reasons=reasons + ["invalid wire ordinal"])
     observations = sorted(observations, key=lambda o: o["connection_id"])
     require(
@@ -63,121 +210,18 @@ def validate_execution(envelope, case):
     )
     server_ids, peer_ports = set(), set()
     listener = None
-    expected_attempt = envelope.get("operation_id")
-    expected_attempt = (
-        expected_attempt + ":1" if type(expected_attempt) is str and expected_attempt else None
-    )
-    for ordinal, (observation, accepted, cap) in enumerate(zip(observations, accepts, caps), 1):
+    expected_attempt = _expected_attempt(envelope)
+    for ordinal, (observation, accepted, cap) in enumerate(
+        zip(observations, accepts, caps, strict=False), 1
+    ):
         label = f"connection {ordinal}: "
-        details = accepted.get("details")
-        details = details if type(details) is dict else {}
-        port, cid, aid = (
-            details.get("peer_port"),
-            accepted.get("connection_id"),
-            accepted.get("attempt_id"),
+        cid, aid = _connection_identity(
+            observation, accepted, expected_attempt, server_ids, peer_ports, require, label
         )
-        require(
-            type(cid) is str and bool(cid) and cid not in server_ids,
-            label + "invalid server connection ID",
-        )
-        if type(cid) is str:
-            server_ids.add(cid)
-        require(
-            integer(port, 1, 65535) and port not in peer_ports,
-            label + "invalid or repeated server peer port",
-        )
-        if integer(port, 1, 65535):
-            peer_ports.add(port)
-        require(
-            integer(observation.get("upstream_local_port"), 1, 65535)
-            and observation.get("upstream_local_port") == port,
-            label + "server peer order mismatch",
-        )
-        require(
-            expected_attempt is not None and aid == expected_attempt,
-            label + "server attempt mismatch",
-        )
-        require(observation.get("relay_closed") is True, label + "relay capture not closed")
         token = script[ordinal - 1] if ordinal <= len(script) else "S"
         require(observation.get("script_event") == token, label + "script event mismatch")
-        if token in ("S", "5"):
-            responses = [
-                e
-                for e in events
-                if e.get("connection_id") == cid and e.get("kind") == "response_written"
-            ]
-            for response in responses:
-                response_details = response.get("details")
-                status = response_details.get("status") if type(response_details) is dict else None
-                require(
-                    type(status) is int and status == (503 if token == "5" else 200),
-                    label + "script response status mismatch",
-                )
-        fault = observation.get("fault")
-        if token not in ("R", "D"):
-            require(
-                "fault" in observation and fault is None,
-                label + "unexpected or missing fault journal",
-            )
-        elif type(fault) is not dict:
-            require(False, label + "missing fault journal")
-        else:
-            require(fault.get("token") == token, label + "fault token mismatch")
-            direction = "client_to_server" if token == "R" else "server_to_client"
-            require(fault.get("direction") == direction, label + "fault direction mismatch")
-            require(
-                integer(fault.get("connection_id"), 1)
-                and fault.get("connection_id") == observation["connection_id"],
-                label + "fault ordinal mismatch",
-            )
-            require(fault.get("attempt_id") == aid, label + "fault attempt mismatch")
-            require(
-                type(fault.get("trigger_index")) is int and fault["trigger_index"] == 1,
-                label + "invalid fault trigger index",
-            )
-            require(
-                fault.get("trigger_seen") is True and fault.get("action_applied") is True,
-                label + "fault missed or action not applied",
-            )
-            require(integer(fault.get("held_bytes"), 1), label + "fault held no trigger bytes")
-            require(
-                type(fault.get("forwarded_trigger_bytes")) is int
-                and fault["forwarded_trigger_bytes"] == 0,
-                label + "trigger forwarding not zero",
-            )
-            require(
-                "error" in fault and fault["error"] is None,
-                label + "fault error or missing error field",
-            )
-        if token == "R":
-            resets = observation.get("reset_outcomes")
-            good = (
-                type(resets) is list and len(resets) == 2 and all(type(r) is dict for r in resets)
-            )
-            if good:
-                good = sorted(str(r.get("side")) for r in resets) == ["client", "upstream"] and all(
-                    r.get("linger_set") is True
-                    and r.get("close_returned") is True
-                    and "error" in r
-                    and r["error"] is None
-                    for r in resets
-                )
-            require(good, label + "abortive close not verified on both sockets")
-        require(
-            integer(cap.get("accept_index"), 1) and cap["accept_index"] == ordinal,
-            label + "capability accept ordinal mismatch",
-        )
-        require(cap.get("attempt_id") == aid, label + "capability attempt mismatch")
-        classical = (profile == "hybrid-off" and ordinal > threshold) or (
-            profile == "hybrid-on" and ordinal <= threshold
-        )
-        require(
-            cap.get("server_mode") == ("classical" if classical else "both"),
-            label + "server capability schedule mismatch",
-        )
-        listener_port = cap.get("listener_port")
-        require(integer(listener_port, 1, 65535), label + "invalid capability listener port")
-        if listener is None:
-            listener = listener_port
-        require(listener_port == listener, label + "capability listener changed")
+        _responses(events, cid, token, require, label)
+        _fault(observation, aid, token, require, label)
+        _reset(observation, token, require, label)
+        listener = _capability(cap, ordinal, aid, profile, threshold, listener, require, label)
     return dict(valid=not reasons, reasons=reasons)

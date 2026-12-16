@@ -24,7 +24,8 @@ def fixture(script=("R", "D", "S"), profile="hybrid-off"):
                 attempt_id="op:1",
                 connection_id=i,
                 token=token,
-                direction="client_to_server" if token == "R" else "server_to_client",
+                # Scenario tokens describe synthetic faults, not credentials.
+                direction="client_to_server" if token == "R" else "server_to_client",  # noqa: S105
                 trigger_index=1,
                 trigger_seen=True,
                 action_applied=True,
@@ -37,7 +38,8 @@ def fixture(script=("R", "D", "S"), profile="hybrid-off"):
                 dict(side=s, linger_set=True, close_returned=True, error=None)
                 for s in ("client", "upstream")
             ]
-            if token == "R"
+            # Scenario tokens describe synthetic faults, not credentials.
+            if token == "R"  # noqa: S105
             else []
         )
         observations.append(
