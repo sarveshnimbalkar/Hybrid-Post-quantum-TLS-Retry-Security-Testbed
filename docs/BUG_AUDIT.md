@@ -1,5 +1,23 @@
 # Code audit, 2026-12-12
 
+## Current working-model checkpoint — 16 December 2026
+
+The historical triage below is retained. Expanded Ruff and eight-module strict
+typing now pass; 405 pinned-container tests and 26 offline audit tests pass with
+zero skips. Full golden hashes remain identical. See the
+[current record](working-model-2026-12-16/README.md) for scope and module commits.
+
+| ID / status | File:range | Severity | Reproduction | Fix commit | Test / record | Verdict impact |
+| --- | --- | --- | --- | --- | --- | --- |
+| D03 proposal, not applied | compare_v4.py:98-123,272-296 | Medium, malformed-input attribution | Reorder handshake/read while retaining old sequence values | None, exact behavior requested | audit-mac-2026-12-14/malformed_evidence_probe.py | Would change synthetic VIOLATION to INCONCLUSIVE; saved rows unchanged in prior probe |
+| D04 proposal, not applied | compare_v4.py:148-157 | Medium, zero-receipt evidence | Zero reads with capture_started=False can still PASS | None, exact behavior requested | Same retained probe; no active changed-verdict expectation | Would change synthetic PASS to INCONCLUSIVE |
+| R03 retained lifecycle risk | runtime_v3.py:209-217 | Low, local interruption | KeyboardInterrupt during relay.close prevents next close | None | working-model-2026-12-16/reviews/lifecycle-final.md | None measured; repair would change exception/cleanup behavior |
+| R04 retained diagnostic risk | controller.py:137-148,300-304 | Low, local I/O | Diagnostic/close failure can mask initiating exception | None | Controller differential and lifecycle review | None demonstrated |
+| Q01 structure completed | compare/execution/evaluator/runtime/controller/client/proxy/server | Maintainability | Targeted helper decomposition after characterization | See module-commits.json | Exact-output differentials and unchanged golden gate | None |
+| Q02 audit controls completed | scripts/check_audit.py | Verification integrity | Skip/empty/expected-failure, timeout, drift, reuse and interrupted-report controls | See current commit index | tests/test_check_audit.py | None; tooling only |
+
+## Retained original triage
+
 Static-tool findings are candidates, not confirmed vulnerabilities. Baseline details and exact tool output are in `audit-2026-12-12/tooling-before/`. No production fix is applied by this triage. Ruff standard lint and formatting pass; strict mypy covers only three configured modules. Extended Ruff reported 137 findings and Vulture reported 25 candidates before cleanup of two warnings in the new audit runner.
 
 | ID / status | File:range | Severity | Reproduction / evidence | Fix commit | Test name | Verdict impact |

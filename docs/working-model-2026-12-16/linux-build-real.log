@@ -1,0 +1,243 @@
+docker compose build
+ Image pqc-testbed:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 662B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.67kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#3 ...
+
+#4 [auth] library/debian:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#3 DONE 2.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 249B done
+#5 DONE 0.0s
+
+#6 [ 1/11] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#6 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 1.37MB 0.1s done
+#7 DONE 0.1s
+
+#8 [ 5/11] RUN wget -q https://www.python.org/ftp/python/3.13.12/Python-3.13.12.tar.xz     && echo "2a84cd31dd8d8ea8aaff75de66fc1b4b0127dd5799aa50a64ae9a313885b4593  Python-3.13.12.tar.xz" | sha256sum -c -     && tar xf Python-3.13.12.tar.xz && cd Python-3.13.12     && ./configure --prefix=/opt/python --with-openssl=/opt/pqc        --with-openssl-rpath=auto --without-ensurepip     && make -j2 && make install
+#8 CACHED
+
+#9 [ 7/11] RUN python3 -c "import ssl,sys; print(sys.version, ssl.OPENSSL_VERSION); assert ssl.OPENSSL_VERSION_INFO >= (3, 5); ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).set_ecdh_curve('X25519')"     && openssl req -x509 -newkey rsa:2048 -noenc -keyout /tmp/probe-key.pem        -out /tmp/probe.pem -days 1 -subj /CN=build-probe     && rm /tmp/probe-key.pem /tmp/probe.pem
+#9 CACHED
+
+#10 [ 2/11] RUN apt-get update && apt-get install -y --no-install-recommends     build-essential perl make ca-certificates wget xz-utils pkg-config     zlib1g-dev libffi-dev libbz2-dev liblzma-dev libsqlite3-dev     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [ 3/11] WORKDIR /tmp/build
+#11 CACHED
+
+#12 [ 6/11] RUN wget -q https://curl.se/download/curl-8.20.0.tar.xz     && echo "63fe2dc148ba0ceae89922ef838f7e5c946272c2e78b7c59fab4b79d3ce2b896  curl-8.20.0.tar.xz" | sha256sum -c -     && tar xf curl-8.20.0.tar.xz && cd curl-8.20.0     && ./configure --prefix=/opt/pqc --with-openssl=/opt/pqc --without-libpsl     && make -j2 && make install     && openssl version && curl --version     && curl --version | head -1 | grep "OpenSSL/3.5.5"     && rm -rf /tmp/build
+#12 CACHED
+
+#13 [ 8/11] RUN wget -q https://files.pythonhosted.org/packages/4b/34/8695b43af99d0c796e4b7933a0d7df8925f43a8abdd0ff0f6297beb4de3a/scapy-2.6.1-py3-none-any.whl -O /tmp/scapy.whl     && echo "88a998572049b511a1f3e44f4aa7c62dd39c6ea2aa1bb58434f503956641789d  /tmp/scapy.whl" | sha256sum -c -     && python3 -m zipfile -e /tmp/scapy.whl /opt/observer     && rm /tmp/scapy.whl
+#13 CACHED
+
+#14 [ 4/11] RUN wget -q https://github.com/openssl/openssl/releases/download/openssl-3.5.5/openssl-3.5.5.tar.gz     && echo "b28c91532a8b65a1f983b4c28b7488174e4a01008e29ce8e69bd789f28bc2a89  openssl-3.5.5.tar.gz" | sha256sum -c -     && tar xf openssl-3.5.5.tar.gz     && cd openssl-3.5.5     && ./config --prefix=/opt/pqc --libdir=lib shared     && make -j2 && make install_sw install_ssldirs     && test -r /opt/pqc/ssl/openssl.cnf
+#14 CACHED
+
+#15 [ 9/11] WORKDIR /workspace
+#15 CACHED
+
+#16 [10/11] COPY . .
+#16 DONE 0.3s
+
+#17 [11/11] RUN useradd --create-home runner && chown -R runner:runner /workspace
+#17 DONE 2.0s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.3s done
+#18 exporting manifest sha256:2ca6940aa92e5b4442e6e7bf6d9ae51def29383feef553fc9a8596821cd867ce done
+#18 exporting config sha256:29e99591680f9234bd7196b5a32a019d8bbed95f0f09041231a08053b43942ad done
+#18 exporting attestation manifest sha256:8edc022076528161932912d3fec38bcad31b1ce6c338af562a9e2a2c8ad71e21 done
+#18 exporting manifest list sha256:23bcb928decede74b6aaa0fa8bd38fd3a38ad40c0422606b8e353945f4f6902a done
+#18 naming to docker.io/library/pqc-testbed:local done
+#18 unpacking to docker.io/library/pqc-testbed:local
+#18 unpacking to docker.io/library/pqc-testbed:local 0.4s done
+#18 DONE 0.8s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image pqc-testbed:local Built 
+docker compose -f compose.phase3-linux.yaml build
+ Image pqc-testbed:phase3-linux-arm64 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 825B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.phase3-linux-arm64
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [context toolchains] load .dockerignore
+#3 transferring toolchains: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/pqc-testbed:local
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 249B done
+#5 DONE 0.0s
+
+#6 [stage-0 1/6] FROM docker.io/library/pqc-testbed:local@sha256:23bcb928decede74b6aaa0fa8bd38fd3a38ad40c0422606b8e353945f4f6902a
+#6 resolve docker.io/library/pqc-testbed:local@sha256:23bcb928decede74b6aaa0fa8bd38fd3a38ad40c0422606b8e353945f4f6902a done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 330.17kB 0.3s done
+#7 DONE 0.3s
+
+#8 [context toolchains] load from client
+#8 ...
+
+#9 [context toolchains] load from client
+#9 transferring toolchains: 67.14MB 0.6s done
+#9 DONE 0.6s
+
+#8 [context toolchains] load from client
+#8 transferring toolchains: 214.88MB 1.1s done
+#8 DONE 1.1s
+
+#10 [stage-0 2/6] RUN apt-get update && apt-get install -y --no-install-recommends git=1:2.39.5-0+deb12u3     && rm -rf /var/lib/apt/lists/*
+#10 0.124 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#10 1.436 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#10 2.139 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#10 2.208 Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8689 kB]
+#10 14.25 Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+#10 14.26 Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [393 kB]
+#10 15.36 Fetched 9330 kB in 15s (611 kB/s)
+#10 15.36 Reading package lists...
+#10 15.55 Reading package lists...
+#10 15.72 Building dependency tree...
+#10 15.76 Reading state information...
+#10 15.82 The following additional packages will be installed:
+#10 15.82   git-man libbrotli1 libcurl3-gnutls liberror-perl libexpat1 libldap-2.5-0
+#10 15.82   libnghttp2-14 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1
+#10 15.82 Suggested packages:
+#10 15.82   gettext-base git-daemon-run | git-daemon-sysvinit git-doc git-email git-gui
+#10 15.82   gitk gitweb git-cvs git-mediawiki git-svn
+#10 15.82 Recommended packages:
+#10 15.82   less ssh-client libldap-common libsasl2-modules
+#10 15.85 The following NEW packages will be installed:
+#10 15.85   git git-man libbrotli1 libcurl3-gnutls liberror-perl libexpat1 libldap-2.5-0
+#10 15.85   libnghttp2-14 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1
+#10 15.89 0 upgraded, 12 newly installed, 0 to remove and 15 not upgraded.
+#10 15.89 Need to get 10.5 MB of archives.
+#10 15.89 After this operation, 52.6 MB of additional disk space will be used.
+#10 15.89 Get:1 http://deb.debian.org/debian-security bookworm-security/main arm64 libbrotli1 arm64 1.0.9-2+deb12u1 [267 kB]
+#10 16.12 Get:2 http://deb.debian.org/debian-security bookworm-security/main arm64 libsasl2-modules-db arm64 2.1.28+dfsg-10+deb12u1 [21.0 kB]
+#10 16.14 Get:3 http://deb.debian.org/debian-security bookworm-security/main arm64 libsasl2-2 arm64 2.1.28+dfsg-10+deb12u1 [58.3 kB]
+#10 16.19 Get:4 http://deb.debian.org/debian bookworm/main arm64 libldap-2.5-0 arm64 2.5.13+dfsg-5 [171 kB]
+#10 16.36 Get:5 http://deb.debian.org/debian bookworm/main arm64 libnghttp2-14 arm64 1.52.0-1+deb12u3 [69.0 kB]
+#10 16.47 Get:6 http://deb.debian.org/debian bookworm/main arm64 librtmp1 arm64 2.4+20151223.gitfa8646d.1-2+b2 [59.4 kB]
+#10 16.54 Get:7 http://deb.debian.org/debian-security bookworm-security/main arm64 libssh2-1 arm64 1.10.0-3+deb12u1 [169 kB]
+#10 16.72 Get:8 http://deb.debian.org/debian bookworm/main arm64 libcurl3-gnutls arm64 7.88.1-10+deb12u15 [362 kB]
+#10 18.09 Get:9 http://deb.debian.org/debian-security bookworm-security/main arm64 libexpat1 arm64 2.5.0-1+deb12u5 [91.7 kB]
+#10 18.36 Get:10 http://deb.debian.org/debian bookworm/main arm64 liberror-perl all 0.17029-2 [29.0 kB]
+#10 19.40 Get:11 http://deb.debian.org/debian bookworm/main arm64 git-man all 1:2.39.5-0+deb12u3 [2053 kB]
+#10 22.17 Get:12 http://deb.debian.org/debian bookworm/main arm64 git arm64 1:2.39.5-0+deb12u3 [7153 kB]
+#10 36.95 debconf: delaying package configuration, since apt-utils is not installed
+#10 36.96 Fetched 10.5 MB in 21s (500 kB/s)
+#10 36.97 Selecting previously unselected package libbrotli1:arm64.
+#10 36.97 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 12958 files and directories currently installed.)
+#10 36.99 Preparing to unpack .../00-libbrotli1_1.0.9-2+deb12u1_arm64.deb ...
+#10 36.99 Unpacking libbrotli1:arm64 (1.0.9-2+deb12u1) ...
+#10 37.01 Selecting previously unselected package libsasl2-modules-db:arm64.
+#10 37.01 Preparing to unpack .../01-libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_arm64.deb ...
+#10 37.01 Unpacking libsasl2-modules-db:arm64 (2.1.28+dfsg-10+deb12u1) ...
+#10 37.02 Selecting previously unselected package libsasl2-2:arm64.
+#10 37.02 Preparing to unpack .../02-libsasl2-2_2.1.28+dfsg-10+deb12u1_arm64.deb ...
+#10 37.02 Unpacking libsasl2-2:arm64 (2.1.28+dfsg-10+deb12u1) ...
+#10 37.03 Selecting previously unselected package libldap-2.5-0:arm64.
+#10 37.04 Preparing to unpack .../03-libldap-2.5-0_2.5.13+dfsg-5_arm64.deb ...
+#10 37.04 Unpacking libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+#10 37.05 Selecting previously unselected package libnghttp2-14:arm64.
+#10 37.05 Preparing to unpack .../04-libnghttp2-14_1.52.0-1+deb12u3_arm64.deb ...
+#10 37.05 Unpacking libnghttp2-14:arm64 (1.52.0-1+deb12u3) ...
+#10 37.06 Selecting previously unselected package librtmp1:arm64.
+#10 37.06 Preparing to unpack .../05-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_arm64.deb ...
+#10 37.07 Unpacking librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+#10 37.08 Selecting previously unselected package libssh2-1:arm64.
+#10 37.08 Preparing to unpack .../06-libssh2-1_1.10.0-3+deb12u1_arm64.deb ...
+#10 37.08 Unpacking libssh2-1:arm64 (1.10.0-3+deb12u1) ...
+#10 37.09 Selecting previously unselected package libcurl3-gnutls:arm64.
+#10 37.09 Preparing to unpack .../07-libcurl3-gnutls_7.88.1-10+deb12u15_arm64.deb ...
+#10 37.09 Unpacking libcurl3-gnutls:arm64 (7.88.1-10+deb12u15) ...
+#10 37.11 Selecting previously unselected package libexpat1:arm64.
+#10 37.11 Preparing to unpack .../08-libexpat1_2.5.0-1+deb12u5_arm64.deb ...
+#10 37.11 Unpacking libexpat1:arm64 (2.5.0-1+deb12u5) ...
+#10 37.12 Selecting previously unselected package liberror-perl.
+#10 37.13 Preparing to unpack .../09-liberror-perl_0.17029-2_all.deb ...
+#10 37.13 Unpacking liberror-perl (0.17029-2) ...
+#10 37.14 Selecting previously unselected package git-man.
+#10 37.14 Preparing to unpack .../10-git-man_1%3a2.39.5-0+deb12u3_all.deb ...
+#10 37.14 Unpacking git-man (1:2.39.5-0+deb12u3) ...
+#10 37.19 Selecting previously unselected package git.
+#10 37.19 Preparing to unpack .../11-git_1%3a2.39.5-0+deb12u3_arm64.deb ...
+#10 37.19 Unpacking git (1:2.39.5-0+deb12u3) ...
+#10 37.37 Setting up libexpat1:arm64 (2.5.0-1+deb12u5) ...
+#10 37.37 Setting up libbrotli1:arm64 (1.0.9-2+deb12u1) ...
+#10 37.37 Setting up libnghttp2-14:arm64 (1.52.0-1+deb12u3) ...
+#10 37.37 Setting up libsasl2-modules-db:arm64 (2.1.28+dfsg-10+deb12u1) ...
+#10 37.38 Setting up liberror-perl (0.17029-2) ...
+#10 37.38 Setting up librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+#10 37.38 Setting up libsasl2-2:arm64 (2.1.28+dfsg-10+deb12u1) ...
+#10 37.39 Setting up git-man (1:2.39.5-0+deb12u3) ...
+#10 37.39 Setting up libssh2-1:arm64 (1.10.0-3+deb12u1) ...
+#10 37.39 Setting up libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+#10 37.40 Setting up libcurl3-gnutls:arm64 (7.88.1-10+deb12u15) ...
+#10 37.40 Setting up git (1:2.39.5-0+deb12u3) ...
+#10 37.40 Processing triggers for libc-bin (2.36-9+deb12u15) ...
+#10 DONE 37.5s
+
+#11 [stage-0 3/6] COPY --from=toolchains go1.27.4.linux-arm64.tar.gz /tmp/phase3-go.tar.gz
+#11 DONE 0.0s
+
+#12 [stage-0 4/6] COPY --from=toolchains jdk-25.0.5.0.3_linux-aarch64_bin.tar.gz /tmp/phase3-jdk.tar.gz
+#12 DONE 0.1s
+
+#13 [stage-0 5/6] RUN test "$(uname -m)" = aarch64     && echo '3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92  /tmp/phase3-go.tar.gz' | sha256sum -c -     && echo 'fcf80d778fde63110d4856d2518f29da72944f4772a6041270887955e4196d92  /tmp/phase3-jdk.tar.gz' | sha256sum -c -     && mkdir -p /opt/toolchains/go /opt/toolchains/jdk     && tar -xzf /tmp/phase3-go.tar.gz --strip-components=1 -C /opt/toolchains/go     && tar -xzf /tmp/phase3-jdk.tar.gz --strip-components=1 -C /opt/toolchains/jdk     && rm /tmp/phase3-go.tar.gz /tmp/phase3-jdk.tar.gz
+#13 0.182 /tmp/phase3-go.tar.gz: OK
+#13 0.548 /tmp/phase3-jdk.tar.gz: OK
+#13 DONE 3.6s
+
+#14 [stage-0 6/6] COPY . /workspace
+#14 DONE 0.3s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 9.3s done
+#15 exporting manifest sha256:7d2ec50401fe80b912109f33ed973281c049b08ef2859041adf7741944f9ac5d done
+#15 exporting config sha256:d6ac5c67116ef277a447a418b47832ea68ec8ec280632e1c613a67401a96a2b5 done
+#15 exporting attestation manifest sha256:824d68797c645516e625639ab635aa0e07d4fffe4e8d59331d068711986ca5b7 done
+#15 exporting manifest list sha256:e4c59c9f9d0185687b57d6b98f819a62d94da6a427f73eaccc374a1594b5952b done
+#15 naming to docker.io/library/pqc-testbed:phase3-linux-arm64 done
+#15 unpacking to docker.io/library/pqc-testbed:phase3-linux-arm64
+#15 unpacking to docker.io/library/pqc-testbed:phase3-linux-arm64 3.0s done
+#15 DONE 12.3s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image pqc-testbed:phase3-linux-arm64 Built 
+mkdir -p artifacts/phase3-linux
+docker image inspect pqc-testbed:phase3-linux-arm64 > artifacts/phase3-linux/container-image.json
+docker compose -f compose.phase3-linux.yaml run --rm phase3 python3 -B -m scripts.build_phase3_linux
+ Container project-phase3-run-b663d8aaeb3e Creating 
+ Container project-phase3-run-b663d8aaeb3e Created 
+/workspace/artifacts/phase3-linux/39801dca994d4e2282e5eb763439aa2c

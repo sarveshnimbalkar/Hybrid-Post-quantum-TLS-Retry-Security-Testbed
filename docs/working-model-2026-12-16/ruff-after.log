@@ -1,0 +1,100 @@
+B023 Function definition does not bind loop variable `outcome`
+  --> pqc_model/test_client_characterization.py:34:28
+   |
+32 |                     def spawn(*args, **kwargs):
+33 |                         events.append((args, kwargs))
+34 |                         if outcome == 'timeout':
+   |                            ^^^^^^^
+35 |                             raise subprocess.TimeoutExpired(args[0], 8, output=b'partial\xff', stderr=b'err\r\n')
+36 |                         if outcome == 'oserror':
+   |
+
+B023 Function definition does not bind loop variable `outcome`
+  --> pqc_model/test_client_characterization.py:36:28
+   |
+34 |                         if outcome == 'timeout':
+35 |                             raise subprocess.TimeoutExpired(args[0], 8, output=b'partial\xff', stderr=b'err\r\n')
+36 |                         if outcome == 'oserror':
+   |                            ^^^^^^^
+37 |                             raise OSError('spawn failed')
+38 |                         (output / 'response.json').write_text('{"ok":true}')
+   |
+
+B023 Function definition does not bind loop variable `output`
+  --> pqc_model/test_client_characterization.py:38:26
+   |
+36 | …         if outcome == 'oserror':
+37 | …             raise OSError('spawn failed')
+38 | …         (output / 'response.json').write_text('{"ok":true}')
+   |            ^^^^^^
+39 | …         return types.SimpleNamespace(returncode=0, stdout=b'{"size":2}', stderr=b'* SSL connection using TLSv1.3 / cipher / X25519ML…
+40 | …     original_write = pathlib.Path.write_text
+   |
+
+B023 Function definition does not bind loop variable `outcome`
+  --> pqc_model/test_client_characterization.py:42:28
+   |
+40 |                     original_write = pathlib.Path.write_text
+41 |                     def write(path, *args, **kwargs):
+42 |                         if outcome == 'partial' and path.name == 'client.stderr.log':
+   |                            ^^^^^^^
+43 |                             raise OSError('log failed')
+44 |                         return original_write(path, *args, **kwargs)
+   |
+
+B023 Function definition does not bind loop variable `payload`
+  --> pqc_model/test_client_characterization.py:47:108
+   |
+45 | …     with patch.object(module.subprocess, 'run', side_effect=spawn), patch.object(module.time, 'monotonic_ns', side_effect=[11, 22]),…
+46 | …         try:
+47 | …             result = module._transfer('curl', 443, 'ca.pem', types.SimpleNamespace(payload=payload, operation_id='id'), output, host…
+   |                                                                                              ^^^^^^^
+48 | …         except Exception as exc:
+49 | …             result = (type(exc).__name__, str(exc))
+   |
+
+B023 Function definition does not bind loop variable `output`
+  --> pqc_model/test_client_characterization.py:47:137
+   |
+45 | …     with patch.object(module.subprocess, 'run', side_effect=spawn), patch.object(module.time, 'monotonic_ns', side_effect=[11, 22]),…
+46 | …         try:
+47 | …             result = module._transfer('curl', 443, 'ca.pem', types.SimpleNamespace(payload=payload, operation_id='id'), output, host…
+   |                                                                                                                           ^^^^^^
+48 | …         except Exception as exc:
+49 | …             result = (type(exc).__name__, str(exc))
+   |
+
+B023 Function definition does not bind loop variable `hostname`
+  --> pqc_model/test_client_characterization.py:47:145
+   |
+45 | …, patch.object(module.time, 'monotonic_ns', side_effect=[11, 22]), patch.object(pathlib.Path, 'write_text', write):
+46 | …
+47 | ….SimpleNamespace(payload=payload, operation_id='id'), output, hostname, 'X25519MLKEM768', pre_spawn=lambda: events.append('pre_spawn'…
+   |                                                                ^^^^^^^^
+48 | …
+49 | …
+   |
+
+B023 Function definition does not bind loop variable `output`
+  --> pqc_model/test_client_characterization.py:50:62
+   |
+48 |                         except Exception as exc:
+49 |                             result = (type(exc).__name__, str(exc))
+50 |                     files = {p.name: p.read_bytes() for p in output.iterdir()}
+   |                                                              ^^^^^^
+51 |                     for p in output.iterdir():
+52 |                         p.unlink()
+   |
+
+B023 Function definition does not bind loop variable `output`
+  --> pqc_model/test_client_characterization.py:51:30
+   |
+49 |                             result = (type(exc).__name__, str(exc))
+50 |                     files = {p.name: p.read_bytes() for p in output.iterdir()}
+51 |                     for p in output.iterdir():
+   |                              ^^^^^^
+52 |                         p.unlink()
+53 |                     return result, events, files
+   |
+
+Found 9 errors.

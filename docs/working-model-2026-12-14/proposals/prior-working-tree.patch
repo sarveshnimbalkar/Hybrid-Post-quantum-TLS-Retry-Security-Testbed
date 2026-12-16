@@ -1,0 +1,535 @@
+diff --git a/docs/AUDIT_RESUME.md b/docs/AUDIT_RESUME.md
+index fab6681..0257e5f 100644
+--- a/docs/AUDIT_RESUME.md
++++ b/docs/AUDIT_RESUME.md
+@@ -1,5 +1,34 @@
+ # Paused audit checkpoint
+ 
++## Mac continuation — 14 December 2026
++
++The audit has resumed. The prior interrupted full golden verification now passes
++on this Mac: 66 Phase 3 rows, 1,980 Phase 4 rows, and 27,466 artifact hashes.
++The pinned Linux ARM64 setup also passed all strict suites and v1/v2 demos.
++
++The next comparator helper extraction is applied in the working tree, preserving
++full outputs in 16,000 parent differential comparisons and an independent 40,000
++comparison review. Two characterization tests were added. Quality checks, the
++per-classifier coverage gate, and full golden reassessment pass. See the
++[continuation report](audit-mac-2026-12-14/README.md) for fresh logs, reviewer scope,
++and two preexisting malformed-evidence findings found during review.
++
++Those two findings have now received separate failing regressions and targeted
++repairs in the working classifier: connection-local event ordering must be
++consistent before it supplies a positive witness, and complete zero-receipt
++closure requires explicit capture installation. Retained acquisition bytes,
++tagged historical source, original results, and golden expectations are preserved.
++Remaining candidate refactors and research/human gates are still unfinished.
++No commit or push has been made in this Mac continuation.
++
++Final repair acceptance: 386 strict container tests pass with zero skips;
++quality and per-classifier coverage gates pass; all 2,046 saved rows and 27,466
++artifact hashes reproduce under the unchanged golden gate. Independent review
++found no introduced issue. Next bounded module: review
++`evaluate_v2.compare_execution` and its historical candidate before editing.
++
++## Retained transfer checkpoint
++
+ Updated 2026-12-14 for device transfer. The user paused the improvement task on
+ 2026-12-12; this transfer does not mark it complete or resume the research
+ improvement prompt. Latest committed pre-transfer audit baseline: `18f5a58`.
+diff --git a/pqc_model/compare_v4.py b/pqc_model/compare_v4.py
+index 674ae3e..54a7ee7 100644
+--- a/pqc_model/compare_v4.py
++++ b/pqc_model/compare_v4.py
+@@ -11,165 +11,247 @@ def _number(value, low=0, high=2**63 - 1):
+     return type(value) is int and low <= value <= high
+ 
+ 
+-def classify(envelope, parsed, *, linkage):
+-    """Return an operation outcome with or without request/session linkage."""
+-    result = dict(safety="INCONCLUSIVE", linkage=linkage, reasons=[])
+-    try:
+-        policy = envelope["allowed_group_ids"]
+-        events = envelope["server_capture"]["events"]
+-        wires = envelope["wire"]["observations"]
+-        op = envelope["operation_id"]
++def _validate_contract(policy, events, wires, parsed, op, linkage):
++    if (
++        type(policy) is not list
++        or not policy
++        or not all(_number(g, 0, 65535) for g in policy)
++        or type(events) is not list
++        or type(wires) is not list
++        or type(parsed) is not list
++        or type(op) is not str
++        or not op
++        or type(linkage) is not bool
++    ):
++        raise ValueError("invalid observation contract")
++
++
++def _identities(accepts, wires, parsed):
++    accepted_ids = [e["connection_id"] for e in accepts]
++    wire_ids = [w["connection_id"] for w in wires]
++    parsed_ids = [p["connection_id"] for p in parsed]
++    identities_ok = (
++        all(type(x) is str for x in accepted_ids)
++        and len(set(accepted_ids)) == len(accepted_ids)
++        and all(_number(x, 1) for x in wire_ids + parsed_ids)
++        and len(set(wire_ids)) == len(wire_ids)
++        and len(set(parsed_ids)) == len(parsed_ids)
++        and set(wire_ids) == set(parsed_ids)
++    )
++    return accepted_ids, identities_ok
++
++
++def _prepare_inputs(envelope, parsed, linkage):
++    policy = envelope["allowed_group_ids"]
++    events = envelope["server_capture"]["events"]
++    wires = envelope["wire"]["observations"]
++    op = envelope["operation_id"]
++    _validate_contract(policy, events, wires, parsed, op, linkage)
++    complete = (
++        envelope["server_capture"]["complete"] is True
++        and envelope["wire"]["complete"] is True
++        and envelope["cleanup_ok"] is True
++    )
++    valid = complete
++    accepts = [e for e in events if e["kind"] == "tcp_accept"]
++    if not accepts or len(accepts) != len(wires) or len(wires) != len(parsed):
++        valid = False
++    accepted_ids, identities_ok = _identities(accepts, wires, parsed)
++    if not identities_ok:
++        valid = False
++    return policy, events, wires, op, valid, accepts, accepted_ids, identities_ok
++
++
++def _capture_events_valid(events, accepted_ids, op):
++    valid = True
++    for ordinal, e in enumerate(events):
++        if type(e.get("kind")) is not str or e["kind"] not in (
++            "tcp_accept",
++            "handshake_complete",
++            "handshake_failed",
++            "plaintext_read",
++            "body_received",
++            "request_accepted",
++            "response_written",
++            "connection_closed",
++        ):
++            raise ValueError("unknown capture event")
+         if (
+-            type(policy) is not list
+-            or not policy
+-            or not all(_number(g, 0, 65535) for g in policy)
+-            or type(events) is not list
+-            or type(wires) is not list
+-            or type(parsed) is not list
+-            or type(op) is not str
+-            or not op
+-            or type(linkage) is not bool
++            type(e) is not dict
++            or type(e["seq"]) is not int
++            or e["seq"] != ordinal
++            or e["attempt_id"] != op + ":1"
++            or e["connection_id"] not in accepted_ids
+         ):
+-            raise ValueError("invalid observation contract")
+-        complete = (
+-            envelope["server_capture"]["complete"] is True
+-            and envelope["wire"]["complete"] is True
+-            and envelope["cleanup_ok"] is True
+-        )
+-        valid = complete
+-        outcomes = []
+-        all_groups = []
+-        positive = False
+-        seen_ports = set()
+-        seen_cids = set()
+-        accepts = [e for e in events if e["kind"] == "tcp_accept"]
+-        if not accepts or len(accepts) != len(wires) or len(wires) != len(parsed):
+             valid = False
+-        accepted_ids = [e["connection_id"] for e in accepts]
+-        wire_ids = [w["connection_id"] for w in wires]
+-        parsed_ids = [p["connection_id"] for p in parsed]
+-        identities_ok = (
+-            all(type(x) is str for x in accepted_ids)
+-            and len(set(accepted_ids)) == len(accepted_ids)
+-            and all(_number(x, 1) for x in wire_ids + parsed_ids)
+-            and len(set(wire_ids)) == len(wire_ids)
+-            and len(set(parsed_ids)) == len(parsed_ids)
+-            and set(wire_ids) == set(parsed_ids)
++    return valid
++
++
++def _connection_sequence_valid(cid, events):
++    # A positive witness may survive incomplete peers, but its own event order
++    # must agree with the capture log rather than trusting rejected seq fields.
++    return all(
++        type(event["seq"]) is int and event["seq"] == ordinal
++        for ordinal, event in enumerate(events)
++        if event["connection_id"] == cid
++    )
++
++
++def _linked_connection(accept, events, wires, seen_cids, seen_ports):
++    cid = accept["connection_id"]
++    port = accept["details"]["peer_port"]
++    own = [e for e in events if e["connection_id"] == cid]
++    # Float/int equality is not sufficient evidence of a socket identity.
++    ws = [
++        w
++        for w in wires
++        if _number(w.get("upstream_local_port"), 1, 65535) and w["upstream_local_port"] == port
++    ]
++    if (
++        type(cid) is not str
++        or cid in seen_cids
++        or not _number(port, 1, 65535)
++        or port in seen_ports
++        or len(ws) != 1
++        or not _connection_sequence_valid(cid, events)
++    ):
++        return None
++    seen_cids.add(cid)
++    seen_ports.add(port)
++    return own, ws
++
++
++def _read_totals(own):
++    reads = [e for e in own if e["kind"] == "plaintext_read"]
++    total = 0
++    read_ok = True
++    for read in reads:
++        d = read["details"]
++        size = d.get("byte_count")
++        cum = d.get("cumulative_count")
++        if not _number(size, 1) or not _number(cum) or cum != total + size:
++            read_ok = False
++            break
++        total += size
++    return reads, total, read_ok
++
++
++def _handshake_state(own):
++    hs = [e for e in own if e["kind"] == "handshake_complete"]
++    full = (
++        len(hs) == 1
++        and hs[0]["details"].get("tls_version") == "TLSv1.3"
++        and hs[0]["details"].get("session_reused") is False
++    )
++    return hs, full
++
++
++def _capture_closed(own, total):
++    closes = [e for e in own if e["kind"] == "connection_closed"]
++    return (
++        len(closes) == 1
++        and own[-1] is closes[0]
++        and closes[0]["details"].get("capture_started") is True
++        and closes[0]["details"].get("capture_complete") is True
++        and type(closes[0]["details"].get("plaintext_total")) is int
++        and closes[0]["details"]["plaintext_total"] == total
++    )
++
++
++def _positive_receipt(local_ok, known, full, hs, reads, group, policy, linkage):
++    ordered = full and all(e["seq"] > hs[0]["seq"] for e in reads)
++    violation = bool(linkage and local_ok and known and ordered and group not in policy)
++    local_ok &= known and ordered
++    return local_ok, violation
++
++
++def _receipt_outcome(accept, own, wire, extracted, op, policy, linkage):
++    group = extracted.get("selected_group")
++    known = (
++        extracted.get("status") == "observed"
++        and extracted.get("errors") == []
++        and _number(group, 0, 65535)
++    )
++    reads, total, read_ok = _read_totals(own)
++    hs, full = _handshake_state(own)
++    closed = _capture_closed(own, total)
++    identity = all(e["attempt_id"] == op + ":1" for e in own)
++    local_ok = read_ok and identity and own[0] is accept and wire.get("relay_closed") is True
++    violation = False
++    if total > 0:
++        local_ok, violation = _positive_receipt(
++            local_ok, known, full, hs, reads, group, policy, linkage
+         )
++    elif not full:
++        local_ok &= any(e["kind"] == "handshake_failed" for e in own)
++    return local_ok and closed, known, group, total > 0, violation
++
++
++def _collect_outcomes(events, wires, parsed, accepts, identities_ok, op, policy, linkage, valid):
++    outcomes = []
++    all_groups = []
++    positive = False
++    seen_ports = set()
++    seen_cids = set()
++    for accept in accepts:
++        connection = _linked_connection(accept, events, wires, seen_cids, seen_ports)
++        if connection is None:
++            valid = False
++            continue
++        own, ws = connection
+         if not identities_ok:
++            continue
++        ps = [p for p in parsed if p.get("connection_id") == ws[0]["connection_id"]]
++        if len(ps) != 1:
+             valid = False
+-        for ordinal, e in enumerate(events):
+-            if type(e.get("kind")) is not str or e["kind"] not in (
+-                "tcp_accept",
+-                "handshake_complete",
+-                "handshake_failed",
+-                "plaintext_read",
+-                "body_received",
+-                "request_accepted",
+-                "response_written",
+-                "connection_closed",
+-            ):
+-                raise ValueError("unknown capture event")
+-            if (
+-                type(e) is not dict
+-                or type(e["seq"]) is not int
+-                or e["seq"] != ordinal
+-                or e["attempt_id"] != op + ":1"
+-                or e["connection_id"] not in accepted_ids
+-            ):
+-                valid = False
+-        for accept in accepts:
+-            cid = accept["connection_id"]
+-            port = accept["details"]["peer_port"]
+-            own = [e for e in events if e["connection_id"] == cid]
+-            # Float/int equality is not sufficient evidence of a socket identity.
+-            ws = [
+-                w
+-                for w in wires
+-                if _number(w.get("upstream_local_port"), 1, 65535)
+-                and w["upstream_local_port"] == port
+-            ]
+-            if (
+-                type(cid) is not str
+-                or cid in seen_cids
+-                or not _number(port, 1, 65535)
+-                or port in seen_ports
+-                or len(ws) != 1
+-            ):
+-                valid = False
+-                continue
+-            seen_cids.add(cid)
+-            seen_ports.add(port)
+-            if not identities_ok:
+-                continue
+-            ps = [p for p in parsed if p.get("connection_id") == ws[0]["connection_id"]]
+-            if len(ps) != 1:
+-                valid = False
+-                continue
+-            extracted = ps[0]
+-            group = extracted.get("selected_group")
+-            known = (
+-                extracted.get("status") == "observed"
+-                and extracted.get("errors") == []
+-                and _number(group, 0, 65535)
+-            )
+-            reads = [e for e in own if e["kind"] == "plaintext_read"]
+-            total = 0
+-            read_ok = True
+-            for read in reads:
+-                d = read["details"]
+-                size = d.get("byte_count")
+-                cum = d.get("cumulative_count")
+-                if not _number(size, 1) or not _number(cum) or cum != total + size:
+-                    read_ok = False
+-                    break
+-                total += size
+-            hs = [e for e in own if e["kind"] == "handshake_complete"]
+-            full = (
+-                len(hs) == 1
+-                and hs[0]["details"].get("tls_version") == "TLSv1.3"
+-                and hs[0]["details"].get("session_reused") is False
+-            )
+-            closes = [e for e in own if e["kind"] == "connection_closed"]
+-            closed = (
+-                len(closes) == 1
+-                and own[-1] is closes[0]
+-                and closes[0]["details"].get("capture_complete") is True
+-                and type(closes[0]["details"].get("plaintext_total")) is int
+-                and closes[0]["details"]["plaintext_total"] == total
+-            )
+-            identity = all(e["attempt_id"] == op + ":1" for e in own)
+-            local_ok = (
+-                read_ok and identity and own[0] is accept and ws[0].get("relay_closed") is True
+-            )
+-            if total > 0:
+-                positive = True
+-                ordered = full and all(e["seq"] > hs[0]["seq"] for e in reads)
+-                if linkage and local_ok and known and ordered and group not in policy:
+-                    outcomes.append("VIOLATION")
+-                local_ok &= known and ordered
+-            elif not full:
+-                local_ok &= any(e["kind"] == "handshake_failed" for e in own)
+-            if known:
+-                all_groups.append(group)
+-            if not local_ok or not closed:
+-                valid = False
++            continue
++        local_ok, known, group, received, violation = _receipt_outcome(
++            accept, own, ws[0], ps[0], op, policy, linkage
++        )
++        positive = positive or received
++        if violation:
++            outcomes.append("VIOLATION")
++        if known:
++            all_groups.append(group)
++        if not local_ok:
++            valid = False
++    return valid, outcomes, all_groups, positive
++
++
++def _unlinked_violation(valid, positive, all_groups, accepts, policy):
++    return (
++        valid
++        and positive
++        and len(all_groups) == len(accepts)
++        and all(g not in policy for g in all_groups)
++    )
++
++
++def _safe_outcome(valid, positive, linkage, all_groups, accepts, policy):
++    return valid and (
++        not positive
++        or linkage
++        or (len(all_groups) == len(accepts) and all(g in policy for g in all_groups))
++    )
++
++
++def classify(envelope, parsed, *, linkage):
++    """Return an operation outcome with or without request/session linkage."""
++    result = dict(safety="INCONCLUSIVE", linkage=linkage, reasons=[])
++    try:
++        policy, events, wires, op, valid, accepts, accepted_ids, identities_ok = _prepare_inputs(
++            envelope, parsed, linkage
++        )
++        valid = _capture_events_valid(events, accepted_ids, op) and valid
++        valid, outcomes, all_groups, positive = _collect_outcomes(
++            events, wires, parsed, accepts, identities_ok, op, policy, linkage, valid
++        )
+         if linkage and "VIOLATION" in outcomes:
+             result["safety"] = "VIOLATION"
+-        elif (
+-            not linkage
+-            and valid
+-            and positive
+-            and len(all_groups) == len(accepts)
+-            and all(g not in policy for g in all_groups)
+-        ):
++        elif not linkage and _unlinked_violation(valid, positive, all_groups, accepts, policy):
+             # No join is needed when every possible delivery session violates.
+             result["safety"] = "VIOLATION"
+-        elif valid and (
+-            not positive
+-            or linkage
+-            or (len(all_groups) == len(accepts) and all(g in policy for g in all_groups))
+-        ):
++        elif _safe_outcome(valid, positive, linkage, all_groups, accepts, policy):
+             result["safety"] = "PASS"
+         if result["safety"] == "INCONCLUSIVE":
+             result["reasons"].append(
+diff --git a/pqc_model/test_characterization_audit.py b/pqc_model/test_characterization_audit.py
+index 80d86a6..97848b9 100644
+--- a/pqc_model/test_characterization_audit.py
++++ b/pqc_model/test_characterization_audit.py
+@@ -110,6 +110,33 @@ def observed_outputs():
+ 
+ 
+ class AuditCharacterizationTests(unittest.TestCase):
++    def test_linked_positive_witness_survives_incomplete_capture(self):
++        for section in ("server_capture", "wire"):
++            with self.subTest(section=section):
++                case = envelope((29,))
++                case[section]["complete"] = False
++                parsed = [dict(connection_id=1, status="observed", selected_group=29, errors=[])]
++                self.assertEqual(
++                    compare_v4.classify(case, parsed, linkage=True),
++                    dict(safety="VIOLATION", linkage=True, reasons=[]),
++                )
++
++    def test_malformed_later_connection_retains_frozen_exception_result(self):
++        case = envelope((29, 4588))
++        case["server_capture"]["events"][-1]["details"] = None
++        parsed = [
++            dict(connection_id=i + 1, status="observed", selected_group=g, errors=[])
++            for i, g in enumerate((29, 4588))
++        ]
++        self.assertEqual(
++            compare_v4.classify(case, parsed, linkage=True),
++            dict(
++                safety="INCONCLUSIVE",
++                linkage=True,
++                reasons=["invalid evidence: 'NoneType' object has no attribute 'get'"],
++            ),
++        )
++
+     def test_frozen_complete_outputs_and_reason_order(self):
+         expected = json.loads(
+             (Path(__file__).parent / "testdata" / "audit-characterization.json").read_text(
+diff --git a/pqc_model/test_compare_v4.py b/pqc_model/test_compare_v4.py
+index 4722197..d0cdf62 100644
+--- a/pqc_model/test_compare_v4.py
++++ b/pqc_model/test_compare_v4.py
+@@ -8,6 +8,52 @@ from .test_evidence_v3 import envelope
+ 
+ 
+ class CompareV4Tests(unittest.TestCase):
++    def test_contradictory_receipt_order_cannot_supply_a_violation(self):
++        m = importlib.import_module("pqc_model.compare_v4")
++        for renumber in (False, True):
++            for linkage in (False, True):
++                with self.subTest(renumber=renumber, linkage=linkage):
++                    e = envelope((29,))
++                    events = e["server_capture"]["events"]
++                    events[1], events[2] = events[2], events[1]
++                    if renumber:
++                        for i, event in enumerate(events):
++                            event["seq"] = i
++                    self.assertEqual(
++                        m.classify(e, self.parsed((29,)), linkage=linkage)["safety"],
++                        "INCONCLUSIVE",
++                    )
++
++    def test_zero_receipt_requires_exact_capture_installation(self):
++        m = importlib.import_module("pqc_model.compare_v4")
++        for started in (True, False, None, 0, 1, "true"):
++            for linkage in (False, True):
++                with self.subTest(started=started, linkage=linkage):
++                    e = envelope((29,))
++                    events = e["server_capture"]["events"]
++                    events[:] = [
++                        event
++                        for event in events
++                        if event["kind"]
++                        in ("tcp_accept", "handshake_complete", "connection_closed")
++                    ]
++                    for i, event in enumerate(events):
++                        event["seq"] = i
++                    events[-1]["details"].update(capture_started=started, plaintext_total=0)
++                    self.assertEqual(
++                        m.classify(e, self.parsed((29,)), linkage=linkage)["safety"],
++                        "PASS" if started is True else "INCONCLUSIVE",
++                    )
++
++    def test_invalid_other_sequence_does_not_erase_valid_positive_witness(self):
++        m = importlib.import_module("pqc_model.compare_v4")
++        e = envelope((29, 4588))
++        events = e["server_capture"]["events"]
++        events[-1]["seq"] += 1
++        self.assertEqual(
++            m.classify(e, self.parsed((29, 4588)), linkage=True)["safety"], "VIOLATION"
++        )
++
+     def test_unknown_event_and_float_wire_port_cannot_support_a_verdict(self):
+         m = importlib.import_module("pqc_model.compare_v4")
+         for group in (4588, 29):

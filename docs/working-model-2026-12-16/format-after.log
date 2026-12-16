@@ -1,0 +1,234 @@
+unformatted: File would be reformatted
+   --> pqc_model/fault_proxy.py:132:36
+    |
+131 |             if not journal["action_applied"]:
+    -                 journal["error"] = (
+    -                     "unsupported or failed abortive close; see reset_outcomes"
+    -                 )
+132 +                 journal["error"] = "unsupported or failed abortive close; see reset_outcomes"
+133 |         else:
+--------------------------------------------------------------------------------
+137 |
+    -     def _forward_data(self, source, target, data, client, upstream, observation, observer, gate, journal):
+138 +     def _forward_data(
+139 +         self, source, target, data, client, upstream, observation, observer, gate, journal
+140 +     ):
+141 |         if source is client:
+    |
+
+unformatted: File would be reformatted
+  --> pqc_model/test_client_characterization.py:2:1
+   |
+1  | """Differential characterization of curl config and transfer boundaries."""
+2  +
+3  | import importlib.util
+--------------------------------------------------------------------------------
+12 |
+   - BASELINE = pathlib.Path(__file__).resolve().parents[1] / 'docs/working-model-2026-12-16/client/client.baseline.py'
+   - spec = importlib.util.spec_from_file_location('client_baseline', BASELINE)
+13 + BASELINE = (
+14 +     pathlib.Path(__file__).resolve().parents[1]
+15 +     / "docs/working-model-2026-12-16/client/client.baseline.py"
+16 + )
+17 + spec = importlib.util.spec_from_file_location("client_baseline", BASELINE)
+18 | baseline = importlib.util.module_from_spec(spec)
+--------------------------------------------------------------------------------
+24 |         for payload, hostname, outcome in [
+   -             (b'{}', 'localhost', 'ok'),
+   -             ('é\r\n'.encode(), 'localhost', 'timeout'),
+   -             (b'{}', 'é', 'oserror'),
+   -             (b'{}', 'bad\r\nhost', 'ok'),
+   -             (b'\0', 'localhost', 'ok'),
+   -             (b'{}', 'localhost', 'partial'),
+25 +             (b"{}", "localhost", "ok"),
+26 +             ("é\r\n".encode(), "localhost", "timeout"),
+27 +             (b"{}", "é", "oserror"),
+28 +             (b"{}", "bad\r\nhost", "ok"),
+29 +             (b"\0", "localhost", "ok"),
+30 +             (b"{}", "localhost", "partial"),
+31 |         ]:
+   -             with self.subTest(payload=payload, hostname=hostname, outcome=outcome), tempfile.TemporaryDirectory() as directory:
+32 +             with (
+33 +                 self.subTest(payload=payload, hostname=hostname, outcome=outcome),
+34 +                 tempfile.TemporaryDirectory() as directory,
+35 +             ):
+36 |                 output = pathlib.Path(directory)
+37 +
+38 |                 def run(module):
+39 |                     events = []
+40 +
+41 |                     def spawn(*args, **kwargs):
+42 |                         events.append((args, kwargs))
+   -                         if outcome == 'timeout':
+   -                             raise subprocess.TimeoutExpired(args[0], 8, output=b'partial\xff', stderr=b'err\r\n')
+   -                         if outcome == 'oserror':
+   -                             raise OSError('spawn failed')
+   -                         (output / 'response.json').write_text('{"ok":true}')
+   -                         return types.SimpleNamespace(returncode=0, stdout=b'{"size":2}', stderr=b'* SSL connection using TLSv1.3 / cipher / X25519MLKEM768\n')
+43 +                         if outcome == "timeout":
+44 +                             raise subprocess.TimeoutExpired(
+45 +                                 args[0], 8, output=b"partial\xff", stderr=b"err\r\n"
+46 +                             )
+47 +                         if outcome == "oserror":
+48 +                             raise OSError("spawn failed")
+49 +                         (output / "response.json").write_text('{"ok":true}')
+50 +                         return types.SimpleNamespace(
+51 +                             returncode=0,
+52 +                             stdout=b'{"size":2}',
+53 +                             stderr=b"* SSL connection using TLSv1.3 / cipher / X25519MLKEM768\n",
+54 +                         )
+55 +
+56 |                     original_write = pathlib.Path.write_text
+57 +
+58 |                     def write(path, *args, **kwargs):
+   -                         if outcome == 'partial' and path.name == 'client.stderr.log':
+   -                             raise OSError('log failed')
+59 +                         if outcome == "partial" and path.name == "client.stderr.log":
+60 +                             raise OSError("log failed")
+61 |                         return original_write(path, *args, **kwargs)
+   -                     with patch.object(module.subprocess, 'run', side_effect=spawn), patch.object(module.time, 'monotonic_ns', side_effect=[11, 22]), patch.object(pathlib.Path, 'write_text', write):
+62 +
+63 +                     with (
+64 +                         patch.object(module.subprocess, "run", side_effect=spawn),
+65 +                         patch.object(module.time, "monotonic_ns", side_effect=[11, 22]),
+66 +                         patch.object(pathlib.Path, "write_text", write),
+67 +                     ):
+68 |                         try:
+   -                             result = module._transfer('curl', 443, 'ca.pem', types.SimpleNamespace(payload=payload, operation_id='id'), output, hostname, 'X25519MLKEM768', pre_spawn=lambda: events.append('pre_spawn'))
+69 +                             result = module._transfer(
+70 +                                 "curl",
+71 +                                 443,
+72 +                                 "ca.pem",
+73 +                                 types.SimpleNamespace(payload=payload, operation_id="id"),
+74 +                                 output,
+75 +                                 hostname,
+76 +                                 "X25519MLKEM768",
+77 +                                 pre_spawn=lambda: events.append("pre_spawn"),
+78 +                             )
+79 |                         except Exception as exc:
+--------------------------------------------------------------------------------
+84 |                     return result, events, files
+85 +
+86 |                 self.assertEqual(run(baseline), run(client))
+87 |
+88 |
+   - if __name__ == '__main__':
+89 + if __name__ == "__main__":
+90 |     unittest.main()
+   |
+
+unformatted: File would be reformatted
+  --> pqc_model/test_proxy_characterization.py:2:1
+   |
+1  | """Offline differential observations for the fault relay."""
+2  +
+3  | import importlib.util
+--------------------------------------------------------------------------------
+10 | def original():
+   -     path = Path(__file__).parents[1] / 'docs/working-model-2026-12-16/proxy/fault_proxy.original.py'
+   -     spec = importlib.util.spec_from_file_location('pqc_model._original_proxy', path)
+11 +     path = Path(__file__).parents[1] / "docs/working-model-2026-12-16/proxy/fault_proxy.original.py"
+12 +     spec = importlib.util.spec_from_file_location("pqc_model._original_proxy", path)
+13 |     module = importlib.util.module_from_spec(spec)
+--------------------------------------------------------------------------------
+19 |     calls = []
+   -     client = mock.Mock(name='client')
+   -     upstream = mock.Mock(name='upstream')
+   -     for name, conn in [('client', client), ('upstream', upstream)]:
+   -         for method in ('settimeout', 'connect', 'shutdown', 'sendall', 'close', 'setsockopt'):
+   -             getattr(conn, method).side_effect = lambda *args, n=name, m=method: calls.append((n, m, args))
+   -     upstream.getsockname.return_value = ('localhost', 12)
+   -     client.recv.return_value = b'' if scenario == 'eof' else b'client'
+   -     upstream.recv.return_value = b'' if scenario == 'eof' else b'server'
+   -     if scenario == 'reset_failure':
+   -         upstream.setsockopt.side_effect = OSError('linger')
+   -     observation = {'connection_id': 3, 'errors': []}
+   -     with mock.patch.object(module.socket, 'socket', return_value=upstream), mock.patch.object(module.time, 'monotonic_ns', return_value=99):
+20 +     client = mock.Mock(name="client")
+21 +     upstream = mock.Mock(name="upstream")
+22 +     for name, conn in [("client", client), ("upstream", upstream)]:
+23 +         for method in ("settimeout", "connect", "shutdown", "sendall", "close", "setsockopt"):
+24 +             getattr(conn, method).side_effect = lambda *args, n=name, m=method: calls.append(
+25 +                 (n, m, args)
+26 +             )
+27 +     upstream.getsockname.return_value = ("localhost", 12)
+28 +     client.recv.return_value = b"" if scenario == "eof" else b"client"
+29 +     upstream.recv.return_value = b"" if scenario == "eof" else b"server"
+30 +     if scenario == "reset_failure":
+31 +         upstream.setsockopt.side_effect = OSError("linger")
+32 +     observation = {"connection_id": 3, "errors": []}
+33 +     with (
+34 +         mock.patch.object(module.socket, "socket", return_value=upstream),
+35 +         mock.patch.object(module.time, "monotonic_ns", return_value=99),
+36 +     ):
+37 |         relay = module.FaultRelay(42, fault_spec=token)
+   -         relay._observe_client = lambda *a: calls.append(('observe_client',))
+   -         relay._observe_server = lambda *a: calls.append(('observe_server',))
+   -         relay._finish_client = lambda *a: calls.append(('finish_client',))
+   -         relay._event = lambda *a: calls.append(('event',))
+38 +         relay._observe_client = lambda *a: calls.append(("observe_client",))
+39 +         relay._observe_server = lambda *a: calls.append(("observe_server",))
+40 +         relay._finish_client = lambda *a: calls.append(("finish_client",))
+41 +         relay._event = lambda *a: calls.append(("event",))
+42 |         observer = mock.Mock()
+   -         observer.finish.side_effect = lambda: calls.append(('finish_observer',))
+   -         observer.feed.side_effect = lambda data: calls.append(('observer_feed', data))
+43 +         observer.finish.side_effect = lambda: calls.append(("finish_observer",))
+44 +         observer.feed.side_effect = lambda data: calls.append(("observer_feed", data))
+45 |         gate = mock.Mock(observer=None, held_bytes=7)
+   -         gate.feed.return_value = (b'prefix', scenario in ('reset', 'drop', 'reset_failure'))
+   -         relay.stop.wait = lambda duration: calls.append(('wait', duration))
+46 +         gate.feed.return_value = (b"prefix", scenario in ("reset", "drop", "reset_failure"))
+47 +         relay.stop.wait = lambda duration: calls.append(("wait", duration))
+48 |         ready = [[client, upstream], []]
+49 +
+50 |         def select(*args):
+   -             if scenario in ('oserror', 'valueerror'):
+   -                 raise (OSError('io') if scenario == 'oserror' else ValueError('value'))
+51 +             if scenario in ("oserror", "valueerror"):
+52 +                 raise (OSError("io") if scenario == "oserror" else ValueError("value"))
+53 |             if ready:
+54 |                 return ready.pop(0), [], []
+55 |             relay.stop.set()
+56 |             return [], [], []
+   -         with mock.patch.object(module._wire, 'ServerHelloObserver', return_value=observer), mock.patch.object(module, 'RecordGate', return_value=gate), mock.patch.object(module.select, 'select', side_effect=select):
+57 +
+58 +         with (
+59 +             mock.patch.object(module._wire, "ServerHelloObserver", return_value=observer),
+60 +             mock.patch.object(module, "RecordGate", return_value=gate),
+61 +             mock.patch.object(module.select, "select", side_effect=select),
+62 +         ):
+63 |             relay._forward(client, observation)
+--------------------------------------------------------------------------------
+69 |         baseline = original()
+   -         for token in ('R', 'D'):
+   -             for scenario in ('eof', 'pass', 'reset', 'drop', 'reset_failure', 'oserror', 'valueerror'):
+70 +         for token in ("R", "D"):
+71 +             for scenario in (
+72 +                 "eof",
+73 +                 "pass",
+74 +                 "reset",
+75 +                 "drop",
+76 +                 "reset_failure",
+77 +                 "oserror",
+78 +                 "valueerror",
+79 +             ):
+80 |                 with self.subTest(token=token, scenario=scenario):
+   -                     self.assertEqual(observe(baseline, token, scenario), observe(fault_proxy, token, scenario))
+81 +                     self.assertEqual(
+82 +                         observe(baseline, token, scenario), observe(fault_proxy, token, scenario)
+83 +                     )
+84 |
+85 |     def test_no_fault_delegates(self):
+86 |         relay = fault_proxy.FaultRelay(42)
+   -         with mock.patch.object(fault_proxy._wire.WireRelay, '_forward', return_value='delegated') as forward:
+   -             self.assertEqual(relay._forward('client', 'observation'), 'delegated')
+   -             forward.assert_called_once_with('client', 'observation')
+87 +         with mock.patch.object(
+88 +             fault_proxy._wire.WireRelay, "_forward", return_value="delegated"
+89 +         ) as forward:
+90 +             self.assertEqual(relay._forward("client", "observation"), "delegated")
+91 +             forward.assert_called_once_with("client", "observation")
+   |
+
+3 files would be reformatted, 108 files already formatted

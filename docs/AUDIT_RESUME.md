@@ -1,5 +1,74 @@
 # Paused audit checkpoint
 
+## Latest working-model handoff — 16 December 2026
+
+The 14 December paused tree was verified byte-for-byte before resuming. Exact
+behavior preservation remains the user's selected boundary; the two malformed
+comparator verdict changes are still proposals outside active code. Paper work
+is on hold. See [the current record](working-model-2026-12-16/README.md).
+
+Targeted comparator/execution/evaluator/runtime/controller/client/proxy/server
+refactors are locally committed, with characterization and independent review.
+Expanded Ruff and eight-module strict typing pass. The pinned Linux ARM64 suite
+passes 405 tests without skips; the separate audit suite passes 26 tests, both
+90% classifier coverage gates pass, and all three mutation controls are killed.
+Full golden reassessment reproduces 66/1,980 rows and 27,466 original hashes.
+
+The optional pinned Linux Go/Java lane now builds and tests both clients. Go
+tests, vet and race checks pass; Java passes 29 assertions plus four CLI tests.
+curl, Go and Java all pass H/C capability admission and binding checks. This is
+not the full N=30-per-cell Linux repeat study or a Windows Java root-cause result.
+
+Continue with the technical items listed at the end of the current record when
+the user resumes after the requested account-usage stopping point. Do not apply
+behavior-changing proposals, alter frozen values, push, publish or write a paper
+without a new instruction. Historical untracked transfer records remain intact.
+The earlier sections below are historical and are superseded by this handoff.
+
+The compact [saved continuation](working-model-2026-12-16/HANDOFF.md) lists exact
+operational paths and the remaining technical experiment work. All engineering
+changes described there have been saved locally; publication remains disabled.
+
+## Latest user pause — 14 December 2026
+
+Implementation is paused at the user's request. The authoritative current
+handoff is [the saved working-model checkpoint](working-model-2026-12-14/PAUSED.md).
+Paper writing is on hold. User selected exact behavior preservation: the two
+earlier malformed-input verdict fixes are now proposals outside active source.
+Uncommitted helper refactors, characterization tests, typing, and lint triage are
+saved. Final integrated Docker/golden/property/coverage/mutation gates and
+module commits remain pending. Earlier sections below are historical checkpoints
+and must not be interpreted as final acceptance of the current working tree.
+
+## Mac continuation — 14 December 2026
+
+The audit has resumed. The prior interrupted full golden verification now passes
+on this Mac: 66 Phase 3 rows, 1,980 Phase 4 rows, and 27,466 artifact hashes.
+The pinned Linux ARM64 setup also passed all strict suites and v1/v2 demos.
+
+The next comparator helper extraction is applied in the working tree, preserving
+full outputs in 16,000 parent differential comparisons and an independent 40,000
+comparison review. Two characterization tests were added. Quality checks, the
+per-classifier coverage gate, and full golden reassessment pass. See the
+[continuation report](audit-mac-2026-12-14/README.md) for fresh logs, reviewer scope,
+and two preexisting malformed-evidence findings found during review.
+
+Those two findings have now received separate failing regressions and targeted
+repairs in the working classifier: connection-local event ordering must be
+consistent before it supplies a positive witness, and complete zero-receipt
+closure requires explicit capture installation. Retained acquisition bytes,
+tagged historical source, original results, and golden expectations are preserved.
+Remaining candidate refactors and research/human gates are still unfinished.
+No commit or push has been made in this Mac continuation.
+
+Final repair acceptance: 386 strict container tests pass with zero skips;
+quality and per-classifier coverage gates pass; all 2,046 saved rows and 27,466
+artifact hashes reproduce under the unchanged golden gate. Independent review
+found no introduced issue. Next bounded module: review
+`evaluate_v2.compare_execution` and its historical candidate before editing.
+
+## Retained transfer checkpoint
+
 Updated 2026-12-14 for device transfer. The user paused the improvement task on
 2026-12-12; this transfer does not mark it complete or resume the research
 improvement prompt. Latest committed pre-transfer audit baseline: `18f5a58`.

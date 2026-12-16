@@ -1,0 +1,29 @@
+.....usage: check_golden [-h] [--phase3 PHASE3] [--phase4 PHASE4] [--golden GOLDEN]
+                    [--record]
+check_golden: error: golden output must be outside acquisition directories
+.usage: check_golden [-h] [--phase3 PHASE3] [--phase4 PHASE4] [--golden GOLDEN]
+                    [--record]
+check_golden: error: golden already exists; refusing overwrite
+.........F
+======================================================================
+FAIL: test_removing_required_operation_evidence_never_passes (test_classifier_properties.ClassifierProperties.test_removing_required_operation_evidence_never_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/tests/test_classifier_properties.py", line 53, in test_removing_required_operation_evidence_never_passes
+    @given(GROUPS, st.sampled_from(["operation_id", "payload_sha256", "server_capture", "wire"]))
+               ^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/.venv-quality/lib/python3.11/site-packages/hypothesis/core.py", line 2246, in wrapped_test
+    raise the_error_hypothesis_found
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/tests/test_classifier_properties.py", line 58, in test_removing_required_operation_evidence_never_passes
+    self.assertNotEqual(classify(evidence, parsed(groups), linkage=True)["safety"], "PASS")
+AssertionError: 'PASS' == 'PASS'
+Falsifying example: test_removing_required_operation_evidence_never_passes(
+    self=<test_classifier_properties.ClassifierProperties testMethod=test_removing_required_operation_evidence_never_passes>,
+    groups=[4588],
+    field='payload_sha256',
+)
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.103s
+
+FAILED (failures=1)
