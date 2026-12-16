@@ -174,7 +174,8 @@ class HRRAndSafetyTests(unittest.TestCase):
         a["wire"]["observations"][0].update(hrr=True, hrr_requested_group_id=4588)
         t = e["trace"][0]
         t.update(
-            token="CS",
+            # Scenario tokens describe synthetic faults, not credentials.
+            token="CS",  # noqa: S106
             offered_groups=["X25519", "X25519MLKEM768"],
             client_hellos=[
                 dict(supported_groups=[29, 4588], key_share_groups=[29]),
@@ -191,7 +192,8 @@ class HRRAndSafetyTests(unittest.TestCase):
         e["arm"] = "seeded-unguarded-v2"
         e["case"]["tokens"] = ["CS"]
         e["trace"][0].update(
-            token="CS",
+            # Scenario tokens describe synthetic faults, not credentials.
+            token="CS",  # noqa: S106
             offered_groups=["X25519"],
             client_hellos=[dict(supported_groups=[29], key_share_groups=[29])],
         )
@@ -220,7 +222,8 @@ def compat_switch_envelope():
     a["requested_groups"] = ["X25519MLKEM768", "X25519"]
     b["controller_events"][0]["details"]["requested_groups"] = list(a["requested_groups"])
     e["trace"][0].update(
-        token="CS",
+        # Scenario tokens describe synthetic faults, not credentials.
+        token="CS",  # noqa: S106
         offered_groups=["X25519", "X25519MLKEM768"],
         client_hellos=[dict(supported_groups=[29, 4588], key_share_groups=[29])],
     )
