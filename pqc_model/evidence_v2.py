@@ -57,7 +57,8 @@ def _validate(envelope):
     return c, b
 
 
-def _trace_reasons(c, a, t, accepted_before):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def _trace_reasons(c, a, t, accepted_before):  # noqa: C901
     reasons = []
 
     def check(ok, message):
@@ -171,7 +172,8 @@ def _trace_reasons(c, a, t, accepted_before):
     return reasons
 
 
-def assess(envelope):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def assess(envelope):  # noqa: C901
     v = dict(
         schema="verdict/v2",
         case_id=None,
@@ -201,7 +203,7 @@ def assess(envelope):
         any_503 = False
         any_success = False
         blocked = False
-        for a, t in zip(b["attempts"], envelope["trace"]):
+        for a, t in zip(b["attempts"], envelope["trace"], strict=False):
             witness, transport, block = _assess_attempt(b, a)
             own = [e for e in events if e["attempt_id"] == a["attempt_id"]]
             kinds = [e["kind"] for e in own]
