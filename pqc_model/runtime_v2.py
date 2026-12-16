@@ -275,7 +275,8 @@ def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", op
             # Retry permission belongs to the latest finalized attempt. Earlier
             # 503 receipt remains cumulative evidence even after a zero-receipt
             # reference retry and must not prevent its next authorized attempt.
-            if verdict["attempts"][-1]["delivery"] != "zero":
+            # Keep nested evidence gates to preserve reviewable decision order.
+            if verdict["attempts"][-1]["delivery"] != "zero":  # noqa: SIM102
                 if not services.permit_http503_reference(bundle):
                     break
             if arm == "fail-stop-v2":
