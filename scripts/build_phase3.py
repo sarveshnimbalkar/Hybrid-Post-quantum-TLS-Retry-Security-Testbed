@@ -76,20 +76,24 @@ def main():
     classes = ROOT / "artifacts/java-classes"
     classes.mkdir(exist_ok=True)
     env = dict(os.environ, GOTOOLCHAIN="local", CGO_ENABLED="0")
-    subprocess.run(
+    # Run local hash-checked toolchains with argument lists and no shell.
+    subprocess.run(  # noqa: S603
         [str(go), "test", "./..."], cwd=ROOT / "clients/go", env=env, check=True, timeout=120
     )
-    subprocess.run(
+    # Run local hash-checked toolchains with argument lists and no shell.
+    subprocess.run(  # noqa: S603
         [str(go), "vet", "./..."], cwd=ROOT / "clients/go", env=env, check=True, timeout=60
     )
-    subprocess.run(
+    # Run local hash-checked toolchains with argument lists and no shell.
+    subprocess.run(  # noqa: S603
         [str(go), "build", "-o", str(binary), "."],
         cwd=ROOT / "clients/go",
         env=env,
         check=True,
         timeout=120,
     )
-    subprocess.run(
+    # Run local hash-checked toolchains with argument lists and no shell.
+    subprocess.run(  # noqa: S603
         [
             str(jdk / "javac.exe"),
             "-Xlint:all",
@@ -101,7 +105,8 @@ def main():
         check=True,
         timeout=60,
     )
-    subprocess.run(
+    # Run local hash-checked toolchains with argument lists and no shell.
+    subprocess.run(  # noqa: S603
         [str(jdk / "java.exe"), "-cp", str(classes), "Phase3ClientTest"], check=True, timeout=30
     )
     from pqc_model.toolchain import CURL
