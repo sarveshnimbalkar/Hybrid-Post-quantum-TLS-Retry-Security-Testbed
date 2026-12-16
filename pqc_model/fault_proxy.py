@@ -21,7 +21,8 @@ class RecordGate:
         self.span = bytearray()
         self.handshakes = bytearray()
         self.triggered = False
-        self.observer = _wire.ServerHelloObserver(observation) if token == "D" else None
+        # Scenario tokens describe synthetic faults, not credentials.
+        self.observer = _wire.ServerHelloObserver(observation) if token == "D" else None  # noqa: S105
 
     def feed(self, data):
         self.records.extend(data)
@@ -118,6 +119,43 @@ class FaultRelay(_wire.WireRelay):
             self.reset_outcomes.append(result)
         return successful
 
+    def _apply_fault(self, client, upstream, observation, gate, journal):
+        journal.update(
+            connection_id=observation["connection_id"],
+            trigger_seen=True,
+            held_bytes=gate.held_bytes,
+            monotonic_ns=time.monotonic_ns(),
+        )
+        if self.fault_spec == "R":
+            journal["action_applied"] = self._abort((client, upstream))
+            if not journal["action_applied"]:
+                journal["error"] = "unsupported or failed abortive close; see reset_outcomes"
+        else:
+            journal["action_applied"] = True
+            # No traffic in either direction is released after this point.
+            self.stop.wait(3)
+
+    def _forward_data(
+        self, source, target, data, client, upstream, observation, observer, gate, journal
+    ):
+        if source is client:
+            self._observe_client(data, observation)
+        if source is upstream:
+            self._observe_server(data, observation)
+        selected = (source is client) == (self.fault_spec == "R")
+        if source is upstream and self.fault_spec != "D":
+            observer.feed(data)
+        if selected and not journal["trigger_seen"]:
+            data, triggered = gate.feed(data)
+            if data:
+                target.sendall(data)
+            if not triggered:
+                return False
+            self._apply_fault(client, upstream, observation, gate, journal)
+            return True
+        target.sendall(data)
+        return False
+
     def _forward(self, client, observation):
         if self.fault_spec is None:
             return super()._forward(client, observation)
@@ -141,42 +179,16 @@ class FaultRelay(_wire.WireRelay):
                     data = source.recv(65536)
                     if not data:
                         active.remove(source)
-                        try:
+                        # Keep explicit cleanup exception handling for capture lifecycle readability.
+                        try:  # noqa: SIM105
                             target.shutdown(socket.SHUT_WR)
                         except OSError:
                             pass
                         continue
-                    if source is client:
-                        self._observe_client(data, observation)
-                    if source is upstream:
-                        self._observe_server(data, observation)
-                    selected = (source is client) == (self.fault_spec == "R")
-                    if source is upstream and self.fault_spec != "D":
-                        observer.feed(data)
-                    if selected and not journal["trigger_seen"]:
-                        data, triggered = gate.feed(data)
-                        if data:
-                            target.sendall(data)
-                        if not triggered:
-                            continue
-                        journal.update(
-                            connection_id=observation["connection_id"],
-                            trigger_seen=True,
-                            held_bytes=gate.held_bytes,
-                            monotonic_ns=time.monotonic_ns(),
-                        )
-                        if self.fault_spec == "R":
-                            journal["action_applied"] = self._abort((client, upstream))
-                            if not journal["action_applied"]:
-                                journal["error"] = (
-                                    "unsupported or failed abortive close; see reset_outcomes"
-                                )
-                        else:
-                            journal["action_applied"] = True
-                            # No traffic in either direction is released after this point.
-                            self.stop.wait(3)
+                    if self._forward_data(
+                        source, target, data, client, upstream, observation, observer, gate, journal
+                    ):
                         return
-                    target.sendall(data)
         except (OSError, ValueError) as exc:
             observation["errors"].append(f"relay I/O failed: {exc!r}")
             if journal["error"] is None:
