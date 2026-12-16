@@ -129,7 +129,8 @@ def render_report(results, output):
     return {"json": str(json_path), "html": str(html_path)}
 
 
-def _assess_attempt(bundle, attempt):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def _assess_attempt(bundle, attempt):  # noqa: C901
     # Ordinary connection observer uses only explicit block evidence; it does
     # not infer or repair controller ordering for started connections.
     blocks = [
@@ -351,7 +352,8 @@ def _assess_attempt(bundle, attempt):
     return result, completed, False
 
 
-def per_connection_assess(bundle):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def per_connection_assess(bundle):  # noqa: C901
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
     operation_id = None
     if type(bundle) is dict and type(bundle.get("operation")) is dict:
