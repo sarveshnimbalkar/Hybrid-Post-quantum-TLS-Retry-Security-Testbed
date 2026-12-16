@@ -19,7 +19,8 @@ def evidence(groups, failed_first=False):
                 dict(
                     seq=len(events),
                     attempt_id="op:1",
-                    connection_id=cid,
+                    # Callback completes within this iteration before captured variables change.
+                    connection_id=cid,  # noqa: B023
                     kind=kind,
                     details=details,
                 )
