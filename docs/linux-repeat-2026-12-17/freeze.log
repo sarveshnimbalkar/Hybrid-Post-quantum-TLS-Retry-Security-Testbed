@@ -1,0 +1,18 @@
+ Container project-phase3-run-cde30cf33ea5 Creating 
+ Container project-phase3-run-cde30cf33ea5 Created 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scripts/freeze_linux_repeat.py", line 58, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/scripts/freeze_linux_repeat.py", line 54, in main
+    print(prepare(args.registry, args.capability_record, args.manifest))
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scripts/freeze_linux_repeat.py", line 42, in prepare
+    with destination.open("x", encoding="utf-8") as output:
+         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/workspace/docs/linux-repeat-2026-12-17/manifest.json'

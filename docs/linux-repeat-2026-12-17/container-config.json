@@ -1,0 +1,48 @@
+{
+  "name": "project",
+  "services": {
+    "phase3": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "PQC_CONTAINER_METADATA": "/workspace/artifacts/phase3-linux/container-image.json",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "image": "pqc-testbed:phase3-linux-arm64",
+      "network_mode": "none",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": [
+        "/tmp:rw,exec,nosuid,nodev"
+      ],
+      "user": "501:20",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project",
+          "target": "/workspace",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/artifacts",
+          "target": "/workspace/artifacts",
+          "bind": {}
+        }
+      ],
+      "build": {
+        "context": "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project",
+        "dockerfile": "Dockerfile.phase3-linux-arm64",
+        "additional_contexts": {
+          "toolchains": "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./.setup/linux-arm64-downloads"
+        }
+      }
+    }
+  }
+}

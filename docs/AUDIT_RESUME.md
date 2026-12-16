@@ -1,5 +1,20 @@
 # Paused audit checkpoint
 
+## Latest technical continuation — 17 December 2026
+
+The full Linux ARM64 N=30-per-cell repeat is complete: 1,980 tasks, zero execution,
+unknown, postprocessing or invalid-scenario outcomes; 1,680 PASS, 300 seeded
+VIOLATION and 30 unchanged-prediction mismatch rows. All Linux outputs reproduced
+in offline reassessment with 26,580 artifact hashes verified. The original golden
+gate still passes unchanged. See [the local record](linux-repeat-2026-12-17/README.md).
+
+Unsigned local preregistration tag `linux-arm64-repeat-2026-12-17` binds the
+manifest before acquisition. Data are committed locally with disposable keys
+excluded. No push, publication, signing or paper writing occurred. Remaining
+technical work: causal diagnosis of Windows-specific Java/fault failures and
+separate approved-fallback false-block/guard-cost measurements. Exact-behavior
+constraints and held behavioral proposals remain in force.
+
 ## Latest working-model handoff — 16 December 2026
 
 The 14 December paused tree was verified byte-for-byte before resuming. Exact

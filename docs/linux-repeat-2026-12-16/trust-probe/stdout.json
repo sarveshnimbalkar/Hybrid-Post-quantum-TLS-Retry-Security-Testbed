@@ -1,0 +1,32 @@
+{
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "curl": "curl 8.20.0 (aarch64-unknown-linux-gnu) libcurl/8.20.0 OpenSSL/3.5.5 zlib/1.2.13\nRelease-Date: 2026-04-29\nProtocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns mqtt mqtts pop3 pop3s rtsp smtp smtps telnet tftp ws wss\nFeatures: alt-svc AsynchDNS HSTS HTTPS-proxy IPv6 Largefile libz SSL threadsafe TLS-SRP UnixSockets\n",
+  "controls_valid": true,
+  "results": {
+    "good_ca_file": {
+      "exit": 0,
+      "stdout": "ok",
+      "stderr": ""
+    },
+    "wrong_ca_file": {
+      "exit": 60,
+      "stdout": "",
+      "stderr": "curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above.\n"
+    },
+    "ssl_cert_dir": {
+      "exit": 60,
+      "stdout": "",
+      "stderr": "curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above.\n"
+    },
+    "explicit_capath": {
+      "exit": 0,
+      "stdout": "ok",
+      "stderr": ""
+    },
+    "combined_dir_capath": {
+      "exit": 0,
+      "stdout": "ok",
+      "stderr": ""
+    }
+  }
+}

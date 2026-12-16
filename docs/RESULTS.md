@@ -11,6 +11,7 @@ key-exchange policy, and what evidence supports that judgment.
 | --- | --- | --- |
 | [Client comparison](PHASE3_RESULTS.md) | Six cases × eleven configurations: 66 rows | Ten violations in intentionally narrowing wrappers; one prediction mismatch retained |
 | [Repeated experiment](PHASE4_RESULTS.md) | 30 repeats of the 66-cell matrix: 1,980 attempts | 1,579 PASS, 281 VIOLATION, 120 INCONCLUSIVE; 11 invalid fault scenarios retained |
+| [Linux ARM64 repeat](linux-repeat-2026-12-17/README.md) | Fresh 30 repeats of the same 66 cells: 1,980 attempts | 1,680 PASS, 300 seeded-control VIOLATION, zero INCONCLUSIVE/invalid scenarios; 30 original-prediction mismatches retained |
 
 All 281 reference violations in the repeat study came from deliberately
 narrowing Go/Java wrappers. The measurements do not establish unsafe defaults
@@ -41,7 +42,7 @@ guarantee.
 | What is the globally minimal evidence needed? | Not established by these field-removal experiments |
 | How often do guards unnecessarily block approved fallback? | Not measured |
 | What is the causal performance cost of the guard? | Not isolated by recorded invocation timings |
-| Does the complete repeat study reproduce in Linux/container environments? | Remains open in the recorded Phase 4 status |
+| Does the complete repeat study run in Linux/container environments? | Full N=30-per-cell matrix completed on Linux ARM64; outcomes differ from Windows. The linked comparison is descriptive, not a pure OS causal result. |
 | Has this reproduced an inaccessible IEEE verifier's experiments? | No |
 | Are these classifiers accurate against independent ground truth? | Not established by shared records or parser agreement |
 
