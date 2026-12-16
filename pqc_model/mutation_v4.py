@@ -69,7 +69,8 @@ def _execute(root, timeout):
         + ");r=unittest.TextTestRunner(verbosity=2).run(s);sys.exit(0 if r.wasSuccessful() and r.testsRun and not r.skipped else 1)",
     ]
     try:
-        run = subprocess.run(
+        # Run this interpreter on fixed test modules with arguments and no shell.
+        run = subprocess.run(  # noqa: S603
             command, cwd=root, env=env, text=True, capture_output=True, timeout=timeout
         )
     except subprocess.TimeoutExpired as exc:
