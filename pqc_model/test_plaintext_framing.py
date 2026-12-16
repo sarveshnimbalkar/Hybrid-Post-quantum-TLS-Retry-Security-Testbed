@@ -26,7 +26,8 @@ class LegacyFramingTests(unittest.TestCase):
                 operation = Operation("1" * 32, b"abcdefgh")
                 server = SimpleNamespace(
                     operation=operation,
-                    event=lambda kind, **fields: events.append({"event": kind, **fields}),
+                    # Callback completes within this iteration before captured variables change.
+                    event=lambda kind, **fields: events.append({"event": kind, **fields}),  # noqa: B023
                 )
                 client, accepted = socket.socketpair()
                 client.settimeout(3)
@@ -34,11 +35,14 @@ class LegacyFramingTests(unittest.TestCase):
 
                 def handle():
                     try:
-                        RequestHandler(accepted, ("127.0.0.1", 12345), server)
+                        # Callback completes within this iteration before captured variables change.
+                        RequestHandler(accepted, ("127.0.0.1", 12345), server)  # noqa: B023
                     except Exception as exc:
-                        errors.append(exc)
+                        # Callback completes within this iteration before captured variables change.
+                        errors.append(exc)  # noqa: B023
                     finally:
-                        accepted.close()
+                        # Callback completes within this iteration before captured variables change.
+                        accepted.close()  # noqa: B023
 
                 worker = threading.Thread(target=handle, daemon=True)
                 worker.start()
