@@ -91,7 +91,8 @@ class ProvenanceTests(unittest.TestCase):
             metadata = Path(folder) / "identity.json"
             for raw in ("{", '{"image_id":"latest"}'):
                 metadata.write_text(raw)
-                with patch.dict(
+                # Keep explicit nested scopes for fixture and patch lifetimes.
+                with patch.dict(  # noqa: SIM117
                     "os.environ", {"PQC_CONTAINER_METADATA": str(metadata)}, clear=True
                 ):
                     with self.assertRaises(ValueError):
@@ -125,7 +126,8 @@ class ProvenanceTests(unittest.TestCase):
         self.assertTrue(value["python"]["error"])
 
     def test_explicit_metadata_path_missing_fails_before_evidence(self):
-        with patch.dict(
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with patch.dict(  # noqa: SIM117
             "os.environ", {"PQC_CONTAINER_METADATA": "missing-container-identity.json"}, clear=True
         ):
             with self.assertRaisesRegex(ValueError, "configured container metadata"):
