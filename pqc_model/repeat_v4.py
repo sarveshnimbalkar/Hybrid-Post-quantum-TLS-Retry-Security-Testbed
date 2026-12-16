@@ -465,16 +465,27 @@ def run(manifest_path, tag, output, *, resume=False):
     # Require an annotated local tag. This is explicitly tagged, not a claim of
     # cryptographic signing or publication. No tag is pushed by this driver.
     if (
-        subprocess.check_output(
-            ["git", "cat-file", "-t", "refs/tags/" + tag], cwd=root, text=True
+        # Run local Git for repository binding checks with arguments and no shell.
+        subprocess.check_output(  # noqa: S603
+            # Git is an intentional PATH dependency; arguments run without a shell.
+            # Git is an intentional PATH dependency; arguments run without a shell.
+            ["git", "cat-file", "-t", "refs/tags/" + tag],  # noqa: S607
+            cwd=root,
+            text=True,  # noqa: S607
         ).strip()
         != "tag"
     ):
         raise ValueError("an annotated preregistration tag is required")
-    commit = subprocess.check_output(
-        ["git", "rev-parse", tag + "^{commit}"], cwd=root, text=True
+    # Run local Git for repository binding checks with arguments and no shell.
+    commit = subprocess.check_output(  # noqa: S603
+        # Git is an intentional PATH dependency; arguments run without a shell.
+        # Git is an intentional PATH dependency; arguments run without a shell.
+        ["git", "rev-parse", tag + "^{commit}"],  # noqa: S607
+        cwd=root,
+        text=True,  # noqa: S607
     ).strip()
-    if subprocess.check_output(["git", "show", commit + ":" + rel], cwd=root) != raw:
+    # Run local Git for repository binding checks with arguments and no shell. Git is an intentional PATH dependency; arguments run without a shell.
+    if subprocess.check_output(["git", "show", commit + ":" + rel], cwd=root) != raw:  # noqa: S603, S607
         raise ValueError("tag does not bind manifest bytes")
     if (
         source_fingerprints(clients) != m["source_sha256"]
