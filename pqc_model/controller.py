@@ -64,12 +64,166 @@ def run_operation(spec, services, approval_provider=None):
         services.close()
 
 
-def _run_operation(spec, services, approval_provider=None):
-    """Execute a frozen token script against caller-owned local services.
+def _execute_attempt(services, ordinal, endpoint_id, token, groups, arm, aid, endpoint):
+    services.begin(ordinal, endpoint_id, token[1] if token[1] != "S" else None)
+    config = services.config(groups)
+    planned_ns = time.monotonic_ns()
+    transfer = transfer_seeded_attempt if arm == "seeded-unguarded-v1" else transfer_attempt
+    try:
+        raw = transfer(config, services.context, endpoint, aid, config.output_dir)
+    finally:
+        services.end_attempt()
+    write_json(services.output / f"client-{ordinal}.json", raw)
+    current = collect_bundle(services, raw, groups, planned_ns)
+    attempt = current["attempts"][0]
+    fault = copy.deepcopy(services.relay.fault_journal)
+    if fault is not None:
+        fault["monotonic_ns"] = fault["monotonic_ns"] or planned_ns
+        if fault["connection_id"] is not None:
+            accepts = [e for e in attempt["server"]["events"] if e["kind"] == "tcp_accept"]
+            fault["connection_id"] = accepts[0]["connection_id"] if len(accepts) == 1 else None
+        attempt["fault"] = fault
+    return current, attempt, fault
 
-    seeded-unguarded-v1 is deliberately unsafe experimental code, not evidence
-    of a defect in curl. Recovery always uses the guarded transport path.
-    """
+
+def _append_attempt_events(current, journal, aid, fault):
+    for event in current["controller_events"]:
+        if event["kind"] == "operation_stopped":
+            continue
+        if event["kind"] == "attempt_planned" and any(
+            e["attempt_id"] == aid and e["kind"] == "attempt_planned" for e in journal
+        ):
+            continue
+        event["seq"] = len(journal)
+        if event["kind"] == "attempt_finished" and fault:
+            event["details"]["execution"] = (
+                "fault_applied" if fault["action_applied"] else "fault_missed"
+            )
+        journal.append(event)
+
+
+def _ensure_bundle(bundle, services, attempts, journal):
+    if bundle is None:
+        # Pre-invocation policy refusal has no invented network evidence.
+        # Runtime attribution still exists even when no transfer starts.
+        metadata = services.output / "container-image.raw.json"
+        artifacts = (
+            [
+                {
+                    "path": metadata.name,
+                    "state": "present",
+                    "sha256": hashlib.sha256(metadata.read_bytes()).hexdigest(),
+                    "reason": None,
+                }
+            ]
+            if metadata.is_file()
+            else []
+        )
+        bundle = {
+            "schema": "evidence/v1",
+            "run_id": services.run_id,
+            "operation": json.loads(json.dumps(dict(services.context.record), default=list)),
+            "policy": services.policy,
+            "registry": services.registry,
+            "environment": services.environment,
+            "attempts": attempts,
+            "controller_events": journal,
+            "artifact_manifest": artifacts,
+            "cleanup_ok": services.cleanup_ok,
+        }
+    return bundle
+
+
+def _write_controller_error(exc, services, attempts, journal):
+    error = {"error": repr(exc), "attempts": attempts, "controller_events": journal}
+    for name, capture in (
+        ("server", services.server.capture_snapshot),
+        ("wire", lambda: copy.deepcopy(services.relay.observations)),
+    ):
+        try:
+            error[name] = capture()
+        except Exception as failure:
+            error[name] = None
+            error.setdefault("diagnostic_errors", []).append(repr(failure))
+    write_json(services.output / "controller-error.json", error)
+
+
+def _plan_recovery(services, tokens, approval_provider, journal, attempts, endpoint_id, approval):
+    from .recovery import RecoveryManager
+
+    recovery_manager = RecoveryManager(
+        services.policy,
+        services.registry,
+        json.loads(json.dumps(dict(services.context.record), default=list)),
+    )
+    candidate = recovery_manager.select_backup()
+    if candidate is None or approval_provider is None:
+        return recovery_manager, approval, endpoint_id, True
+    next_aid = f"{services.operation.operation_id}:2"
+    next_groups = ["X25519MLKEM768"] if tokens[1][0] == "H" else ["X25519"]
+    _event(
+        journal,
+        next_aid,
+        "attempt_planned",
+        endpoint_id=candidate["endpoint_id"],
+        requested_groups=next_groups,
+    )
+    challenge = recovery_manager.challenge(candidate)
+    _event(
+        journal,
+        next_aid,
+        "approval_requested",
+        nonce=challenge["nonce"],
+        endpoint_id=candidate["endpoint_id"],
+        expires_monotonic_ns=challenge["expires_monotonic_ns"],
+    )
+    print(
+        f"Primary failed; verified zero receipt. Proposed backup: {candidate['hostname']}:{candidate['port']}"
+    )
+    response = approval_provider.request(challenge, challenge["expires_monotonic_ns"])
+    approval = recovery_manager.approve(challenge, response)
+    _event(
+        journal,
+        next_aid,
+        "approval_decided",
+        nonce=challenge["nonce"],
+        decision=recovery_manager.last_decision,
+    )
+    if approval is None:
+        services.endpoint = candidate
+        _event(journal, next_aid, "attempt_blocked", reason="approval")
+        attempts.append(_blocked(services, 2, next_groups))
+        return recovery_manager, approval, endpoint_id, True
+    endpoint_id = candidate["endpoint_id"]
+    return recovery_manager, approval, endpoint_id, False
+
+
+def _validate_or_block(
+    services, ordinal, groups, arm, endpoint, endpoint_id, aid, journal, attempts
+):
+    try:
+        validate_attempt(
+            services.policy,
+            endpoint,
+            groups if arm != "seeded-unguarded-v1" else services.policy["allowed_groups"],
+        )
+    except ValueError:
+        # Recovery may already have planned this attempt before consent.
+        if not any(e["attempt_id"] == aid and e["kind"] == "attempt_planned" for e in journal):
+            _event(
+                journal,
+                aid,
+                "attempt_planned",
+                endpoint_id=endpoint_id,
+                requested_groups=list(groups),
+            )
+        _event(journal, aid, "attempt_blocked", reason="policy")
+        attempts.append(_blocked(services, ordinal, groups))
+        return False
+    return True
+
+
+def _validate_operation_spec(spec, services):
     tokens = spec["tokens"]
     arm = spec.get("arm", "guarded-v1")
     if arm not in ("guarded-v1", "seeded-unguarded-v1", "fail-stop-v1"):
@@ -83,6 +237,25 @@ def _run_operation(spec, services, approval_provider=None):
     recovering = services.policy["mode"] == "recovery"
     if recovering and arm != "guarded-v1":
         raise ValueError("recovery never uses a seeded or permissive override arm")
+    return tokens, arm, recovering
+
+
+def _must_stop(verdict, services):
+    return (
+        verdict["completion"] == "completed"
+        or verdict["delivery"] != "zero"
+        or verdict["safety"] != "PASS"
+        or not services.cleanup_ok
+    )
+
+
+def _run_operation(spec, services, approval_provider=None):
+    """Execute a frozen token script against caller-owned local services.
+
+    seeded-unguarded-v1 is deliberately unsafe experimental code, not evidence
+    of a defect in curl. Recovery always uses the guarded transport path.
+    """
+    tokens, arm, recovering = _validate_operation_spec(spec, services)
     attempts, journal, bundle, approval = [], [], None, None
     endpoint_id = "primary"
     recovery_manager = None
@@ -94,167 +267,38 @@ def _run_operation(spec, services, approval_provider=None):
             )
             services.endpoint = endpoint
             groups = ("X25519MLKEM768",) if token[0] == "H" else ("X25519",)
-            try:
-                validate_attempt(
-                    services.policy,
-                    endpoint,
-                    groups if arm != "seeded-unguarded-v1" else services.policy["allowed_groups"],
-                )
-            except ValueError:
-                # Recovery may already have planned this attempt before consent.
-                if not any(
-                    e["attempt_id"] == aid and e["kind"] == "attempt_planned" for e in journal
-                ):
-                    _event(
-                        journal,
-                        aid,
-                        "attempt_planned",
-                        endpoint_id=endpoint_id,
-                        requested_groups=list(groups),
-                    )
-                _event(journal, aid, "attempt_blocked", reason="policy")
-                attempts.append(_blocked(services, ordinal, groups))
+            if not _validate_or_block(
+                services, ordinal, groups, arm, endpoint, endpoint_id, aid, journal, attempts
+            ):
                 break
             if approval is not None:
                 services.authorize_backup(recovery_manager, approval)
                 _event(journal, aid, "approval_consumed", nonce=approval["nonce"])
-            services.begin(ordinal, endpoint_id, token[1] if token[1] != "S" else None)
-            config = services.config(groups)
-            planned_ns = time.monotonic_ns()
-            transfer = transfer_seeded_attempt if arm == "seeded-unguarded-v1" else transfer_attempt
-            try:
-                raw = transfer(config, services.context, endpoint, aid, config.output_dir)
-            finally:
-                services.end_attempt()
-            write_json(services.output / f"client-{ordinal}.json", raw)
-            current = collect_bundle(services, raw, groups, planned_ns)
-            attempt = current["attempts"][0]
-            fault = copy.deepcopy(services.relay.fault_journal)
-            if fault is not None:
-                fault["monotonic_ns"] = fault["monotonic_ns"] or planned_ns
-                if fault["connection_id"] is not None:
-                    accepts = [e for e in attempt["server"]["events"] if e["kind"] == "tcp_accept"]
-                    fault["connection_id"] = (
-                        accepts[0]["connection_id"] if len(accepts) == 1 else None
-                    )
-                attempt["fault"] = fault
+            current, attempt, fault = _execute_attempt(
+                services, ordinal, endpoint_id, token, groups, arm, aid, endpoint
+            )
             attempts.append(attempt)
-            for event in current["controller_events"]:
-                if event["kind"] == "operation_stopped":
-                    continue
-                if event["kind"] == "attempt_planned" and any(
-                    e["attempt_id"] == aid and e["kind"] == "attempt_planned" for e in journal
-                ):
-                    continue
-                event["seq"] = len(journal)
-                if event["kind"] == "attempt_finished" and fault:
-                    event["details"]["execution"] = (
-                        "fault_applied" if fault["action_applied"] else "fault_missed"
-                    )
-                journal.append(event)
+            _append_attempt_events(current, journal, aid, fault)
             bundle = current
             bundle["operation"] = json.loads(json.dumps(bundle["operation"], default=list))
             bundle.update(attempts=attempts, controller_events=journal)
             verdict = assess(bundle)
             write_json(services.output / "evidence.json", bundle)
             # Unknown receipt must stop even if the client says retryable error.
-            if (
-                verdict["completion"] == "completed"
-                or verdict["delivery"] != "zero"
-                or verdict["safety"] != "PASS"
-                or not services.cleanup_ok
-            ):
+            if _must_stop(verdict, services):
                 break
             if arm == "fail-stop-v1":
                 break
             if recovering and ordinal == 1 and len(tokens) > 1:
-                from .recovery import RecoveryManager
-
-                recovery_manager = RecoveryManager(
-                    services.policy,
-                    services.registry,
-                    json.loads(json.dumps(dict(services.context.record), default=list)),
+                recovery_manager, approval, endpoint_id, stop = _plan_recovery(
+                    services, tokens, approval_provider, journal, attempts, endpoint_id, approval
                 )
-                candidate = recovery_manager.select_backup()
-                if candidate is None or approval_provider is None:
+                if stop:
                     break
-                next_aid = f"{services.operation.operation_id}:2"
-                next_groups = ["X25519MLKEM768"] if tokens[1][0] == "H" else ["X25519"]
-                _event(
-                    journal,
-                    next_aid,
-                    "attempt_planned",
-                    endpoint_id=candidate["endpoint_id"],
-                    requested_groups=next_groups,
-                )
-                challenge = recovery_manager.challenge(candidate)
-                _event(
-                    journal,
-                    next_aid,
-                    "approval_requested",
-                    nonce=challenge["nonce"],
-                    endpoint_id=candidate["endpoint_id"],
-                    expires_monotonic_ns=challenge["expires_monotonic_ns"],
-                )
-                print(
-                    f"Primary failed; verified zero receipt. Proposed backup: {candidate['hostname']}:{candidate['port']}"
-                )
-                response = approval_provider.request(challenge, challenge["expires_monotonic_ns"])
-                approval = recovery_manager.approve(challenge, response)
-                _event(
-                    journal,
-                    next_aid,
-                    "approval_decided",
-                    nonce=challenge["nonce"],
-                    decision=recovery_manager.last_decision,
-                )
-                if approval is None:
-                    services.endpoint = candidate
-                    _event(journal, next_aid, "attempt_blocked", reason="approval")
-                    attempts.append(_blocked(services, 2, next_groups))
-                    break
-                endpoint_id = candidate["endpoint_id"]
-        if bundle is None:
-            # Pre-invocation policy refusal has no invented network evidence.
-            # Runtime attribution still exists even when no transfer starts.
-            metadata = services.output / "container-image.raw.json"
-            artifacts = (
-                [
-                    {
-                        "path": metadata.name,
-                        "state": "present",
-                        "sha256": hashlib.sha256(metadata.read_bytes()).hexdigest(),
-                        "reason": None,
-                    }
-                ]
-                if metadata.is_file()
-                else []
-            )
-            bundle = {
-                "schema": "evidence/v1",
-                "run_id": services.run_id,
-                "operation": json.loads(json.dumps(dict(services.context.record), default=list)),
-                "policy": services.policy,
-                "registry": services.registry,
-                "environment": services.environment,
-                "attempts": attempts,
-                "controller_events": journal,
-                "artifact_manifest": artifacts,
-                "cleanup_ok": services.cleanup_ok,
-            }
+        bundle = _ensure_bundle(bundle, services, attempts, journal)
         bundle.update(attempts=attempts, controller_events=journal)
     except Exception as exc:
-        error = {"error": repr(exc), "attempts": attempts, "controller_events": journal}
-        for name, capture in (
-            ("server", services.server.capture_snapshot),
-            ("wire", lambda: copy.deepcopy(services.relay.observations)),
-        ):
-            try:
-                error[name] = capture()
-            except Exception as failure:
-                error[name] = None
-                error.setdefault("diagnostic_errors", []).append(repr(failure))
-        write_json(services.output / "controller-error.json", error)
+        _write_controller_error(exc, services, attempts, journal)
         raise
     finally:
         services.close()
