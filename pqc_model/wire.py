@@ -169,7 +169,8 @@ class WireRelay:
         while not self.stop.is_set():
             try:
                 client, _ = self.listener.accept()
-            except socket.timeout:
+            # On supported Python 3.11 socket.timeout aliases TimeoutError; preserve capture source.
+            except socket.timeout:  # noqa: UP041
                 continue
             except OSError:
                 break
@@ -221,7 +222,8 @@ class WireRelay:
                         active.remove(source)
                         if source is upstream:
                             observer.finish()
-                        try:
+                        # Keep explicit cleanup exception handling for capture lifecycle readability.
+                        try:  # noqa: SIM105
                             target.shutdown(socket.SHUT_WR)
                         except OSError:
                             pass
@@ -239,7 +241,8 @@ class WireRelay:
             self._finish_client(observation)
             observer.finish()
             for conn in (client, upstream):
-                try:
+                # Keep explicit cleanup exception handling for capture lifecycle readability.
+                try:  # noqa: SIM105
                     conn.close()
                 except OSError:
                     pass
@@ -256,7 +259,8 @@ class WireRelay:
         with self.lock:
             sockets = list(self.sockets)
         for conn in sockets:
-            try:
+            # Keep explicit cleanup exception handling for capture lifecycle readability.
+            try:  # noqa: SIM105
                 conn.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
