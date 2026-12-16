@@ -114,7 +114,8 @@ def load_wire_module():
 def _environment(curl, openssl, origin, *, metadata_output=None):
     binaries = {}
     for name, path, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
-        result = subprocess.run([str(path), flag], capture_output=True, text=True, timeout=5)
+        # Run the selected local TLS tool with explicit arguments and no shell.
+        result = subprocess.run([str(path), flag], capture_output=True, text=True, timeout=5)  # noqa: S603
         result.check_returncode()
         binaries[name] = {
             "path": str(path.resolve()),
@@ -425,7 +426,8 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
             continue
         diagnostics = raw_client if previous == ordinal else {}
         if previous != ordinal:
-            try:
+            # Keep explicit cleanup exception handling for capture lifecycle readability.
+            try:  # noqa: SIM105
                 diagnostics = json.loads(
                     (allocation.output / f"client-{previous}.json").read_text(encoding="utf-8")
                 )
