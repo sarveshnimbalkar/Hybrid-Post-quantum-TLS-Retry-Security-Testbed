@@ -33,7 +33,8 @@ def write(path, value):
 def checksum(data):
     if len(data) % 2:
         data += b"\0"
-    total = sum(struct.unpack("!%dH" % (len(data) // 2), data))
+    # Preserve the reference formatter and its exact byte representation.
+    total = sum(struct.unpack("!%dH" % (len(data) // 2), data))  # noqa: UP031
     while total >> 16:
         total = (total & 65535) + (total >> 16)
     return (~total) & 65535
@@ -122,8 +123,10 @@ def execute(reference, inputs, output):
     ]
     source_paths += sorted((reference / "registry").glob("*.yaml"))
     fingerprints = {p.relative_to(reference).as_posix(): sha(p.read_bytes()) for p in source_paths}
-    git = subprocess.run(
-        ["git", "-C", str(reference), "rev-parse", "HEAD"],
+    # Run local Git or the digest-reviewed parser with arguments and no shell.
+    git = subprocess.run(  # noqa: S603
+        # Git is an intentional PATH dependency; arguments run without a shell.
+        ["git", "-C", str(reference), "rev-parse", "HEAD"],  # noqa: S607
         capture_output=True,
         text=True,
         check=True,
@@ -180,7 +183,8 @@ def execute(reference, inputs, output):
                     manifest_path=str(folder / "manifest.json"),
                 )
                 command = [sys.executable, str(parser), str(folder / "manifest.json")]
-                completed = subprocess.run(
+                # Run local Git or the digest-reviewed parser with arguments and no shell.
+                completed = subprocess.run(  # noqa: S603
                     command, cwd=reference, capture_output=True, text=True, timeout=30
                 )
                 (folder / "stdout.txt").write_text(completed.stdout, encoding="utf8")
