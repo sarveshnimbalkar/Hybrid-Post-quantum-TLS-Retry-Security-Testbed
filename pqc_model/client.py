@@ -23,6 +23,37 @@ def transfer(curl, port, ca_cert, operation, output, hostname="localhost"):
     return _transfer(curl, port, ca_cert, operation, output, hostname, "X25519MLKEM768")
 
 
+def _render_config(command):
+    options = command[2:]
+    flags = {
+        "--silent",
+        "--show-error",
+        "--verbose",
+        "--http1.1",
+        "--tlsv1.3",
+        "--no-sessionid",
+        "--ipv4",
+    }
+    lines = []
+    index = 0
+    while index < len(options):
+        option = options[index]
+        if option.startswith("https://"):
+            name, value = "url", option
+            index += 1
+        elif option in flags:
+            lines.append(option[2:])
+            index += 1
+            continue
+        else:
+            name, value = option[2:], options[index + 1]
+            index += 2
+        if any(c in value for c in "\r\n\0"):
+            raise ValueError("curl config value contains a forbidden control character")
+        lines.append(name + " = " + json.dumps(value, ensure_ascii=False))
+    return "\n".join(lines) + "\n"
+
+
 def _transfer(
     curl, port, ca_cert, operation, output, hostname, groups, connect_to=None, pre_spawn=None
 ):
@@ -86,34 +117,7 @@ def _transfer(
     # for spaces and braces. A config on stdin bypasses that boundary entirely.
     # JSON string escaping matches curl config escaping for our option values;
     # reject line breaks to keep every value within its own config entry.
-    options = command[2:]
-    flags = {
-        "--silent",
-        "--show-error",
-        "--verbose",
-        "--http1.1",
-        "--tlsv1.3",
-        "--no-sessionid",
-        "--ipv4",
-    }
-    lines = []
-    index = 0
-    while index < len(options):
-        option = options[index]
-        if option.startswith("https://"):
-            name, value = "url", option
-            index += 1
-        elif option in flags:
-            lines.append(option[2:])
-            index += 1
-            continue
-        else:
-            name, value = option[2:], options[index + 1]
-            index += 2
-        if any(c in value for c in "\r\n\0"):
-            raise ValueError("curl config value contains a forbidden control character")
-        lines.append(name + " = " + json.dumps(value, ensure_ascii=False))
-    config = "\n".join(lines) + "\n"
+    config = _render_config(command)
     command = [str(curl), "-q", "--config", "-"]
     (output / "client.config").write_text(config, encoding="utf-8")
     # Bytes preserve LF on Windows; text-mode stdin would translate it to CRLF,
@@ -127,7 +131,8 @@ def _transfer(
             pre_spawn()
         # subprocess.run kills and drains its child on timeout. Preserve the
         # drained partial output: a timeout does not establish zero delivery.
-        result = subprocess.run(
+        # Run the selected local TLS tool with explicit arguments and no shell.
+        result = subprocess.run(  # noqa: S603
             command, input=config.encode("utf-8"), capture_output=True, timeout=8
         )
         exit_code = result.returncode
@@ -236,7 +241,8 @@ def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
     trusted_copy = output / "attempt-ca.pem"
     with trusted_copy.open("xb") as stream:
         stream.write(trust_bytes)
-    version = subprocess.run(
+    # Run the selected local TLS tool with explicit arguments and no shell.
+    version = subprocess.run(  # noqa: S603
         [str(config.curl_path), "--version"], capture_output=True, text=True, timeout=5
     )
     if version.returncode != 0 or "OpenSSL/" not in version.stdout:
