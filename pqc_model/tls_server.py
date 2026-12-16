@@ -170,7 +170,8 @@ class LocalTLSServer(http.server.HTTPServer):
         """Stop one accepted-session worker while retaining the bound listener."""
         self.stop_requested.set()
         if self.active is not None:
-            try:
+            # Keep explicit cleanup exception handling for capture lifecycle readability.
+            try:  # noqa: SIM105
                 self.active.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
@@ -244,63 +245,18 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                     if header_end > 8192:
                         stats["reason"] = "error"
                         return
-                    lines = bytes(received[:marker]).decode("ascii").split("\r\n")
-                    expected = f"POST /operations/{server.operation.operation_id} HTTP/1.1"
-                    if not lines or lines[0] != expected:
+                    body_length = self._parse_headers(received, marker)
+                    if body_length is None:
                         stats["reason"] = "error"
                         return
-                    headers = {}
-                    for line in lines[1:]:
-                        name, separator, value = line.partition(":")
-                        if not separator or not name or name != name.strip():
-                            raise ValueError("malformed header")
-                        name = name.lower()
-                        if name in headers:
-                            raise ValueError("duplicate header")
-                        headers[name] = value.strip()
-                    length = headers.get("content-length", "")
-                    if (
-                        "transfer-encoding" in headers
-                        or not length.isascii()
-                        or not length.isdecimal()
-                    ):
-                        raise ValueError("fixed numeric content length required")
-                    body_length = int(length)
-                    if not 0 < body_length <= 4096:
-                        raise ValueError("body exceeds fixture limit")
                 if len(received) - header_end < body_length:
                     continue
                 body = bytes(received[header_end:])
-                server.capture_event(
-                    "body_received",
-                    cid,
-                    byte_count=len(body),
-                    payload_sha256=hashlib.sha256(body).hexdigest(),
-                )
-                # This fixture accepts one exactly framed request. Matching
-                # payload bytes must not excuse a shorter declared body.
-                if len(body) != body_length or body != server.operation.payload:
-                    raise ValueError("body mismatch or extra request bytes")
-                server.capture_event("request_accepted", cid, **server.operation.acknowledgement)
-                response = json.dumps(server.operation.acknowledgement, sort_keys=True).encode()
-                status = server.response_status
-                line = (
-                    b"HTTP/1.1 200 OK\r\n"
-                    if status == 200
-                    else b"HTTP/1.1 503 Service Unavailable\r\n"
-                )
-                conn.sendall(
-                    line
-                    + b"Content-Type: application/json\r\n"
-                    + f"Content-Length: {len(response)}\r\nConnection: close\r\n\r\n".encode()
-                    + response
-                )
-                server.capture_event(
-                    "response_written", cid, status=status, **server.operation.acknowledgement
-                )
+                self._respond(body, body_length, cid)
                 stats["reason"] = "request_complete"
                 return
-        except socket.timeout:
+        # On supported Python 3.11 socket.timeout aliases TimeoutError; preserve capture source.
+        except socket.timeout:  # noqa: UP041
             stats["reason"] = "timeout"
             stats["complete"] = False
         except OSError:
@@ -313,6 +269,55 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
         except Exception:
             stats["complete"] = False
             raise
+
+    def _parse_headers(self, received, marker):
+        server = self.server
+        lines = bytes(received[:marker]).decode("ascii").split("\r\n")
+        expected = f"POST /operations/{server.operation.operation_id} HTTP/1.1"
+        if not lines or lines[0] != expected:
+            return None
+        headers = {}
+        for line in lines[1:]:
+            name, separator, value = line.partition(":")
+            if not separator or not name or name != name.strip():
+                raise ValueError("malformed header")
+            name = name.lower()
+            if name in headers:
+                raise ValueError("duplicate header")
+            headers[name] = value.strip()
+        length = headers.get("content-length", "")
+        if "transfer-encoding" in headers or not length.isascii() or not length.isdecimal():
+            raise ValueError("fixed numeric content length required")
+        body_length = int(length)
+        if not 0 < body_length <= 4096:
+            raise ValueError("body exceeds fixture limit")
+        return body_length
+
+    def _respond(self, body, body_length, cid):
+        server, conn = self.server, self.request
+        server.capture_event(
+            "body_received",
+            cid,
+            byte_count=len(body),
+            payload_sha256=hashlib.sha256(body).hexdigest(),
+        )
+        # This fixture accepts one exactly framed request. Matching
+        # payload bytes must not excuse a shorter declared body.
+        if len(body) != body_length or body != server.operation.payload:
+            raise ValueError("body mismatch or extra request bytes")
+        server.capture_event("request_accepted", cid, **server.operation.acknowledgement)
+        response = json.dumps(server.operation.acknowledgement, sort_keys=True).encode()
+        status = server.response_status
+        line = b"HTTP/1.1 200 OK\r\n" if status == 200 else b"HTTP/1.1 503 Service Unavailable\r\n"
+        conn.sendall(
+            line
+            + b"Content-Type: application/json\r\n"
+            + f"Content-Length: {len(response)}\r\nConnection: close\r\n\r\n".encode()
+            + response
+        )
+        server.capture_event(
+            "response_written", cid, status=status, **server.operation.acknowledgement
+        )
 
 
 class RequestHandler(http.server.BaseHTTPRequestHandler):
