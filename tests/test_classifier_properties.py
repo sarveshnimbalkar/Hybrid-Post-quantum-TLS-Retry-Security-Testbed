@@ -57,12 +57,30 @@ class ClassifierProperties(unittest.TestCase):
         self.assertNotEqual(assess(evidence)["safety"], "PASS")
 
     @settings(max_examples=50, deadline=None)
-    @given(GROUPS)
-    def test_independently_linked_observation_order_does_not_change_assessment(self, groups):
+    @given(
+        GROUPS,
+        st.sampled_from(
+            ["allowed_group_ids", "operation_id", "server_capture", "wire", "cleanup_ok"]
+        ),
+    )
+    def test_comparator_missing_required_contract_never_passes(self, groups, field):
         evidence = envelope(groups)
-        original = assess(evidence)
-        evidence["wire"]["observations"].reverse()
-        self.assertEqual(assess(evidence), original)
+        evidence.pop(field)
+        self.assertNotEqual(classify(evidence, parsed(groups), linkage=True)["safety"], "PASS")
+
+    @settings(max_examples=50, deadline=None)
+    @given(GROUPS, st.data())
+    def test_independent_observation_and_parsed_permutations(self, groups, data):
+        evidence = envelope(groups)
+        extraction = parsed(groups)
+        original_assessment = assess(evidence)
+        original_classification = classify(evidence, extraction, linkage=True)
+        evidence["wire"]["observations"] = list(
+            data.draw(st.permutations(evidence["wire"]["observations"]), label="observations")
+        )
+        extraction = list(data.draw(st.permutations(extraction), label="parsed"))
+        self.assertEqual(assess(evidence), original_assessment)
+        self.assertEqual(classify(evidence, extraction, linkage=True), original_classification)
 
 
 if __name__ == "__main__":

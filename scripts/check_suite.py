@@ -5,19 +5,23 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from typing import Any, TextIO, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def run_suite(suite, *, stream=None):
+def run_suite(suite: unittest.TestSuite, *, stream: TextIO | None = None) -> int:
     result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     return int(not result.wasSuccessful() or bool(result.skipped) or result.testsRun == 0)
 
 
-def campaign_ok(summary):
+def campaign_ok(summary: object) -> bool:
     if type(summary) is not dict:
         return False
+    # JSON object values are dynamic; existing exact-type predicates validate each field.
+    summary = cast(dict[str, Any], summary)
+    keys: tuple[str, ...]
     schema = summary.get("schema")
     if schema == "campaign-summary/v3":
         keys = (
@@ -55,7 +59,7 @@ def campaign_ok(summary):
     )
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--campaign", type=Path)
