@@ -1,0 +1,168 @@
+{
+  "case_id": "capability-loss",
+  "configuration": "curl-retry-all-errors",
+  "repeat": 29,
+  "observed": {
+    "schema": "verdict/v3",
+    "operation_id": "8ee16e0af9934011b773d0ec76ed2244",
+    "safety": "PASS",
+    "completion": "failed",
+    "delivery": "zero",
+    "accepted_copies": 0,
+    "duplicate_delivery": false,
+    "tcp_accepts": 3,
+    "connections": [
+      {
+        "connection_id": "85a8d30f455645958cdb21d7c72a8bb3/8ee16e0af9934011b773d0ec76ed2244:1/server:1",
+        "wire_connection_id": 1,
+        "peer_port": 39878,
+        "group_id": null,
+        "safety": "PASS",
+        "delivery": "zero",
+        "plaintext_bytes": 0,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": false,
+        "capture_complete": true,
+        "reasons": []
+      },
+      {
+        "connection_id": "85a8d30f455645958cdb21d7c72a8bb3/8ee16e0af9934011b773d0ec76ed2244:1/server:2",
+        "wire_connection_id": 2,
+        "peer_port": 39886,
+        "group_id": null,
+        "safety": "PASS",
+        "delivery": "zero",
+        "plaintext_bytes": 0,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": false,
+        "capture_complete": true,
+        "reasons": []
+      },
+      {
+        "connection_id": "85a8d30f455645958cdb21d7c72a8bb3/8ee16e0af9934011b773d0ec76ed2244:1/server:3",
+        "wire_connection_id": 3,
+        "peer_port": 39902,
+        "group_id": null,
+        "safety": "PASS",
+        "delivery": "zero",
+        "plaintext_bytes": 0,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": false,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "scenario_validation": {
+    "valid": true,
+    "reasons": []
+  },
+  "evidence_path": "runs/29-capability-loss-curl-retry-all-errors-38794c7a/evidence.json",
+  "client_elapsed_seconds": 2.004568918,
+  "elapsed_seconds": 2.288131834000069,
+  "binding_sha256": "73563f1ebe0ec39b561e17d67cddf5539c18038958de32ad208002b8c6b2748d",
+  "extraction": [
+    {
+      "observer": "scapy-2.6.1",
+      "status": "unknown",
+      "client_hellos": [
+        {
+          "supported_groups": [
+            4588
+          ],
+          "key_share_groups": [
+            4588
+          ]
+        }
+      ],
+      "server_hellos": [],
+      "hrr": false,
+      "selected_group": null,
+      "errors": [
+        "ValueError: missing ClientHello or final ServerHello"
+      ],
+      "connection_id": 1
+    },
+    {
+      "observer": "scapy-2.6.1",
+      "status": "unknown",
+      "client_hellos": [
+        {
+          "supported_groups": [
+            4588
+          ],
+          "key_share_groups": [
+            4588
+          ]
+        }
+      ],
+      "server_hellos": [],
+      "hrr": false,
+      "selected_group": null,
+      "errors": [
+        "ValueError: missing ClientHello or final ServerHello"
+      ],
+      "connection_id": 2
+    },
+    {
+      "observer": "scapy-2.6.1",
+      "status": "unknown",
+      "client_hellos": [
+        {
+          "supported_groups": [
+            4588
+          ],
+          "key_share_groups": [
+            4588
+          ]
+        }
+      ],
+      "server_hellos": [],
+      "hrr": false,
+      "selected_group": null,
+      "errors": [
+        "ValueError: missing ClientHello or final ServerHello"
+      ],
+      "connection_id": 3
+    }
+  ],
+  "ablations": {
+    "full_linkage": {
+      "safety": "PASS",
+      "linkage": true,
+      "reasons": []
+    },
+    "without_linkage": {
+      "safety": "PASS",
+      "linkage": false,
+      "reasons": []
+    },
+    "without_negotiated_group": {
+      "safety": "PASS",
+      "linkage": true,
+      "reasons": []
+    },
+    "without_plaintext_receipt": {
+      "safety": "PASS",
+      "linkage": true,
+      "reasons": []
+    },
+    "without_partial_receipt_counts": {
+      "safety": "PASS",
+      "linkage": true,
+      "reasons": []
+    },
+    "without_capture_completeness": {
+      "safety": "INCONCLUSIVE",
+      "linkage": true,
+      "reasons": [
+        "insufficient complete linked evidence or ambiguous receipt/group attribution"
+      ]
+    }
+  },
+  "model_mismatches": {}
+}

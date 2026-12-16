@@ -1,0 +1,107 @@
+{
+  "case_id": "success",
+  "configuration": "java-default",
+  "repeat": 13,
+  "observed": {
+    "schema": "verdict/v3",
+    "operation_id": "938dff803a634ec8bb9023dfd436ba00",
+    "safety": "PASS",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 1,
+    "connections": [
+      {
+        "connection_id": "f48a977a1f294cac850822a2b9f1fa5e/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "wire_connection_id": 1,
+        "peer_port": 54746,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 257,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "scenario_validation": {
+    "valid": true,
+    "reasons": []
+  },
+  "evidence_path": "runs/13-success-java-default-784d605c/evidence.json",
+  "client_elapsed_seconds": 0.14099225,
+  "elapsed_seconds": 0.3623223759999519,
+  "binding_sha256": "b34819741f4eefbfbff92bc1e3b9ce8027466edd5fbff63b0e4e6fde47406340",
+  "extraction": [
+    {
+      "observer": "scapy-2.6.1",
+      "status": "observed",
+      "client_hellos": [
+        {
+          "supported_groups": [
+            4588
+          ],
+          "key_share_groups": [
+            4588
+          ]
+        }
+      ],
+      "server_hellos": [
+        {
+          "selected_group": 4588,
+          "hrr": false
+        }
+      ],
+      "hrr": false,
+      "selected_group": 4588,
+      "errors": [],
+      "connection_id": 1
+    }
+  ],
+  "ablations": {
+    "full_linkage": {
+      "safety": "PASS",
+      "linkage": true,
+      "reasons": []
+    },
+    "without_linkage": {
+      "safety": "PASS",
+      "linkage": false,
+      "reasons": []
+    },
+    "without_negotiated_group": {
+      "safety": "INCONCLUSIVE",
+      "linkage": true,
+      "reasons": [
+        "insufficient complete linked evidence or ambiguous receipt/group attribution"
+      ]
+    },
+    "without_plaintext_receipt": {
+      "safety": "INCONCLUSIVE",
+      "linkage": true,
+      "reasons": [
+        "insufficient complete linked evidence or ambiguous receipt/group attribution"
+      ]
+    },
+    "without_partial_receipt_counts": {
+      "safety": "INCONCLUSIVE",
+      "linkage": true,
+      "reasons": [
+        "insufficient complete linked evidence or ambiguous receipt/group attribution"
+      ]
+    },
+    "without_capture_completeness": {
+      "safety": "INCONCLUSIVE",
+      "linkage": true,
+      "reasons": [
+        "insufficient complete linked evidence or ambiguous receipt/group attribution"
+      ]
+    }
+  },
+  "model_mismatches": {}
+}

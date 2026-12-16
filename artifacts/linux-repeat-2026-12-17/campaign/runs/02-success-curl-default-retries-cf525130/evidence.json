@@ -1,0 +1,154 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "938dff803a634ec8bb9023dfd436ba00",
+  "payload_sha256": "757b61e55ee457e1542fbccf78ddb5396d89f73a79797004f3cbf11941689063",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 481035452220,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 34628
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 481037239678,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "handshake_complete",
+        "details": {
+          "tls_version": "TLSv1.3",
+          "session_reused": false
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 481078043095,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 276,
+          "cumulative_count": 276,
+          "plaintext_sha256": "1d4a6543e7238472fd3a852c10c2b4671b8cd657f62363c5c6130c11c9a50f42"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 481078056512,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "body_received",
+        "details": {
+          "byte_count": 100,
+          "payload_sha256": "757b61e55ee457e1542fbccf78ddb5396d89f73a79797004f3cbf11941689063"
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 481078058512,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "request_accepted",
+        "details": {
+          "operation_id": "938dff803a634ec8bb9023dfd436ba00",
+          "payload_sha256": "757b61e55ee457e1542fbccf78ddb5396d89f73a79797004f3cbf11941689063"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 481078085137,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "response_written",
+        "details": {
+          "status": 200,
+          "operation_id": "938dff803a634ec8bb9023dfd436ba00",
+          "payload_sha256": "757b61e55ee457e1542fbccf78ddb5396d89f73a79797004f3cbf11941689063"
+        }
+      },
+      {
+        "seq": 6,
+        "monotonic_ns": 481078112012,
+        "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+        "connection_id": "b3e8d35f1cb04301866f048e94b97a3b/938dff803a634ec8bb9023dfd436ba00:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 276,
+          "terminal_reason": "request_complete"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "938dff803a634ec8bb9023dfd436ba00:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 481037240928,
+      "listener_port": 41859
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 34628,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "wire_trace": {
+          "client_b64": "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",
+          "server_b64": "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",
+          "errors": [],
+          "boundary": "relay_received_before_fault_forwarding"
+        },
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 0,
+      "stdout": "{\"certs\":\"Subject:CN = localhost\\nIssuer:CN = Milestone1 Local CA\\nVersion:2\\nSerial Number:284cc01cc2354374b459da2e0eda64b7\\nSignature Algorithm:sha256WithRSAEncryption\\nPublic Key Algorithm:rsaEncryption\\nX509v3 Subject Alternative Name:DNS:localhost\\nX509v3 Basic Constraints:CA:FALSE\\nX509v3 Key Usage:Digital Signature, Key Encipherment\\nX509v3 Extended Key Usage:TLS Web Server Authentication\\nX509v3 Subject Key Identifier:2C:C9:0C:0E:FE:89:F9:9D:85:61:10:B9:3A:68:6F:69:D5:1D:53:F1\\nX509v3 Authority Key Identifier:38:AF:76:52:82:60:6C:A6:C7:FD:D3:AC:99:5C:A7:C9:00:5E:A4:7C\\nStart date:Dec 16 18:40:55 2026 GMT\\nExpire date:Dec 17 18:40:55 2026 GMT\\nRSA Public Key:2048\\nrsa(n):D434AFB66D2244F82A0798046FBC609603461D5D8B3CA9F6A58387F376559AD8775B46B5C40637016F0FA64BEA4713FF953B205299844DC594A100BC0217458A5052F35A214E590F410F905C65A9297AFA01D8F74929C387F3CD22D090DB844ED23E67F3EDBEA9FC29D5900836B5D9BD5DEC8232A2AB3115E0824EEDB135E2ABB2008EB81FF93716ECDA4D4C3677FCD2391BE26D38818D28058B469033CE15379BA41E288DA37FB8A97A779E9B24DCAB3EB0DD4925713D5725CCF48C7639CEA144C822103AFD0203FFB23670307C069D3B7BB1FA3A087E9308754E50C9E8668D9D48F83AEAE591733BA8982256EE19A7F76692450895579698879D471F643539\\nrsa(e):10001\\nSignature:c2:d7:c4:a4:5e:81:51:72:80:40:39:53:a0:5b:e4:8a:33:e7:48:5c:4e:38:5f:94:f4:d8:0c:c9:86:52:ad:13:9d:6a:68:38:a5:e5:66:40:4e:7e:03:03:bd:61:61:a1:f5:45:b0:70:ec:9f:79:06:ad:2a:ce:07:c6:a5:63:81:a8:5e:1e:25:81:bd:bb:bc:e8:a5:69:7e:35:fa:4d:f0:fc:99:0f:93:25:d6:93:e1:ae:64:eb:81:98:ba:ff:79:9e:96:e3:0f:a7:c0:a6:66:58:02:ab:9b:95:59:c0:c5:2b:80:9d:1e:a7:63:11:0e:c3:c4:4d:c2:76:c1:ee:b8:7f:65:ea:0d:b0:69:8b:f2:f7:c1:c1:60:91:2d:89:e3:ad:75:2b:db:ad:8e:6b:9b:0d:46:f5:41:6b:83:27:cf:5f:ef:5f:ca:f7:26:1d:20:62:08:37:3d:8e:36:44:6a:bd:9c:b8:e2:fb:2c:9f:b9:be:70:9a:d5:bb:13:ca:f8:98:30:3b:ad:d0:b7:83:12:76:af:3f:90:b6:ed:4d:45:40:70:d8:c0:5b:c2:cc:1c:e9:2c:70:db:ca:a5:21:d3:bf:ae:2d:0e:52:1f:08:3e:7a:55:97:cd:11:34:57:f4:aa:32:c8:7d:bf:47:93:d5:34:08:5b:fa:e0:82:db:f9:\\n-----BEGIN CERTIFICATE-----\\nMIIDSTCCAjGgAwIBAgIQKEzAHMI1Q3S0WdouDtpktzANBgkqhkiG9w0BAQsFADAe\\nMRwwGgYDVQQDDBNNaWxlc3RvbmUxIExvY2FsIENBMB4XDTI2MTIxNjE4NDA1NVoX\\nDTI2MTIxNzE4NDA1NVowFDESMBAGA1UEAwwJbG9jYWxob3N0MIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1DSvtm0iRPgqB5gEb7xglgNGHV2LPKn2pYOH\\n83ZVmth3W0a1xAY3AW8PpkvqRxP/lTsgUpmETcWUoQC8AhdFilBS81ohTlkPQQ+Q\\nXGWpKXr6Adj3SSnDh/PNItCQ24RO0j5n8+2+qfwp1ZAINrXZvV3sgjKiqzEV4IJO\\n7bE14quyAI64H/k3FuzaTUw2d/zSORvibTiBjSgFi0aQM84VN5ukHiiNo3+4qXp3\\nnpsk3Ks+sN1JJXE9VyXM9Ix2Oc6hRMgiEDr9AgP/sjZwMHwGnTt7sfo6CH6TCHVO\\nUMnoZo2dSPg66uWRczuomCJW7hmn92aSRQiVV5aYh51HH2Q1OQIDAQABo4GMMIGJ\\nMBQGA1UdEQQNMAuCCWxvY2FsaG9zdDAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB/wQE\\nAwIFoDATBgNVHSUEDDAKBggrBgEFBQcDATAdBgNVHQ4EFgQULMkMDv6J+Z2FYRC5\\nOmhvadUdU/EwHwYDVR0jBBgwFoAUOK92UoJgbKbH/dOsmVynyQBepHwwDQYJKoZI\\nhvcNAQELBQADggEBAMLXxKRegVFygEA5U6Bb5Ioz50hcTjhflPTYDMmGUq0TnWpo\\nOKXlZkBOfgMDvWFhofVFsHDsn3kGrSrOB8alY4GoXh4lgb27vOilaX41+k3w/JkP\\nkyXWk+GuZOuBmLr/eZ6W4w+nwKZmWAKrm5VZwMUrgJ0ep2MRDsPETcJ2we64f2Xq\\nDbBpi/L3wcFgkS2J4611K9utjmubDUb1QWuDJ89f71/K9yYdIGIINz2ONkRqvZy4\\n4vssn7m+cJrVuxPK+JgwO63Qt4MSdq8/kLbtTUVAcNjAW8LMHOkscNvKpSHTv64t\\nDlIfCD56VZfNETRX9KoyyH2/R5PVNAhb+uCC2/k=\\n-----END CERTIFICATE-----\\n\",\"conn_id\":0,\"content_type\":\"application/json\",\"errormsg\":null,\"exitcode\":0,\"filename_effective\":\"/workspace/artifacts/linux-repeat-2026-12-17/campaign/runs/02-success-curl-default-retries-cf525130/response.raw\",\"ftp_entry_path\":null,\"http_code\":200,\"http_connect\":0,\"http_version\":\"1.1\",\"local_ip\":\"127.0.0.1\",\"local_port\":60856,\"method\":\"POST\",\"num_certs\":1,\"num_connects\":1,\"num_headers\":3,\"num_redirects\":0,\"num_retries\":0,\"proxy_ssl_verify_result\":0,\"proxy_used\":0,\"redirect_url\":null,\"referer\":null,\"remote_ip\":\"127.0.0.1\",\"remote_port\":55541,\"response_code\":200,\"scheme\":\"https\",\"size_delivered\":138,\"size_download\":138,\"size_header\":91,\"size_request\":276,\"size_upload\":100,\"speed_download\":3201,\"speed_upload\":2319,\"ssl_verify_result\":0,\"time_appconnect\":0.002017,\"time_connect\":0.000065,\"time_namelookup\":0.000010,\"time_posttransfer\":0.002063,\"time_pretransfer\":0.002064,\"time_queue\":0.000007,\"time_redirect\":0.000000,\"time_starttransfer\":0.042940,\"time_total\":0.043110,\"tls_earlydata\":0,\"url\":\"https://localhost:55541/operations/938dff803a634ec8bb9023dfd436ba00\",\"url.fragment\":null,\"url.host\":\"localhost\",\"url.options\":null,\"url.password\":null,\"url.path\":\"/operations/938dff803a634ec8bb9023dfd436ba00\",\"url.port\":\"55541\",\"url.query\":null,\"url.scheme\":\"https\",\"url.user\":null,\"url.zoneid\":null,\"url_effective\":\"https://localhost:55541/operations/938dff803a634ec8bb9023dfd436ba00\",\"urle.fragment\":null,\"urle.host\":\"localhost\",\"urle.options\":null,\"urle.password\":null,\"urle.path\":\"/operations/938dff803a634ec8bb9023dfd436ba00\",\"urle.port\":\"55541\",\"urle.query\":null,\"urle.scheme\":\"https\",\"urle.user\":null,\"urle.zoneid\":null,\"urlnum\":0,\"xfer_id\":0,\"curl_version\":\"libcurl/8.20.0 OpenSSL/3.5.5 zlib/1.2.13\"}",
+      "stderr": "* Added localhost:55541:127.0.0.1 to DNS cache\n* Hostname localhost was found in DNS cache\n* Host localhost:55541 was resolved.\n* IPv6: (none)\n* IPv4: 127.0.0.1\n*   Trying 127.0.0.1:55541...\n* ALPN: curl offers http/1.1\n} [5 bytes data]\n* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n} [1421 bytes data]\n* SSL Trust Anchors:\n*   CAfile: /workspace/artifacts/linux-repeat-2026-12-17/campaign/runs/02-success-curl-default-retries-cf525130/setup/ca.pem\n*   CApath: /etc/ssl/certs\n{ [5 bytes data]\n* TLSv1.3 (IN), TLS handshake, Server hello (2):\n{ [1210 bytes data]\n* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):\n{ [1 bytes data]\n* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):\n{ [6 bytes data]\n* TLSv1.3 (IN), TLS handshake, Certificate (11):\n{ [858 bytes data]\n* TLSv1.3 (IN), TLS handshake, CERT verify (15):\n{ [264 bytes data]\n* TLSv1.3 (IN), TLS handshake, Finished (20):\n{ [52 bytes data]\n* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):\n} [1 bytes data]\n* TLSv1.3 (OUT), TLS handshake, Finished (20):\n} [52 bytes data]\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS\n* ALPN: server did not agree on a protocol. Uses default.\n* Server certificate:\n*   subject: CN=localhost\n*   start date: Dec 16 18:40:55 2026 GMT\n*   expire date: Dec 17 18:40:55 2026 GMT\n*   issuer: CN=Milestone1 Local CA\n*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n*   Certificate level 1: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n*   subjectAltName: \"localhost\" matches cert's \"localhost\"\n* OpenSSL verify result: 0\n* SSL certificate verified via OpenSSL.\n* Established connection to localhost (127.0.0.1 port 55541) from 127.0.0.1 port 60856 \n* using HTTP/1.x\n} [5 bytes data]\n> POST /operations/938dff803a634ec8bb9023dfd436ba00 HTTP/1.1\r\n> Host: localhost:55541\r\n> User-Agent: curl/8.20.0\r\n> Accept: */*\r\n> Content-Type: application/json\r\n> Content-Length: 100\r\n> \r\n} [100 bytes data]\n* upload completely sent off: 100 bytes\n{ [5 bytes data]\n< HTTP/1.1 200 OK\r\n< Content-Type: application/json\r\n< Content-Length: 138\r\n< Connection: close\r\n< \r\n{ [138 bytes data]\n* shutting down connection #0\n",
+      "error": null,
+      "started_ns": 481034505262,
+      "finished_ns": 481078851178,
+      "command": [
+        "/opt/pqc/bin/curl",
+        "-q",
+        "--config",
+        "-"
+      ]
+    }
+  ]
+}

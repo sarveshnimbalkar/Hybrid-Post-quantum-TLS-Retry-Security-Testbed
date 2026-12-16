@@ -1,0 +1,161 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "1d0b453b3e9442beb8474260e209e6fc",
+  "payload_sha256": "580a6dec39789a4bc305d825cbe22c558fc39c753e65978524770abc8d7e39b4",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 496524529602,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 43110
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 496525753436,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "handshake_complete",
+        "details": {
+          "tls_version": "TLSv1.3",
+          "session_reused": false
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 496567287852,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "plaintext_read",
+        "details": {
+          "byte_count": 312,
+          "cumulative_count": 312,
+          "plaintext_sha256": "5e79620f77ba6d2dc158f8b9103d68a8d400fe13302ab08e0a584d9a3b6320ee"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 496567303019,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "body_received",
+        "details": {
+          "byte_count": 100,
+          "payload_sha256": "580a6dec39789a4bc305d825cbe22c558fc39c753e65978524770abc8d7e39b4"
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 496567305311,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "request_accepted",
+        "details": {
+          "operation_id": "1d0b453b3e9442beb8474260e209e6fc",
+          "payload_sha256": "580a6dec39789a4bc305d825cbe22c558fc39c753e65978524770abc8d7e39b4"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 496567335686,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "response_written",
+        "details": {
+          "status": 503,
+          "operation_id": "1d0b453b3e9442beb8474260e209e6fc",
+          "payload_sha256": "580a6dec39789a4bc305d825cbe22c558fc39c753e65978524770abc8d7e39b4"
+        }
+      },
+      {
+        "seq": 6,
+        "monotonic_ns": 496567377769,
+        "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+        "connection_id": "f487ffc670b34576b62b62581c1cda2b/1d0b453b3e9442beb8474260e209e6fc:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 312,
+          "terminal_reason": "request_complete"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "1d0b453b3e9442beb8474260e209e6fc:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 496525755019,
+      "listener_port": 35823
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": "X25519MLKEM768",
+        "group_id": 4588,
+        "serverhello_seen": true,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 43110,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "wire_trace": {
+          "client_b64": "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",
+          "server_b64": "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",
+          "errors": [],
+          "boundary": "relay_received_before_fault_forwarding"
+        },
+        "relay_closed": true,
+        "script_event": "5",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-16T18:41:10.671421716Z\",\"finished_at\":\"2026-12-16T18:41:10.714630424Z\",\"status\":503,\"response_b64\":\"eyJvcGVyYXRpb25faWQiOiAiMWQwYjQ1M2IzZTk0NDJiZWI4NDc0MjYwZTIwOWU2ZmMiLCAicGF5bG9hZF9zaGEyNTYiOiAiNTgwYTZkZWMzOTc4OWE0YmMzMDVkODI1Y2JlMjJjNTU4ZmMzOWM3NTNlNjU5Nzg1MjQ3NzBhYmM4ZDdlMzliNCJ9\",\"connections\":[{\"started_at\":\"2026-12-16T18:41:10.671542049Z\",\"finished_at\":\"2026-12-16T18:41:10.672901049Z\",\"local_address\":\"127.0.0.1:44406\",\"remote_address\":\"127.0.0.1:51011\",\"selected_group\":\"X25519MLKEM768\",\"tls_version\":772}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"1d0b453b3e9442beb8474260e209e6fc\",\"payload_sha256\":\"580a6dec39789a4bc305d825cbe22c558fc39c753e65978524770abc8d7e39b4\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"default\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 496521347144,
+      "finished_ns": 496568955352,
+      "command": [
+        "/workspace/artifacts/phase3-linux/verified-2026-12-16/pqc-go-client",
+        "--port",
+        "51011",
+        "--ca",
+        "/workspace/artifacts/linux-repeat-2026-12-17/campaign/runs/02-http503-go-default-922d9459/setup/ca.pem",
+        "--operation",
+        "1d0b453b3e9442beb8474260e209e6fc",
+        "--groups",
+        "H",
+        "--profile",
+        "default"
+      ]
+    }
+  ]
+}

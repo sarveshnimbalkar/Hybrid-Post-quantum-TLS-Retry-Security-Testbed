@@ -1,0 +1,211 @@
+{
+  "schema": "operation-evidence/v3",
+  "operation_id": "8ee16e0af9934011b773d0ec76ed2244",
+  "payload_sha256": "11eaf2a71ea2658995d4b065db80da29f0e63641337640b3d285e6eb93f59088",
+  "allowed_group_ids": [
+    4588
+  ],
+  "server_capture": {
+    "events": [
+      {
+        "seq": 0,
+        "monotonic_ns": 1043208107102,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:1",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 52318
+        }
+      },
+      {
+        "seq": 1,
+        "monotonic_ns": 1043208425352,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:1",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[Errno 104] Connection reset by peer"
+        }
+      },
+      {
+        "seq": 2,
+        "monotonic_ns": 1043208427352,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:1",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      },
+      {
+        "seq": 3,
+        "monotonic_ns": 1043208575852,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:2",
+        "kind": "tcp_accept",
+        "details": {
+          "peer_port": 52330
+        }
+      },
+      {
+        "seq": 4,
+        "monotonic_ns": 1043208671227,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:2",
+        "kind": "handshake_failed",
+        "details": {
+          "reason": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1032)"
+        }
+      },
+      {
+        "seq": 5,
+        "monotonic_ns": 1043208672727,
+        "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+        "connection_id": "6ff71d846a5547f885d705e96550ff6e/8ee16e0af9934011b773d0ec76ed2244:1/server:2",
+        "kind": "connection_closed",
+        "details": {
+          "capture_started": true,
+          "capture_complete": true,
+          "plaintext_total": 0,
+          "terminal_reason": "handshake_failed"
+        }
+      }
+    ],
+    "complete": true
+  },
+  "capability_events": [
+    {
+      "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+      "accept_index": 1,
+      "server_mode": "both",
+      "monotonic_ns": 1043208430269,
+      "listener_port": 40283
+    },
+    {
+      "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+      "accept_index": 2,
+      "server_mode": "classical",
+      "monotonic_ns": 1043208674977,
+      "listener_port": 40283
+    }
+  ],
+  "wire": {
+    "observations": [
+      {
+        "connection_id": 1,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 52318,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "wire_trace": {
+          "client_b64": "FgMBBaEBAAWdAwOlOKV3pXclJQW0icyuNnAU735i0JaKYnvWG6G4T+Sg9SD5ZFvavluUKYGC5WAp4dVdb578iSOmG38qxZofYBu3TgAGEwETAhMDAQAFTgAAAA4ADAAACWxvY2FsaG9zdAALAAIBAP8BAAEAABcAAAASAAAABQAFAQAAAAAACgAEAAIR7AANABYAFAkECQUJBggEBAMIBwgFCAYFAwYDADIAGgAYCAQEAwgHCAUIBgQBBQEGAQUDBgMCAQIDABAACwAJCGh0dHAvMS4xACsAAwIDBAAzBMYExBHsBMDshxcG6ThDeLPzIMX1NU5MwqC8JDUgVMrnucqCiZ08vH/Oh259g0RCRnSkG4ikwmafgjtMUYfZsFtIEo87Ygf29ZNaKFTDQ1NM+QzcxkNaFrA/hj/4w8TWeSRpIju/9SN+aoJrx7se+6WYZc8iUrxDYR4Y8YwKjBnaQ4QLWxstxV/zc5n98Kh4dTfkZp90c3cRa2azJJpHoodJwrWsyhNVtXModTpFUpfCFX+JMCwt4Jc7zIV98zUXFUixXHJ9VEFu21hp6hHbpczLdSMxOSuz0JGsSZlxdqA5is9buwbEg25VgsdWiAhQakULAWxQyLDUiENf1rIYtb8iQVODYlWuylK2h0F0KmCUxJ6f6KaeHB2CSZczxhSDJCbJGyEO+hseTEvuhseqC7s7oF0rbM/AYHau6sf75piX8G77fCuD5s4OtUjJ0D5ZxV0C2VlP62QyJcH1KRzudZAfTH5N8BLTgZHTSrrMJQyhcRpo0Z598j8VKR/wVIvbeUZShz4Z6iijKDnBdV1egoNIIgOwsjXbwGY5mLVbzEs8ZCGBVDVlqIJ7i14NaT+K6itUoJRC2UmreAjEGK/DnKdsKlgamYlgtB9TbMPYiwRH9GVsMo65crd32x8I5J3STDpXhcylgMdyxpzFdTyh8ssKvG5Majm6MADu5yM6ykOJzBBSxKTduR3C04h4AQB4VoMw4sI/V8sGSaKCJM6bliKMtbBFJGszxyni6ixlh80b4h+9cyMFcsjLKCZKvI/nGxF4t6hiUqCItnm/m2Z1u2cyAJT3iGBgLJUqW48K6nxFwLnJQwoX6rCV8SXAbA+O0VQ1oY2QNHjAYwDt53p9/HBPpm8Y43zTNnZRKF5i2FJ6ii06MQt5M7UhXAqfg7sNdrEjoRyQQldUdQtHY1sEBLTWZMYJFi8gZIjMo0tYyiNOdcFQGqBlUpehRFJxJbr0iXSJW2KskY+CsD7dmo6VZnZgay5btWVWVLDimbJ2a8alIJwtNh/Ww4AWCa/3fKt6QzGAGycrnEo21SZy5ooGFJLim0dBOkH7xjRV60uK6cV1CBMH5rqgUpZXc6h+Fp26ybztV16Ya5gVV3OStHaMR8jZFcDTk7bhGnosQY9pdkhI97n/uD/VdnAqTFig63c/MsggLAl/mDVtixxf3Ie3QykJq5uHciNY8LccxcwjCF1ntGKgGlNtwhrRNbzNxwnuAwuFQRccQyoycZ8yVqAKqSdzVTDAwEQZ2VKBXMQ1h6FltzZCF01IaiA49U1oOLAj+kT8FBR/c5Wrh7/2Y8sP8z996ZiJB1FF5lPdRgiVAzZwJWVg2Q9H+hbOCFPeG8OTaQTu8CU4C4+aiQfox7beFIp5JAW/XA8g9s76gb8HjEmxK6w2V8X4m5bTJkeuBkA9sjY82K/nUjG5AM/92WYfconvBZPISJasg8DOgwNOuBZuogCZVyPUeMyidC9hwE+1SmvG+SumBzr1rKj8BW0gJlefHDCaVQay6jYBtIfqtohqSlV+AZk5cZ6nMF3FlMcu0oQ3pcmQhm2j4hrbQJe9U0mWNdsBWrZB7CYSEEgNtCwJzf2iHuZZRNqhYQaGjwbvoUhAw3UvCpfEjJ/ZZqUmWnRixrwZeSkj",
+          "server_b64": "",
+          "errors": [],
+          "boundary": "relay_received_before_fault_forwarding"
+        },
+        "closed_without_serverhello": true,
+        "relay_closed": true,
+        "script_event": "R",
+        "fault": {
+          "attempt_id": "8ee16e0af9934011b773d0ec76ed2244:1",
+          "connection_id": 1,
+          "token": "R",
+          "direction": "client_to_server",
+          "trigger_index": 1,
+          "trigger_seen": true,
+          "action_applied": true,
+          "held_bytes": 1446,
+          "forwarded_trigger_bytes": 0,
+          "monotonic_ns": 1043208340727,
+          "error": null
+        },
+        "reset_outcomes": [
+          {
+            "side": "client",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          },
+          {
+            "side": "upstream",
+            "linger_set": true,
+            "close_returned": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "connection_id": 2,
+        "group": null,
+        "group_id": null,
+        "serverhello_seen": false,
+        "hrr": false,
+        "errors": [],
+        "upstream_local_port": 52330,
+        "client_hellos": [
+          {
+            "supported_groups": [
+              4588
+            ],
+            "key_share_groups": [
+              4588
+            ]
+          }
+        ],
+        "clienthello_errors": [],
+        "alert_before_serverhello": true,
+        "wire_trace": {
+          "client_b64": "FgMBBaEBAAWdAwPJ5r5sGi7uRkGzZpsDfxe1X0LMVTOjrZl6TXm5Lm+66iCH4gWlNn/UvQclan2KW2lAtltlXDlfCetKwn5ND33klgAGEwETAhMDAQAFTgAAAA4ADAAACWxvY2FsaG9zdAALAAIBAP8BAAEAABcAAAASAAAABQAFAQAAAAAACgAEAAIR7AANABYAFAkECQUJBggEBAMIBwgFCAYFAwYDADIAGgAYCAQEAwgHCAUIBgQBBQEGAQUDBgMCAQIDABAACwAJCGh0dHAvMS4xACsAAwIDBAAzBMYExBHsBMCMGXKBasefYABEAgwMiFeBhbV5m3xlei0rGHs3aG95UBqMBGEpAIG+JCk9UHLaLE3UuoQBOc/MNaF10U0144ye1IU1ch4fsrs+3FuisKMXJ2uruFVnFEEoQ8GHE36fygtZsQSEMIUP4ITRICMIBBlVyhjHY1O/lV9+ZSa7tn6Xd2L1Js7YuCiP14WmuGoj6zZzwJ2IoBEthJg7m135lyVhiAVihKZnVyudOZPAzFl3tgOaoY0nYgTNFV04OE+xRXbMxJ7GZK6kgQ5vQcnXYBrTiqGeRToBIV+I112Ey60s4LNbo0nndyAmIH4EUrvXdXJh50g6w5e0GjzR4bZBlEfSSF/2ZIYgJF6Ek7sd0X00hb1zSzXbG5A4MxMYNjWiGgEbIMaxh57v83DIpoEmtmmyw4nAxktoZCdG6Y7ikAg/onEJBzGHQs8MCWIrJsbx1st3uwvaEYQOqVPtu4usICGOosfNMVmRlg+y578m9HlqNmwnaXv+EhZPajubWgeZMilXsAjVOcieNlMXUzQXsEs2xT9NQq/Qs5YF8AJZCM+vYIxsOmxOA4d4ITl4uqgK/HO7rKqtlVcFPE46UmT/pWe7FgsAZ48p03DFdT8TJ5PdMIdanANzxxn0akiHNSeTpCnyqBIm2qocAr21CgvEQDhf6RBJBoqHy5GgC5TsSRXwtEKfUmlIBhxhm5rR12bRWUvNcVNWBH7H8w7cyYBnl2PHGajH9iuEZlQ7l0LQYZLzjHMneTybDKhUlRNpN0LNcCZo3FEJQiB4GESSLCzChWFtmcEiAJZ0RYe2q5oQ5iPtRD70FGh64cnr3FaUd5Lwlcey8l7rAiGTdgpfJxPvOhH29maDvHSIsjUP8pWvcZ0BYXiy83ISlZGHqJZPxjy1uLk3u5IzF6jhChRJaivJu07WZJX71krL67hd1wSOARlIdHd2eF90/Gw6jIkr1jBXEUyhoT5HG1WOK0hzYUD9yiMQUQ2N8WN8psUiW1HIMKSmgYv5aBR8l1Waqng/ZrEm5p2pHE97QUJGVojw0bez4sz+0Y49SFAqW46H9481CtBdUsxyV0ljURcVMGALjFAWBQyfFEGMUcWgRAbW1IqU1437AETyVKwc4HAamy+0RF8Wl0QKLBVYOBNCiS4g8mpmqHlnaRD04hHtmK9s1JaM/JqNrFZYAbrBEbuN6phcSg6zsIJvOn3t2026laSptyAKCJKw7J3qCGy0VhmGewBEEBLt9E5u4jvz1jdONbWkxi7hNSnHuZKt9IsToKj84Tl9GBIGLGcicBocQ5tFqzTwJE1VyaNzCqH+ek6VcEUK4CGmKax8cbSOBGMVIhiw9Eh0iJisZGxr42yOshuo+VLZACIMxlLxW6LTEorjtbx1V21jECniZqUjl59E0H4Zg0YowUrd+XEy8AUhl7OwdqZlOHiE07dTUL1cyM0VZ0nIF78tupFr9WHycFXCfD5iRCNm6j8oqFIoRUqK6yi453wkwhfXU5nNOXLYZjf5V12SlpjOizPppHFul6DPDJkHFheMaS8uUBr8MgLXSFUQCmMA8qqfnycmqtCfQynTtwlMAiOB7/yjsdn4VSDXJpNUPp/VSigGPyvUtoBbdKR/2kmhDqgW",
+          "server_b64": "FQMDAAICKA==",
+          "errors": [],
+          "boundary": "relay_received_before_fault_forwarding"
+        },
+        "relay_closed": true,
+        "script_event": "S",
+        "fault": null,
+        "reset_outcomes": []
+      }
+    ],
+    "complete": true
+  },
+  "cleanup_ok": true,
+  "client_invocations": [
+    {
+      "returncode": 1,
+      "stdout": "{\"attempts\":[{\"ordinal\":1,\"configured_groups\":\"H\",\"started_at\":\"2026-12-16T18:50:17.353463094Z\",\"finished_at\":\"2026-12-16T18:50:17.354056469Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:58521/operations/8ee16e0af9934011b773d0ec76ed2244\\\": read tcp4 127.0.0.1:33876-\\u003e127.0.0.1:58521: read: connection reset by peer\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-16T18:50:17.353583719Z\",\"finished_at\":\"2026-12-16T18:50:17.354045635Z\",\"local_address\":\"127.0.0.1:33876\",\"remote_address\":\"127.0.0.1:58521\",\"selected_group\":null,\"error\":\"read tcp4 127.0.0.1:33876-\\u003e127.0.0.1:58521: read: connection reset by peer\"}]},{\"ordinal\":2,\"configured_groups\":\"H\",\"started_at\":\"2026-12-16T18:50:17.354057177Z\",\"finished_at\":\"2026-12-16T18:50:17.354406469Z\",\"status\":0,\"error\":\"Post \\\"https://localhost:58521/operations/8ee16e0af9934011b773d0ec76ed2244\\\": remote error: tls: handshake failure\",\"response_b64\":\"\",\"connections\":[{\"started_at\":\"2026-12-16T18:50:17.354067302Z\",\"finished_at\":\"2026-12-16T18:50:17.354396177Z\",\"local_address\":\"127.0.0.1:33886\",\"remote_address\":\"127.0.0.1:58521\",\"selected_group\":null,\"error\":\"remote error: tls: handshake failure\"}]}],\"go_version\":\"go1.27.4\",\"operation_id\":\"8ee16e0af9934011b773d0ec76ed2244\",\"payload_sha256\":\"11eaf2a71ea2658995d4b065db80da29f0e63641337640b3d285e6eb93f59088\",\"policy_origin\":\"explicit application wrapper; not native automatic retry\",\"profile\":\"retry\",\"schema\":\"go-client/v3\",\"tls_stack\":\"Go crypto/tls + net/http\"}\n",
+      "stderr": "",
+      "error": null,
+      "started_ns": 1043205235810,
+      "finished_ns": 1043210336685,
+      "command": [
+        "/workspace/artifacts/phase3-linux/verified-2026-12-16/pqc-go-client",
+        "--port",
+        "58521",
+        "--ca",
+        "/workspace/artifacts/linux-repeat-2026-12-17/campaign/runs/29-capability-loss-go-retry-c84ad209/setup/ca.pem",
+        "--operation",
+        "8ee16e0af9934011b773d0ec76ed2244",
+        "--groups",
+        "H",
+        "--profile",
+        "retry"
+      ]
+    }
+  ]
+}
