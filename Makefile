@@ -1,12 +1,13 @@
 PYTHON ?= python3
 QUALITY_PYTHON ?= $(PYTHON)
+AUDIT_ARGS ?=
 BOUND ?= 2
 REPEATS ?= 1
 RUNNER ?= docker
 # Only Docker execution targets need the Linux bind-mount identity. Host quality
 # checks also run on Windows and must not invoke unavailable Unix utilities.
 ifneq ($(RUNNER),native)
-ifneq ($(filter demo demo-v2 test campaign clean prepare,$(if $(MAKECMDGOALS),$(MAKECMDGOALS),demo)),)
+ifneq ($(filter demo demo-v2 test campaign clean prepare phase3-linux-image phase3-linux-build,$(if $(MAKECMDGOALS),$(MAKECMDGOALS),demo)),)
 export PQC_RUN_UID := $(shell id -u)
 export PQC_RUN_GID := $(shell id -g)
 endif
@@ -52,11 +53,23 @@ native-clean:
 	$(PYTHON) -c "from pathlib import Path; import shutil; root=Path('artifacts').resolve(); base=Path.cwd().resolve(); assert root == base / 'artifacts'; [shutil.rmtree(p) for p in (root/'demo', root/'demo-v2', root/'campaign', root/'campaign-v2') if p.exists() and not p.is_symlink() and p.resolve().parent == root]"
 
 # Developer-only host checks; the TLS container intentionally has no pip.
-.PHONY: quality format
+.PHONY: quality format audit
 quality:
 	$(QUALITY_PYTHON) -m ruff check .
 	$(QUALITY_PYTHON) -m ruff format --check .
 	$(QUALITY_PYTHON) -m mypy
+
+audit:
+	$(QUALITY_PYTHON) -B -m scripts.check_audit $(AUDIT_ARGS)
+
+.PHONY: phase3-linux-image phase3-linux-build
+phase3-linux-image: build
+	docker compose -f compose.phase3-linux.yaml build
+	mkdir -p artifacts/phase3-linux
+	docker image inspect pqc-testbed:phase3-linux-arm64 > artifacts/phase3-linux/container-image.json
+
+phase3-linux-build: phase3-linux-image
+	docker compose -f compose.phase3-linux.yaml run --rm phase3 python3 -B -m scripts.build_phase3_linux
 
 format:
 	$(QUALITY_PYTHON) -m ruff check --fix .
