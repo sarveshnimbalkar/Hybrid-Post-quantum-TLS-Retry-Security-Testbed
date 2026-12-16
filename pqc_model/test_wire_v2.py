@@ -107,7 +107,8 @@ class WireV2Tests(unittest.TestCase):
         try:
             with socket.create_connection(("127.0.0.1", relay.port), timeout=2) as client:
                 client.sendall(record(hello()))
-                try:
+                # Keep explicit cleanup exception handling for capture lifecycle readability.
+                try:  # noqa: SIM105
                     client.recv(1)
                 except ConnectionResetError:
                     pass
