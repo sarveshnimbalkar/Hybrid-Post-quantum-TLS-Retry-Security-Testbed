@@ -421,11 +421,12 @@ def validate_bundle(bundle):
 def _ordered(events):
     return all(
         a["seq"] < b["seq"] and a["monotonic_ns"] <= b["monotonic_ns"]
-        for a, b in zip(events, events[1:])
+        for a, b in zip(events, events[1:], strict=False)
     )
 
 
-def _controller_reasons(bundle, attempt):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def _controller_reasons(bundle, attempt):  # noqa: C901
     events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
     reasons = []
     kinds = [e["kind"] for e in events]
@@ -461,7 +462,8 @@ def _controller_reasons(bundle, attempt):
     if attempt["client"]["started"]:
         if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
             reasons.append("initial transfer must target the original primary")
-        if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:
+        # Keep nested evidence gates to preserve reviewable decision order.
+        if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
             if (
                 attempt["ordinal"] != 2
                 or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
@@ -521,7 +523,8 @@ def _controller_reasons(bundle, attempt):
     return reasons, bool(blocks)
 
 
-def _assess_attempt(bundle, attempt):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def _assess_attempt(bundle, attempt):  # noqa: C901
     reasons, blocked = _controller_reasons(bundle, attempt)
     aid = attempt["attempt_id"]
     client, server, wire = attempt["client"], attempt["server"], attempt["wire"]
@@ -727,7 +730,8 @@ def _assess_attempt(bundle, attempt):
     return result, completed, False
 
 
-def assess(bundle):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def assess(bundle):  # noqa: C901
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
     operation_id = None
     if type(bundle) is dict and type(bundle.get("operation")) is dict:
