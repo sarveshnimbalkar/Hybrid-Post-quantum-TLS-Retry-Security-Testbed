@@ -94,7 +94,8 @@ def make_certificates(openssl, output):
         ],
     ]
     for index, command in enumerate(commands):
-        result = subprocess.run(
+        # Run the selected local TLS tool with explicit arguments and no shell.
+        result = subprocess.run(  # noqa: S603
             [str(openssl), *command], capture_output=True, text=True, timeout=15
         )
         (output / f"certificate-{index}.log").write_text(result.stderr, encoding="utf-8")
@@ -190,7 +191,8 @@ def run(curl, openssl, output_root):
         operation = Operation.create()
         versions = {}
         for name, binary, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
-            version = subprocess.run([str(binary), flag], capture_output=True, text=True, timeout=5)
+            # Run the selected local TLS tool with explicit arguments and no shell.
+            version = subprocess.run([str(binary), flag], capture_output=True, text=True, timeout=5)  # noqa: S603
             version.check_returncode()
             versions[name] = {
                 "path": str(pathlib.Path(binary).resolve()),
