@@ -34,7 +34,8 @@ class RuntimeV2CleanupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             _, cert, key = make_certificates(OPENSSL, Path(directory))
             try:
-                with (
+                # Keep explicit nested scopes for fixture and patch lifetimes.
+                with (  # noqa: SIM117
                     patch.object(LocalTLSServer, "__init__", capture),
                     patch.object(ssl.SSLContext, "load_cert_chain", fail_second),
                 ):
