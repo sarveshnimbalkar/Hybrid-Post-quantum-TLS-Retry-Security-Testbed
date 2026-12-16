@@ -94,7 +94,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_relay_failed_thread_start_cleans_up(self):
         relay = load_relay()(1)
-        with mock.patch(
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with mock.patch(  # noqa: SIM117
             "threading.Thread.start", side_effect=RuntimeError("seeded startup failure")
         ):
             with self.assertRaisesRegex(RuntimeError, "seeded"):
