@@ -47,7 +47,8 @@ def bind_text(text, start=1):
             if not claims:
                 claim_id = f"C{next_id:03d}"
                 next_id += 1
-                line = EVIDENCE.sub(lambda match: f"[claim:{claim_id}] " + match.group(), line)
+                # Callback completes within this iteration before captured variables change.
+                line = EVIDENCE.sub(lambda match: f"[claim:{claim_id}] " + match.group(), line)  # noqa: B023
             else:
                 claim_id = claims[0]
             ids = [value.strip() for value in evidence[0].split(",")]
