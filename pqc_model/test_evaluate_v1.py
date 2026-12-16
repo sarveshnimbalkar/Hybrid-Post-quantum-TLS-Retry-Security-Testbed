@@ -98,7 +98,8 @@ class ExecutionComparisonTests(unittest.TestCase):
             # A pre-handshake fault does not need final negotiated-group evidence.
             self.assertTrue(compare_execution(prediction, bundle)["matches"])
             wrong_token = copy.deepcopy(bundle)
-            wrong_token["attempts"][0]["fault"]["token"] = "D" if token == "R" else "R"
+            # Scenario tokens describe synthetic faults, not credentials.
+            wrong_token["attempts"][0]["fault"]["token"] = "D" if token == "R" else "R"  # noqa: S105
             self.assertTrue(
                 any(
                     row.get("field") == "fault_token"
