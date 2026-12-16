@@ -21,7 +21,8 @@ class HRREvidenceTests(unittest.TestCase):
                 bundle["attempts"][0]["wire"]["observations"][0].update(
                     hrr=True, hrr_requested_group_id=selected
                 )
-                with self.subTest(case=case, selected=selected, boundary="schema"):
+                # Keep explicit nested scopes for fixture and patch lifetimes.
+                with self.subTest(case=case, selected=selected, boundary="schema"):  # noqa: SIM117
                     with self.assertRaises(ValueError):
                         validate_bundle(bundle)
                 for observer in (assess, per_connection_assess):
