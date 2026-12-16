@@ -110,7 +110,8 @@ class SecurityGateTests(unittest.TestCase):
             instance.relay.close.return_value = instance.server.close.return_value = True
             captured.update(relay=instance.relay, server=instance.server)
 
-        with (
+        # Keep explicit nested scopes for fixture and patch lifetimes.
+        with (  # noqa: SIM117
             mock.patch.object(FixtureAllocation, "__init__", base),
             mock.patch.object(
                 OperationServices,
