@@ -123,18 +123,7 @@ def curl_config(command):
     return "\n".join(lines) + "\n"
 
 
-def run_case(
-    case,
-    client,
-    output,
-    *,
-    operation=None,
-    allowed_group_ids=(4588,),
-    curl=CURL,
-    openssl=OPENSSL,
-    relay_factory=None,
-):
-    """Measure a local case; output is created once, never overwrites evidence."""
+def _validate_case_client(case, client, allowed_group_ids):
     event_for(case.get("script"), 1)
     if (
         case.get("cap_profile") not in ("stable-both", "hybrid-off", "hybrid-on")
@@ -149,6 +138,98 @@ def run_case(
         or any(type(g) is not int or g not in (4588, 29) for g in allowed_group_ids)
     ):
         raise ValueError("invalid client, case or original group policy")
+
+
+def _client_input(client, relay, ca, operation, output):
+    if client["stack"] == "curl":
+        groups = tuple(
+            {"H": "X25519MLKEM768", "C": "X25519"}[g] for g in client.get("groups", ["H"])
+        )
+        argv = curl_command(
+            curl=Path(client["command"][0]),
+            profile=client["profile"],
+            port=relay.port,
+            ca=ca,
+            operation_id=operation.operation_id,
+            payload=operation.payload,
+            groups=groups,
+        )
+        argv[-1:-1] = [
+            "--output",
+            (output / "response.raw").as_posix(),
+            "--write-out",
+            "%{json}",
+        ]
+        argv[argv.index("--cacert") + 1] = ca.as_posix()
+        data = curl_config(argv).encode()
+        command = [argv[0], "-q", "--config", "-"]
+        (output / "client.config").write_bytes(data)
+    else:
+        command = [
+            *client["command"],
+            "--port",
+            str(relay.port),
+            "--ca",
+            str(ca),
+            "--operation",
+            operation.operation_id,
+            "--groups",
+            ",".join(client.get("groups", ["H"])),
+            "--profile",
+            client["profile"],
+        ]
+        data = json.dumps({"payload_b64": base64.b64encode(operation.payload).decode()}).encode()
+    return command, data
+
+
+def _invoke_client(command, data):
+    started = time.monotonic_ns()
+    try:
+        # The validated absolute executable and argument list run without a shell.
+        p = subprocess.run(command, input=data, capture_output=True, timeout=30)  # noqa: S603
+        raw = dict(
+            returncode=p.returncode,
+            stdout=p.stdout.decode("utf8", "replace"),
+            stderr=p.stderr.decode("utf8", "replace"),
+            error=None,
+        )
+    except subprocess.TimeoutExpired as e:
+        raw = dict(
+            returncode=None,
+            stdout=(e.stdout or b"").decode("utf8", "replace"),
+            stderr=(e.stderr or b"").decode("utf8", "replace"),
+            error="client timeout",
+        )
+    except OSError as e:
+        raw = dict(returncode=None, stdout="", stderr="", error=repr(e))
+    raw.update(started_ns=started, finished_ns=time.monotonic_ns(), command=command)
+    return raw
+
+
+def _close_resources(relay, server):
+    cleanup = True
+    for resource in (relay, server):
+        if resource is not None:
+            try:
+                cleanup = resource.close() and cleanup
+            except Exception:
+                cleanup = False
+    return cleanup
+
+
+def run_case(
+    case,
+    client,
+    output,
+    *,
+    operation=None,
+    allowed_group_ids=(4588,),
+    curl=CURL,
+    openssl=OPENSSL,
+    relay_factory=None,
+):
+    """Measure a local case; output is created once, never overwrites evidence."""
+    _validate_case_client(case, client, allowed_group_ids)
     operation = Operation.create() if operation is None else operation
     if not isinstance(operation, Operation):
         raise ValueError("invalid operation")
@@ -181,76 +262,14 @@ def run_case(
         factory = SequenceRelay if relay_factory is None else relay_factory
         relay = factory(server.server_port, case["script"], aid)
         relay.start()
-        if client["stack"] == "curl":
-            groups = tuple(
-                {"H": "X25519MLKEM768", "C": "X25519"}[g] for g in client.get("groups", ["H"])
-            )
-            argv = curl_command(
-                curl=Path(client["command"][0]),
-                profile=client["profile"],
-                port=relay.port,
-                ca=ca,
-                operation_id=operation.operation_id,
-                payload=operation.payload,
-                groups=groups,
-            )
-            argv[-1:-1] = [
-                "--output",
-                (output / "response.raw").as_posix(),
-                "--write-out",
-                "%{json}",
-            ]
-            argv[argv.index("--cacert") + 1] = ca.as_posix()
-            data = curl_config(argv).encode()
-            command = [argv[0], "-q", "--config", "-"]
-            (output / "client.config").write_bytes(data)
-        else:
-            command = [
-                *client["command"],
-                "--port",
-                str(relay.port),
-                "--ca",
-                str(ca),
-                "--operation",
-                operation.operation_id,
-                "--groups",
-                ",".join(client.get("groups", ["H"])),
-                "--profile",
-                client["profile"],
-            ]
-            data = json.dumps(
-                {"payload_b64": base64.b64encode(operation.payload).decode()}
-            ).encode()
-        started = time.monotonic_ns()
-        try:
-            p = subprocess.run(command, input=data, capture_output=True, timeout=30)
-            raw = dict(
-                returncode=p.returncode,
-                stdout=p.stdout.decode("utf8", "replace"),
-                stderr=p.stderr.decode("utf8", "replace"),
-                error=None,
-            )
-        except subprocess.TimeoutExpired as e:
-            raw = dict(
-                returncode=None,
-                stdout=(e.stdout or b"").decode("utf8", "replace"),
-                stderr=(e.stderr or b"").decode("utf8", "replace"),
-                error="client timeout",
-            )
-        except OSError as e:
-            raw = dict(returncode=None, stdout="", stderr="", error=repr(e))
-        raw.update(started_ns=started, finished_ns=time.monotonic_ns(), command=command)
+        command, data = _client_input(client, relay, ca, operation, output)
+        raw = _invoke_client(command, data)
     except Exception as e:
         # A failed setup is still an execution record, never a vanished row.
         write_json(output / "failure.raw.json", dict(error=repr(e), stage="setup_or_invocation"))
         raise
     finally:
-        for resource in (relay, server):
-            if resource is not None:
-                try:
-                    cleanup = resource.close() and cleanup
-                except Exception:
-                    cleanup = False
+        cleanup = _close_resources(relay, server)
     capture = server.capture_snapshot()
     server_ports = [
         e["details"]["peer_port"] for e in capture["events"] if e["kind"] == "tcp_accept"

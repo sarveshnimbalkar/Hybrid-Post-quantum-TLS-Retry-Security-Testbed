@@ -153,7 +153,8 @@ class RuntimeV3Tests(unittest.TestCase):
         module = self.module()
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            with patch.object(module, "_environment", side_effect=OSError("seeded setup failure")):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with patch.object(module, "_environment", side_effect=OSError("seeded setup failure")):  # noqa: SIM117
                 with self.assertRaisesRegex(OSError, "seeded setup failure"):
                     module.run_case(
                         dict(script=["S"], cap_profile="stable-both"),
