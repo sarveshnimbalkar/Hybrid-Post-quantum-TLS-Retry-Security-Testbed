@@ -20,7 +20,8 @@ class TransferFailureEvidenceTests(unittest.TestCase):
             (b'{"http_code":', b"partial TLS diagnostic\xff"),
             ('{"http_code":', "partial TLS diagnostic"),
         ):
-            with self.subTest(output_type=type(stdout).__name__):
+            # Keep explicit nested scopes for fixture and patch lifetimes.
+            with self.subTest(output_type=type(stdout).__name__):  # noqa: SIM117
                 with tempfile.TemporaryDirectory(prefix="pqc-timeout-") as folder:
                     output = pathlib.Path(folder)
                     failure = subprocess.TimeoutExpired(
