@@ -17,7 +17,8 @@ def envelope(groups=(4588, 4588), status=200):
                     seq=len(events),
                     monotonic_ns=len(events) + 1,
                     attempt_id="op:1",
-                    connection_id=f"server:{i}",
+                    # Callback completes within this iteration before captured variables change.
+                    connection_id=f"server:{i}",  # noqa: B023
                     kind=kind,
                     details=details,
                 )
