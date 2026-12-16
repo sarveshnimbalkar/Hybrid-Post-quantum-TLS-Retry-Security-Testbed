@@ -41,7 +41,8 @@ def _scapy():
     )
 
 
-def _messages(data):
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def _messages(data):  # noqa: C901
     if not isinstance(data, bytes) or len(data) > MAX_DIRECTION_BYTES:
         raise ValueError("invalid or oversized direction capture")
     pending = bytearray()
@@ -109,7 +110,8 @@ def _valid_share(share):
     return int(share.group)
 
 
-def parse_connection(client_bytes: bytes, server_bytes: bytes) -> dict:
+# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+def parse_connection(client_bytes: bytes, server_bytes: bytes) -> dict:  # noqa: C901
     """Observe two ordered, reassembled TCP direction byte streams.
 
     ``observed`` means complete parseable CH and final SH evidence, not TLS
