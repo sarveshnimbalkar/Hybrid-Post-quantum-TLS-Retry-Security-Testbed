@@ -121,7 +121,8 @@ def inventory():
         )
         if executable:
             try:
-                result = subprocess.run([executable, *arguments], capture_output=True, timeout=5)
+                # Probe a locally resolved executable with fixed arguments and no shell.
+                result = subprocess.run([executable, *arguments], capture_output=True, timeout=5)  # noqa: S603
                 row.update(
                     state="version_observed" if result.returncode == 0 else "probe_failed",
                     returncode=result.returncode,
