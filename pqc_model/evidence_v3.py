@@ -371,7 +371,8 @@ def _hello_fields_valid(hello):
     if type(hello) is not dict:
         return False
     groups, shares = hello.get("supported_groups"), hello.get("key_share_groups")
-    if (
+    # Keep explicit decision branches aligned with evidence checks.
+    if (  # noqa: SIM103
         type(groups) is not list
         or not groups
         or type(shares) is not list
