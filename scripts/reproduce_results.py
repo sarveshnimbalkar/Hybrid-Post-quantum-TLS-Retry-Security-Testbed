@@ -7,29 +7,54 @@ import itertools
 import json
 import os
 import tempfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any, TypedDict, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load(root, pin):
+class FilePin(TypedDict):
+    path: str
+    sha256: str
+
+
+class StudyPin(FilePin):
+    key: str
+    label: str
+    link: str
+    repeats: int
+    rows: int
+    cases: int
+    configurations: int
+
+
+class StudyCounts(TypedDict):
+    verdicts: collections.Counter[str]
+    invalid: int
+    mismatches: int
+    valid_mismatches: int
+
+
+def load(root: Path, pin: FilePin) -> list[dict[str, Any]]:
     path = (root / pin["path"]).resolve()
     if not path.is_relative_to(root.resolve()):
         raise ValueError("result input must stay inside repository")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
         raise ValueError("SHA256 mismatch: " + pin["path"])
-    return json.loads(raw)
+    # Hash-bound JSON remains validated by the existing population checks.
+    return cast(list[dict[str, Any]], json.loads(raw))
 
 
-def identity(row, pin):
+def identity(row: Mapping[str, Any], pin: StudyPin) -> tuple[str, str, int]:
     repeat = 0 if pin["key"] == "phase3" else row["repeat"]
     if type(repeat) is not int or not 0 <= repeat < pin["repeats"]:
         raise ValueError("invalid repeat identity")
     return row["case_id"], row["configuration"], repeat
 
 
-def validate_population(rows, pin):
+def validate_population(rows: Sequence[Mapping[str, Any]], pin: StudyPin) -> None:
     cases = {row["case_id"] for row in rows}
     configs = {row["configuration"] for row in rows}
     identities = [identity(row, pin) for row in rows]
@@ -44,9 +69,9 @@ def validate_population(rows, pin):
         raise ValueError("population identities are incomplete or duplicated")
 
 
-def analyze(rows, pin):
+def analyze(rows: Sequence[Mapping[str, Any]], pin: StudyPin) -> StudyCounts:
     validate_population(rows, pin)
-    verdicts = collections.Counter()
+    verdicts: collections.Counter[str] = collections.Counter()
     invalid = mismatches = valid_mismatches = 0
     mismatch_key = "mismatches" if pin["key"] == "phase3" else "model_mismatches"
     for row in rows:
@@ -65,8 +90,10 @@ def analyze(rows, pin):
     )
 
 
-def render(root):
-    pins = json.loads((root / "docs/results-inputs.json").read_text(encoding="utf-8"))
+def render(root: Path) -> str:
+    pins = cast(
+        list[StudyPin], json.loads((root / "docs/results-inputs.json").read_text(encoding="utf-8"))
+    )
     golden = json.loads((root / "tests/golden/invariants.json").read_text(encoding="utf-8"))
     if [pin["key"] for pin in pins] != ["phase3", "phase4", "linux"]:
         raise ValueError("expected three ordered study bindings")
@@ -74,7 +101,7 @@ def render(root):
         "| Study | Population | PASS | VIOLATION | INCONCLUSIVE | Invalid scenarios | Prediction mismatches |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
-    counts = {}
+    counts: dict[str, StudyCounts] = {}
     for pin in pins:
         if pin["key"] in golden and pin["sha256"] != golden[pin["key"]]["results_sha256"]:
             raise ValueError("input pin differs from original golden SHA256")
@@ -98,12 +125,12 @@ def render(root):
     )
 
 
-def emit(text, output, *, write):
+def emit(text: str, output: Path, *, write: bool) -> bool:
     raw = text.encode("utf-8")
     if not write:
         return output.is_file() and output.read_bytes() == raw
     # This is an operator-owned documentation target, never an evidence path.
-    temporary = None
+    temporary: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as handle:
             temporary = Path(handle.name)
@@ -117,7 +144,7 @@ def emit(text, output, *, write):
     return True
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
