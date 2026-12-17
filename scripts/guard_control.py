@@ -3,29 +3,35 @@
 import socket
 import threading
 import time
+from collections.abc import Mapping
 from pathlib import Path
+from types import TracebackType
+from typing import Any, Literal, Self, cast
 
 from pqc_model.evaluate_v3 import write_json
+from pqc_model.operation import Operation
 from pqc_model.runtime_v3 import _client_input, _invoke_client
 from scripts.diagnose_java import invocation_summary
 
 
 class ConnectionTrap:
-    def __init__(self):
+    def __init__(self) -> None:
         self.stop = threading.Event()
         self.ready = threading.Event()
-        self.errors = []
+        self.errors: list[str] = []
         self.accepts = 0
         self.closed = self.forced = False
-        self.started_ns = self.finished_ns = None
-        self.listener = None
-        self.thread = None
+        self.started_ns: int | None = None
+        self.finished_ns: int | None = None
+        self.listener: socket.socket | None = None
+        self.thread: threading.Thread | None = None
 
-    def _watch(self):
+    def _watch(self) -> None:
         self.ready.set()
         while True:
             try:
-                connection, _ = self.listener.accept()
+                # The worker starts only after the listener is created.
+                connection, _ = cast(socket.socket, self.listener).accept()
                 with connection:
                     self.accepts += 1
             except TimeoutError:
@@ -36,7 +42,7 @@ class ConnectionTrap:
                 self.errors.append(repr(error))
                 return
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             self.listener.bind(("127.0.0.1", 0))
@@ -54,7 +60,7 @@ class ConnectionTrap:
             raise
         return self
 
-    def _close(self):
+    def _close(self) -> None:
         self.stop.set()
         try:
             if self.thread is not None and self.thread.ident is not None:
@@ -68,11 +74,16 @@ class ConnectionTrap:
             self.closed = True
             self.finished_ns = time.monotonic_ns()
 
-    def __exit__(self, kind, error, traceback):
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
         self._close()
         return False
 
-    def snapshot(self):
+    def snapshot(self) -> dict[str, Any]:
         alive = self.thread is not None and self.thread.is_alive()
         return dict(
             schema="loopback-guard-control/v1",
@@ -89,7 +100,7 @@ class ConnectionTrap:
         )
 
 
-def measure(client, operation, output):
+def measure(client: Mapping[str, Any], operation: Operation, output: Path) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=False)
     with ConnectionTrap() as trap:
         command, data = _client_input(
