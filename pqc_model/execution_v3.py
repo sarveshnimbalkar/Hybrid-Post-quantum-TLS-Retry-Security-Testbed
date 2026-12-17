@@ -5,12 +5,23 @@ the script ends is permitted; a missed fault on an accepted connection is not.
 Historical envelopes without actual capability events remain unverified.
 """
 
+from collections.abc import Callable, Mapping
+from typing import Any, TypedDict, cast
 
-def _integer(value, low=0, high=None):
+_Record = dict[str, Any]
+_Require = Callable[[bool, str], None]
+
+
+class ExecutionValidation(TypedDict):
+    valid: bool
+    reasons: list[str]
+
+
+def _integer(value: object, low: int = 0, high: int | None = None) -> bool:
     return type(value) is int and value >= low and (high is None or value <= high)
 
 
-def _valid_case(script, profile, threshold):
+def _valid_case(script: object, profile: object, threshold: object) -> bool:
     return not (
         type(script) is not list
         or not 1 <= len(script) <= 3
@@ -20,7 +31,7 @@ def _valid_case(script, profile, threshold):
     )
 
 
-def _valid_collections(events, observations, caps):
+def _valid_collections(events: object, observations: object, caps: object) -> bool:
     return not (
         type(events) is not list
         or any(type(e) is not dict for e in events)
@@ -32,8 +43,14 @@ def _valid_collections(events, observations, caps):
 
 
 def _connection_identity(
-    observation, accepted, expected_attempt, server_ids, peer_ports, require, label
-):
+    observation: _Record,
+    accepted: _Record,
+    expected_attempt: str | None,
+    server_ids: set[str],
+    peer_ports: set[int],
+    require: _Require,
+    label: str,
+) -> tuple[object, object]:
     details = accepted.get("details")
     details = details if type(details) is dict else {}
     port, cid, aid = (
@@ -52,7 +69,7 @@ def _connection_identity(
         label + "invalid or repeated server peer port",
     )
     if _integer(port, 1, 65535):
-        peer_ports.add(port)
+        peer_ports.add(cast(int, port))
     require(
         _integer(observation.get("upstream_local_port"), 1, 65535)
         and observation.get("upstream_local_port") == port,
@@ -66,7 +83,9 @@ def _connection_identity(
     return cid, aid
 
 
-def _responses(events, cid, token, require, label):
+def _responses(
+    events: list[_Record], cid: object, token: str, require: _Require, label: str
+) -> None:
     if token in ("S", "5"):
         responses = [
             e
@@ -82,7 +101,9 @@ def _responses(events, cid, token, require, label):
             )
 
 
-def _fault_identity(fault, observation, aid, token, require, label):
+def _fault_identity(
+    fault: _Record, observation: _Record, aid: object, token: str, require: _Require, label: str
+) -> None:
     require(fault.get("token") == token, label + "fault token mismatch")
     direction = "client_to_server" if token == "R" else "server_to_client"  # noqa: S105 - scenario token
     require(fault.get("direction") == direction, label + "fault direction mismatch")
@@ -98,7 +119,7 @@ def _fault_identity(fault, observation, aid, token, require, label):
     )
 
 
-def _fault_action(fault, require, label):
+def _fault_action(fault: _Record, require: _Require, label: str) -> None:
     require(
         fault.get("trigger_seen") is True and fault.get("action_applied") is True,
         label + "fault missed or action not applied",
@@ -114,7 +135,7 @@ def _fault_action(fault, require, label):
     )
 
 
-def _fault(observation, aid, token, require, label):
+def _fault(observation: _Record, aid: object, token: str, require: _Require, label: str) -> None:
     fault = observation.get("fault")
     if token not in ("R", "D"):
         require(
@@ -128,11 +149,12 @@ def _fault(observation, aid, token, require, label):
         _fault_action(fault, require, label)
 
 
-def _reset(observation, token, require, label):
+def _reset(observation: _Record, token: str, require: _Require, label: str) -> None:
     if token == "R":  # noqa: S105 - scenario token, not a credential
         resets = observation.get("reset_outcomes")
         good = type(resets) is list and len(resets) == 2 and all(type(r) is dict for r in resets)
         if good:
+            resets = cast(list[_Record], resets)
             good = sorted(str(r.get("side")) for r in resets) == ["client", "upstream"] and all(
                 r.get("linger_set") is True
                 and r.get("close_returned") is True
@@ -143,7 +165,16 @@ def _reset(observation, token, require, label):
         require(good, label + "abortive close not verified on both sockets")
 
 
-def _capability(cap, ordinal, aid, profile, threshold, listener, require, label):
+def _capability(
+    cap: _Record,
+    ordinal: int,
+    aid: object,
+    profile: str,
+    threshold: int,
+    listener: Any,
+    require: _Require,
+    label: str,
+) -> Any:
     require(
         _integer(cap.get("accept_index"), 1) and cap["accept_index"] == ordinal,
         label + "capability accept ordinal mismatch",
@@ -164,16 +195,16 @@ def _capability(cap, ordinal, aid, profile, threshold, listener, require, label)
     return listener
 
 
-def _expected_attempt(envelope):
+def _expected_attempt(envelope: Mapping[str, Any]) -> str | None:
     attempt = envelope.get("operation_id")
     return attempt + ":1" if type(attempt) is str and attempt else None
 
 
-def validate_execution(envelope, case):
+def validate_execution(envelope: object, case: object) -> ExecutionValidation:
     """Return scenario eligibility and ordered reasons without changing evidence."""
-    reasons = []
+    reasons: list[str] = []
 
-    def require(condition, reason):
+    def require(condition: bool, reason: str) -> None:
         if not condition:
             reasons.append(reason)
 
@@ -183,6 +214,9 @@ def validate_execution(envelope, case):
     profile, threshold = case.get("cap_profile"), case.get("after_connections", 1)
     if not _valid_case(script, profile, threshold):
         return dict(valid=False, reasons=["invalid execution case"])
+    script = cast(list[str], script)
+    profile = cast(str, profile)
+    threshold = cast(int, threshold)
     capture, wire = envelope.get("server_capture"), envelope.get("wire")
     caps = envelope.get("capability_events")
     if type(capture) is not dict or type(wire) is not dict:
@@ -193,6 +227,9 @@ def validate_execution(envelope, case):
             valid=False,
             reasons=["missing or malformed execution observations or capability events"],
         )
+    events = cast(list[_Record], events)
+    observations = cast(list[_Record], observations)
+    caps = cast(list[_Record], caps)
     require(capture.get("complete") is True, "incomplete server capture")
     require(wire.get("complete") is True, "incomplete wire capture")
     require(envelope.get("cleanup_ok") is True, "incomplete cleanup")
@@ -208,7 +245,8 @@ def validate_execution(envelope, case):
         [o["connection_id"] for o in observations] == list(range(1, len(observations) + 1)),
         "wire ordinals are not unique and contiguous",
     )
-    server_ids, peer_ports = set(), set()
+    server_ids: set[str] = set()
+    peer_ports: set[int] = set()
     listener = None
     expected_attempt = _expected_attempt(envelope)
     for ordinal, (observation, accepted, cap) in enumerate(
