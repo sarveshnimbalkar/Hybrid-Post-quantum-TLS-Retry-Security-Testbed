@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import MappingProxyType
+from typing import Any, Self, cast
 
 from .operation import Operation
 
@@ -58,7 +59,7 @@ _OPERATION_FIELDS = {
 }
 
 
-def _json_copy(value, _snapshot=False):
+def _json_copy(value: object, _snapshot: bool = False) -> object:
     """Thaw our immutable snapshots without accepting arbitrary JSON objects."""
     if isinstance(value, Mapping):
         _snapshot = _snapshot or isinstance(value, MappingProxyType)
@@ -80,7 +81,7 @@ def _json_copy(value, _snapshot=False):
     raise ValueError("value is not canonical v1 JSON")
 
 
-def _freeze(value):
+def _freeze(value: object) -> object:
     if isinstance(value, dict):
         return MappingProxyType({key: _freeze(item) for key, item in value.items()})
     if isinstance(value, list):
@@ -88,7 +89,7 @@ def _freeze(value):
     return value
 
 
-def canonical_hash(value):
+def canonical_hash(value: object) -> str:
     """SHA-256 of sorted-key compact UTF-8 JSON, without an ASCII escape pass."""
     encoded = json.dumps(
         _json_copy(value),
@@ -100,38 +101,41 @@ def canonical_hash(value):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _object(value, fields, label):
+def _object(value: object, fields: set[str], label: str) -> dict[str, Any]:
     if not isinstance(value, Mapping) or set(value) != fields:
         raise ValueError(f"{label} has missing or unknown fields")
-    return _json_copy(value)
+    # The mapping and recursive JSON-key checks above preserve the dynamic schema boundary.
+    return cast(dict[str, Any], _json_copy(value))
 
 
-def _int(value, minimum, maximum, label):
+def _int(value: object, minimum: int, maximum: int, label: str) -> None:
     if type(value) is not int or not minimum <= value <= maximum:
         raise ValueError(f"invalid {label}")
 
 
-def _string(value, label):
+def _string(value: object, label: str) -> None:
     if not isinstance(value, str) or not value or any(ord(c) < 32 or ord(c) == 127 for c in value):
         raise ValueError(f"invalid {label}")
 
 
-def _hex(value, pattern, label):
+def _hex(value: object, pattern: re.Pattern[str], label: str) -> None:
     if not isinstance(value, str) or pattern.fullmatch(value) is None:
         raise ValueError(f"invalid {label}")
 
 
-def _list(value, label, *, nonempty=True):
+def _list(value: object, label: str, *, nonempty: bool = True) -> None:
     if type(value) is not list or (nonempty and not value):
         raise ValueError(f"invalid {label}")
     if any(not isinstance(item, str) for item in value) or len(set(value)) != len(value):
         raise ValueError(f"invalid or duplicate {label}")
 
 
-def make_policy(allow_classical=False, max_attempts=1, mode="core"):
+def make_policy(
+    allow_classical: bool = False, max_attempts: int = 1, mode: str = "core"
+) -> dict[str, Any]:
     if type(allow_classical) is not bool:
         raise ValueError("allow_classical must be bool")
-    policy = {
+    policy: dict[str, Any] = {
         "schema": "policy/v1",
         "allowed_groups": list(GROUPS if allow_classical else GROUPS[:1]),
         "tls_version": "TLSv1.3",
@@ -145,7 +149,7 @@ def make_policy(allow_classical=False, max_attempts=1, mode="core"):
     return validate_policy(policy)
 
 
-def validate_policy(policy):
+def validate_policy(policy: object) -> dict[str, Any]:
     result = _object(policy, _POLICY_FIELDS, "policy/v1")
     if result["schema"] != "policy/v1":
         raise ValueError("unsupported policy schema")
@@ -170,7 +174,7 @@ def validate_policy(policy):
     return result
 
 
-def _endpoint(endpoint, check_files=False):
+def _endpoint(endpoint: object, check_files: bool = False) -> dict[str, Any]:
     result = _object(endpoint, _ENDPOINT_FIELDS, "registry endpoint")
     _string(result["endpoint_id"], "endpoint_id")
     _int(result["priority"], 0, 2**63 - 1, "priority")
@@ -215,7 +219,7 @@ def _endpoint(endpoint, check_files=False):
     return result
 
 
-def validate_registry(registry, check_files=False):
+def validate_registry(registry: object, check_files: bool = False) -> dict[str, Any]:
     """Validate snapshot; offline validation explicitly defers CA existence/hash.
 
     Live transport must validate/copy/re-hash trust bytes immediately before use;
@@ -236,7 +240,7 @@ def validate_registry(registry, check_files=False):
     return result
 
 
-def _authorized(policy, endpoint):
+def _authorized(policy: Mapping[str, Any], endpoint: Mapping[str, Any]) -> None:
     if (
         policy["policy_id"] not in endpoint["policy_ids"]
         or policy["data_class"] not in endpoint["data_classes"]
@@ -244,13 +248,13 @@ def _authorized(policy, endpoint):
         raise ValueError("endpoint does not authorize the original policy/data class")
 
 
-def validate_attempt(policy, endpoint, requested_groups):
+def validate_attempt(policy: object, endpoint: object, requested_groups: object) -> dict[str, Any]:
     checked_policy = validate_policy(policy)
     checked_endpoint = _endpoint(endpoint)
     _authorized(checked_policy, checked_endpoint)
     if type(requested_groups) not in (tuple, list):
         raise ValueError("requested_groups must be a list or tuple")
-    groups = list(requested_groups)
+    groups = list(cast(list[str] | tuple[str, ...], requested_groups))
     _list(groups, "requested_groups")
     if any(group not in checked_policy["allowed_groups"] for group in groups):
         raise ValueError("requested group is outside the immutable policy")
@@ -259,14 +263,16 @@ def validate_attempt(policy, endpoint, requested_groups):
     return checked_endpoint
 
 
-def make_operation_record(operation, policy, registry, primary_id, backup_ids=()):
+def make_operation_record(
+    operation: object, policy: object, registry: object, primary_id: str, backup_ids: object = ()
+) -> dict[str, Any]:
     policy = validate_policy(policy)
     registry = validate_registry(registry)
     if not isinstance(operation, Operation) or not isinstance(operation.payload, bytes):
         raise ValueError("operation must be an immutable Operation with bytes payload")
     if type(backup_ids) not in (tuple, list):
         raise ValueError("backup_ids must be a list or tuple")
-    record = {
+    record: dict[str, Any] = {
         "schema": "operation/v1",
         "operation_id": operation.operation_id,
         "payload_sha256": hashlib.sha256(operation.payload).hexdigest(),
@@ -274,12 +280,12 @@ def make_operation_record(operation, policy, registry, primary_id, backup_ids=()
         "policy_id": policy["policy_id"],
         "registry_sha256": canonical_hash(registry),
         "primary_id": primary_id,
-        "backup_ids": list(backup_ids),
+        "backup_ids": list(cast(list[str] | tuple[str, ...], backup_ids)),
     }
     return validate_operation(record, policy, registry)
 
 
-def validate_operation(record, policy, registry):
+def validate_operation(record: object, policy: object, registry: object) -> dict[str, Any]:
     policy = validate_policy(policy)
     registry = validate_registry(registry)
     result = _object(record, _OPERATION_FIELDS, "operation/v1")
@@ -314,10 +320,10 @@ def validate_operation(record, policy, registry):
 
 @dataclass(frozen=True)
 class OperationContextV1:
-    payload_operation: object
-    record: object
+    payload_operation: Operation
+    record: Mapping[str, Any]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not isinstance(self.payload_operation, Operation):
             raise ValueError("payload_operation must be the immutable Operation type")
         record = _object(self.record, _OPERATION_FIELDS, "operation/v1")
@@ -330,7 +336,7 @@ class OperationContextV1:
         object.__setattr__(self, "record", _freeze(record))
         self.validate_payload()
 
-    def validate_payload(self):
+    def validate_payload(self) -> bytes:
         operation = self.payload_operation
         payload = getattr(operation, "payload", None)
         if (
@@ -360,7 +366,7 @@ class TransportMappingV1:
     fixture_instance_id: str
     _allocator_capability: object = field(default=None, repr=False, compare=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for name in ("run_id", "endpoint_id", "fixture_instance_id"):
             _string(getattr(self, name), name)
         _hex(self.operation_id, _UUID, "mapping operation_id")
@@ -373,14 +379,14 @@ class TransportMappingV1:
         _int(self.target_port, 1, 65535, "target_port")
         _int(self.relay_port, 1, 65535, "relay_port")
 
-    def as_record(self):
+    def as_record(self) -> dict[str, Any]:
         return {
             name: getattr(self, name)
             for name in self.__dataclass_fields__
             if not name.startswith("_")
         }
 
-    def validate(self, operation_context, endpoint):
+    def validate(self, operation_context: object, endpoint: object) -> Self:
         if not isinstance(operation_context, OperationContextV1):
             raise ValueError("mapping requires OperationContextV1")
         operation_context.validate_payload()
@@ -400,7 +406,7 @@ class TransportMappingV1:
             raise ValueError("allocator rejected transport mapping")
         return self
 
-    def consume(self, operation_context, endpoint):
+    def consume(self, operation_context: object, endpoint: object) -> Self:
         self.validate(operation_context, endpoint)
         method = getattr(self._allocator_capability, "consume", None)
         if not callable(method):
@@ -412,13 +418,13 @@ class TransportMappingV1:
 
 @dataclass(frozen=True)
 class AttemptConfigV1:
-    policy: object
-    requested_groups: tuple
+    policy: Mapping[str, Any]
+    requested_groups: tuple[str, ...]
     curl_path: Path
     output_dir: Path
     mapping: TransportMappingV1
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         policy = validate_policy(self.policy)
         if type(self.requested_groups) is not tuple:
             raise ValueError("AttemptConfigV1 requested_groups must be tuple")
