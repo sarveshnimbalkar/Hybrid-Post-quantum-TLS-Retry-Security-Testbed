@@ -7,7 +7,9 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = (
@@ -34,7 +36,32 @@ COMMANDS = (
 )
 
 
-def source_hashes(root):
+class _Outcome(TypedDict):
+    exit_code: int | None
+    stdout: str
+    stderr: str
+    error: NotRequired[str]
+
+
+class ToolResult(TypedDict):
+    command: Sequence[str]
+    seconds: float
+    exit_code: int | None
+    # Stream fields are removed only after writing the corresponding log files.
+    stdout: NotRequired[str]
+    stderr: NotRequired[str]
+    error: NotRequired[str]
+
+
+class BaselineReport(TypedDict):
+    tools: dict[str, ToolResult]
+    source_sha256: dict[str, str]
+    source_after_sha256: dict[str, str]
+    source_unchanged: bool
+    scope: str
+
+
+def source_hashes(root: Path) -> dict[str, str]:
     """Hash tracked audit inputs, excluding evidence and acquisition artifacts."""
     git = shutil.which("git")
     if git is None:
@@ -67,12 +94,13 @@ def source_hashes(root):
     }
 
 
-def _text(value):
+def _text(value: str | bytes | None) -> str:
     return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else value or ""
 
 
-def run_tool(command, root, timeout):
+def run_tool(command: Sequence[str], root: Path, timeout: float) -> ToolResult:
     started = time.monotonic()
+    outcome: _Outcome
     try:
         # Commands use the explicitly selected Python and fixed tool arguments, without a shell.
         result = subprocess.run(  # noqa: S603
@@ -95,12 +123,12 @@ def run_tool(command, root, timeout):
     return dict(command=command, seconds=time.monotonic() - started, **outcome)
 
 
-def collect(root, output, python, timeout=180):
+def collect(root: Path, output: Path, python: Path, timeout: float = 180) -> BaselineReport:
     if not 0 < timeout <= 3600:
         raise ValueError("timeout must be between 1 and 3600 seconds")
     output.mkdir(parents=True, exist_ok=False)
     before = source_hashes(root)
-    results = {}
+    results: dict[str, ToolResult] = {}
     for name, arguments in COMMANDS:
         result = run_tool([str(python), "-m", *arguments], root, timeout)
         (output / (name + ".stdout")).write_text(result.pop("stdout"), encoding="utf-8")
@@ -111,7 +139,7 @@ def collect(root, output, python, timeout=180):
         temporary.write_text(json.dumps(dict(tools=results), indent=2) + "\n", encoding="utf-8")
         temporary.replace(output / "report.json")
     after = source_hashes(root)
-    report = dict(
+    report: BaselineReport = dict(
         tools=results,
         source_sha256=before,
         source_after_sha256=after,
@@ -124,7 +152,7 @@ def collect(root, output, python, timeout=180):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--python", type=Path, default=Path(sys.executable))
