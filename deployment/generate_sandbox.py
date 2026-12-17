@@ -9,10 +9,11 @@ PQC_CURL/PQC_OPENSSL to the appropriate executables in the latter directory.
 
 import argparse
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from pathlib import Path
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
