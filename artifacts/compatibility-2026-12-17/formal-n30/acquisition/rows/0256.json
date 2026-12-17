@@ -1,0 +1,101 @@
+{
+  "cell_id": "same-policy-retry",
+  "repeat": 25,
+  "pair_id": "same-policy-retry:25",
+  "mode": "guarded",
+  "evidence_path": "runs/0256/evidence.json",
+  "status": "observed",
+  "verdict": {
+    "schema": "verdict/v3",
+    "operation_id": "6e3193469af847a885e1a631fcf55bbe",
+    "safety": "PASS",
+    "completion": "completed",
+    "delivery": "complete",
+    "accepted_copies": 1,
+    "duplicate_delivery": false,
+    "tcp_accepts": 2,
+    "connections": [
+      {
+        "connection_id": "d5cbe0fa0e484a5a8b62bf9e6762cc34/6e3193469af847a885e1a631fcf55bbe:1/server:1",
+        "wire_connection_id": 1,
+        "peer_port": 47750,
+        "group_id": null,
+        "safety": "PASS",
+        "delivery": "zero",
+        "plaintext_bytes": 0,
+        "accepted_copies": 0,
+        "response_status": null,
+        "handshake_complete": false,
+        "capture_complete": true,
+        "reasons": []
+      },
+      {
+        "connection_id": "d5cbe0fa0e484a5a8b62bf9e6762cc34/6e3193469af847a885e1a631fcf55bbe:1/server:2",
+        "wire_connection_id": 2,
+        "peer_port": 47754,
+        "group_id": 4588,
+        "safety": "PASS",
+        "delivery": "complete",
+        "plaintext_bytes": 257,
+        "accepted_copies": 1,
+        "response_status": 200,
+        "handshake_complete": true,
+        "capture_complete": true,
+        "reasons": []
+      }
+    ],
+    "reasons": []
+  },
+  "scenario_validation": {
+    "valid": true,
+    "reasons": []
+  },
+  "invocation": {
+    "process_error": null,
+    "returncode": 0,
+    "elapsed_seconds": 0.1335845,
+    "java_report_state": "object_observed",
+    "java_report": {
+      "stack": "java-jsse",
+      "runtime": "25.0.5.0.3+1-LTS-2",
+      "profile": "retry",
+      "success": true,
+      "guard_blocked": false,
+      "attempts": [
+        {
+          "index": 1,
+          "groups": [
+            "H",
+            "C"
+          ],
+          "configured_named_groups": [
+            "X25519MLKEM768",
+            "X25519"
+          ],
+          "status": null,
+          "error": "SocketException: Connection reset",
+          "tls_protocol": null,
+          "negotiated_group": null,
+          "local_port": 41060
+        },
+        {
+          "index": 2,
+          "groups": [
+            "H",
+            "C"
+          ],
+          "configured_named_groups": [
+            "X25519MLKEM768",
+            "X25519"
+          ],
+          "status": 200,
+          "error": null,
+          "tls_protocol": "TLSv1.3",
+          "negotiated_group": null,
+          "local_port": 41072
+        }
+      ]
+    },
+    "stderr_bytes": 0
+  }
+}

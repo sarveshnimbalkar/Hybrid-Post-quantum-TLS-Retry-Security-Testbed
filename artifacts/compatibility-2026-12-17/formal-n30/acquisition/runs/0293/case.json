@@ -1,0 +1,27 @@
+{
+  "case": {
+    "case_id": "same-policy-retry",
+    "script": [
+      "R",
+      "S"
+    ],
+    "cap_profile": "stable-both",
+    "after_connections": 1
+  },
+  "client": {
+    "stack": "java",
+    "profile": "retry",
+    "command": [
+      "/opt/toolchains/jdk/bin/java",
+      "-cp",
+      "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes",
+      "CompatibilityGuardClient",
+      "--original-groups",
+      "H,C"
+    ],
+    "groups": [
+      "H",
+      "C"
+    ]
+  }
+}
