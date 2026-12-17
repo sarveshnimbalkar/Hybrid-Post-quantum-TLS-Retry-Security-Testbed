@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def extract_checked(archive, target, expected):
+def extract_checked(archive: Path, target: Path, expected: str) -> None:
     if not archive.is_file() or hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
         raise ValueError("missing archive or SHA256 mismatch: " + str(archive))
     base = target.resolve()
@@ -55,7 +55,7 @@ def extract_checked(archive, target, expected):
             raise ValueError("unexpected file in cached toolchain")
 
 
-def main():
+def main() -> None:
     if os.name != "nt":
         raise SystemExit(
             "This pinned bootstrap targets Windows x64; native Linux toolchains need a separate pin."
