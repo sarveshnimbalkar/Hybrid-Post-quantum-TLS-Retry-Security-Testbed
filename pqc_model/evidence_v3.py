@@ -6,21 +6,61 @@ complete, bijectively correlated capture across the entire operation.
 """
 
 import re
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, TypedDict, cast
+
+# Raw observation values stay dynamic until the existing witness predicates run.
+_Record = dict[str, Any]
+_Check = Callable[[bool, str], bool]
 
 
-def _int(value, low=0, high=2**63 - 1):
+class ConnectionVerdict(TypedDict):
+    connection_id: str
+    wire_connection_id: Any
+    peer_port: Any
+    group_id: int | None
+    safety: str
+    delivery: str
+    plaintext_bytes: int | None
+    accepted_copies: int
+    response_status: int | None
+    handshake_complete: bool
+    capture_complete: bool
+    reasons: list[str]
+
+
+class OperationVerdict(TypedDict):
+    schema: str
+    operation_id: str | None
+    safety: str
+    completion: str
+    delivery: str
+    accepted_copies: int
+    duplicate_delivery: bool
+    tcp_accepts: int
+    connections: list[ConnectionVerdict]
+    reasons: list[str]
+
+
+class Admission(TypedDict):
+    admitted: bool
+    observed_group_ids: list[int]
+    required_group_ids: list[Any]
+
+
+def _int(value: object, low: int = 0, high: int = 2**63 - 1) -> bool:
     return type(value) is int and low <= value <= high
 
 
-def _hash(value):
+def _hash(value: object) -> bool:
     return type(value) is str and re.fullmatch("[0-9a-f]{64}", value) is not None
 
 
-def _identity(value):
+def _identity(value: object) -> bool:
     return (type(value) is str and bool(value)) or _int(value, 1)
 
 
-def _client_share_matches(obs):
+def _client_share_matches(obs: Mapping[str, Any]) -> bool:
     """Corroborate a selected group with captured offers, never configuration.
 
     A redundant diagnostic name is not the authority; actual ClientHello shares
@@ -40,10 +80,17 @@ def _client_share_matches(obs):
     )
 
 
-def _connection(cid, events, wires, policy, operation, digest):
-    reasons = []
+def _connection(
+    cid: str,
+    events: list[_Record],
+    wires: list[_Record],
+    policy: list[int],
+    operation: str,
+    digest: str,
+) -> ConnectionVerdict:
+    reasons: list[str] = []
 
-    def check(ok, message):
+    def check(ok: bool, message: str) -> bool:
         if not ok:
             reasons.append(message)
         return ok
@@ -95,7 +142,7 @@ def _connection(cid, events, wires, policy, operation, digest):
         connection_id=cid,
         wire_connection_id=obs.get("connection_id"),
         peer_port=port,
-        group_id=group if group_known else None,
+        group_id=cast(int, group) if group_known else None,
         safety=safety,
         delivery=delivery,
         plaintext_bytes=total if valid_reads and (reads or closed) else None,
@@ -107,9 +154,9 @@ def _connection(cid, events, wires, policy, operation, digest):
     )
 
 
-def assess(envelope):
+def assess(envelope: object) -> OperationVerdict:
     """Classify an operation-evidence/v3 envelope without mutating its sources."""
-    result = dict(
+    result: OperationVerdict = dict(
         schema="verdict/v3",
         operation_id=None,
         safety="INCONCLUSIVE",
@@ -131,7 +178,7 @@ def assess(envelope):
     if not _envelope_identity_valid(envelope, policy, operation, digest):
         reasons.append("invalid schema, operation identity, payload hash or immutable policy")
         return result
-    result["operation_id"] = operation
+    result["operation_id"] = cast(str, operation)
     server = envelope.get("server_capture")
     wire = envelope.get("wire")
     if type(server) is not dict or type(wire) is not dict:
@@ -153,7 +200,16 @@ def assess(envelope):
     groups = _group_server_events(events, reasons)
     wires, ports = _collect_wire_records(observations, reasons)
     accept_ports = _validate_coverage(groups, wires, ports, reasons)
-    _assess_connections(groups, wires, accept_ports, policy, operation, digest, result, reasons)
+    _assess_connections(
+        groups,
+        wires,
+        accept_ports,
+        cast(list[int], policy),
+        cast(str, operation),
+        cast(str, digest),
+        result,
+        reasons,
+    )
     conns = result["connections"]
     result["tcp_accepts"] = len(accept_ports)
     result["accepted_copies"] = sum(c["accepted_copies"] for c in conns)
@@ -164,13 +220,17 @@ def assess(envelope):
     return result
 
 
-def capability_admission(envelopes, required_group_ids=(4588, 29)):
+def capability_admission(envelopes: object, required_group_ids: object = (4588, 29)) -> Admission:
     """Separate prerequisite check: completed correlated probes for every group.
 
     Admission says nothing about campaign retry behavior or stack independence.
     """
-    observed = set()
-    required = list(required_group_ids) if type(required_group_ids) in (list, tuple) else []
+    observed: set[int] = set()
+    required = (
+        list(cast(Sequence[Any], required_group_ids))
+        if type(required_group_ids) in (list, tuple)
+        else []
+    )
     if type(envelopes) is not list or not required or not all(_int(g, 0, 65535) for g in required):
         return dict(admitted=False, observed_group_ids=[], required_group_ids=required)
     for envelope in envelopes:
@@ -178,7 +238,7 @@ def capability_admission(envelopes, required_group_ids=(4588, 29)):
         if verdict["safety"] != "PASS":
             continue
         observed.update(
-            c["group_id"]
+            cast(int, c["group_id"])
             for c in verdict["connections"]
             if c["handshake_complete"]
             and c["accepted_copies"]
@@ -186,13 +246,15 @@ def capability_admission(envelopes, required_group_ids=(4588, 29)):
             and 200 <= c["response_status"] < 300
         )
     return dict(
-        admitted=set(required_group_ids) <= observed,
+        admitted=set(cast(Sequence[int], required_group_ids)) <= observed,
         observed_group_ids=sorted(observed),
-        required_group_ids=list(required_group_ids),
+        required_group_ids=list(cast(Sequence[Any], required_group_ids)),
     )
 
 
-def _connection_binding(events, wires, operation, check):
+def _connection_binding(
+    events: list[_Record], wires: list[_Record], operation: str, check: _Check
+) -> tuple[list[str], list[_Record], Any, bool, _Record, bool]:
     kinds = [e["kind"] for e in events]
     accepts = [e for e in events if e["kind"] == "tcp_accept"]
     port = accepts[0]["details"].get("peer_port") if len(accepts) == 1 else None
@@ -212,7 +274,7 @@ def _connection_binding(events, wires, operation, check):
     return kinds, accepts, port, bound, obs, identity_ok
 
 
-def _wire_diagnostics(obs, shares_ok, group, check):
+def _wire_diagnostics(obs: _Record, shares_ok: bool, group: object, check: _Check) -> None:
     if obs:
         check(shares_ok, "ClientHello shares contradict or fail to corroborate selected group")
         check(_identity(obs.get("connection_id")), "invalid wire connection identity")
@@ -242,7 +304,14 @@ def _wire_diagnostics(obs, shares_ok, group, check):
     return None
 
 
-def _handshake_witness(events, kinds, accepts, bound, identity_ok, check):
+def _handshake_witness(
+    events: list[_Record],
+    kinds: list[str],
+    accepts: list[_Record],
+    bound: bool,
+    identity_ok: bool,
+    check: _Check,
+) -> tuple[_Record | None, bool, bool]:
     handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
     check(len(handshakes) == 1, "missing or duplicate handshake outcome")
     handshake = handshakes[0] if len(handshakes) == 1 else None
@@ -252,20 +321,27 @@ def _handshake_witness(events, kinds, accepts, bound, identity_ok, check):
         and handshake["details"] == dict(tls_version="TLSv1.3", session_reused=False)
         and handshake["details"].get("session_reused") is False
     )
+    # Casts retain the existing witness checks and malformed-input exception paths.
     witness_start = bool(
         established
         and identity_ok
         and bound
         and kinds[0] == "tcp_accept"
-        and accepts[0]["seq"] < handshake["seq"]
-        and accepts[0]["monotonic_ns"] <= handshake["monotonic_ns"]
+        and accepts[0]["seq"] < cast(_Record, handshake)["seq"]
+        and accepts[0]["monotonic_ns"] <= cast(_Record, handshake)["monotonic_ns"]
     )
     if handshake and handshake["kind"] == "handshake_complete":
         check(established, "unsupported handshake or session resumption")
     return handshake, established, witness_start
 
 
-def _plaintext_accounting(events, established, handshake, witness_start, check):
+def _plaintext_accounting(
+    events: list[_Record],
+    established: bool,
+    handshake: _Record | None,
+    witness_start: bool,
+    check: _Check,
+) -> tuple[int, bool, bool, list[_Record]]:
     total = 0
     positive = False
     valid_reads = True
@@ -280,18 +356,27 @@ def _plaintext_accounting(events, established, handshake, witness_start, check):
             total += n
             if (
                 witness_start
-                and event["seq"] > handshake["seq"]
-                and event["monotonic_ns"] >= handshake["monotonic_ns"]
-                and events.index(event) > events.index(handshake)
+                and event["seq"] > cast(_Record, handshake)["seq"]
+                and event["monotonic_ns"] >= cast(_Record, handshake)["monotonic_ns"]
+                and events.index(event) > events.index(cast(_Record, handshake))
             ):
                 positive = True
         check(
-            established and event["seq"] > handshake["seq"], "plaintext lacks prior full handshake"
+            established and event["seq"] > cast(_Record, handshake)["seq"],
+            "plaintext lacks prior full handshake",
         )
     return total, positive, valid_reads, reads
 
 
-def _capture_closure(events, kinds, total, valid_reads, reads, handshake, check):
+def _capture_closure(
+    events: list[_Record],
+    kinds: list[str],
+    total: int,
+    valid_reads: bool,
+    reads: list[_Record],
+    handshake: _Record | None,
+    check: _Check,
+) -> bool:
     closes = [e for e in events if e["kind"] == "connection_closed"]
     closed = False
     if len(closes) == 1:
@@ -315,7 +400,15 @@ def _capture_closure(events, kinds, total, valid_reads, reads, handshake, check)
     return closed
 
 
-def _request_witness(events, operation, digest, positive, total, reads, check):
+def _request_witness(
+    events: list[_Record],
+    operation: str,
+    digest: str,
+    positive: bool,
+    total: int,
+    reads: list[_Record],
+    check: _Check,
+) -> tuple[list[_Record], list[_Record], list[_Record], bool, int | None]:
     bodies = [e for e in events if e["kind"] == "body_received"]
     accepted = [e for e in events if e["kind"] == "request_accepted"]
     responses = [e for e in events if e["kind"] == "response_written"]
@@ -337,7 +430,14 @@ def _request_witness(events, operation, digest, positive, total, reads, check):
     return bodies, accepted, responses, accepted_ok, status
 
 
-def _body_witness(bodies, positive, total, digest, reads, check):
+def _body_witness(
+    bodies: list[_Record],
+    positive: bool,
+    total: int,
+    digest: str,
+    reads: list[_Record],
+    check: _Check,
+) -> bool:
     body_ok = False
     if bodies:
         d = bodies[0]["details"]
@@ -351,7 +451,14 @@ def _body_witness(bodies, positive, total, digest, reads, check):
     return body_ok
 
 
-def _response_witness(responses, accepted, accepted_ok, operation, digest, check):
+def _response_witness(
+    responses: list[_Record],
+    accepted: list[_Record],
+    accepted_ok: bool,
+    operation: str,
+    digest: str,
+    check: _Check,
+) -> int | None:
     status = None
     if responses:
         d = responses[0]["details"]
@@ -367,7 +474,7 @@ def _response_witness(responses, accepted, accepted_ok, operation, digest, check
     return status
 
 
-def _hello_fields_valid(hello):
+def _hello_fields_valid(hello: object) -> bool:
     if type(hello) is not dict:
         return False
     groups, shares = hello.get("supported_groups"), hello.get("key_share_groups")
@@ -385,7 +492,7 @@ def _hello_fields_valid(hello):
     return True
 
 
-def _hrr_shares_valid(obs, hellos):
+def _hrr_shares_valid(obs: Mapping[str, Any], hellos: list[_Record]) -> bool:
     if obs.get("hrr") is True:
         requested = obs.get("hrr_requested_group_id")
         if obs.get("serverhello_seen") is True and len(hellos) != 2:
@@ -407,8 +514,8 @@ def _hrr_shares_valid(obs, hellos):
     return True
 
 
-def _group_server_events(events, reasons):
-    groups = {}
+def _group_server_events(events: list[Any], reasons: list[str]) -> dict[str, list[_Record]]:
+    groups: dict[str, list[_Record]] = {}
     last_time = -1
     for seq, event in enumerate(events):
         if not _server_event_valid(event):
@@ -421,7 +528,9 @@ def _group_server_events(events, reasons):
     return groups
 
 
-def _collect_wire_records(observations, reasons):
+def _collect_wire_records(
+    observations: list[Any], reasons: list[str]
+) -> tuple[list[_Record], list[Any]]:
     wires = []
     ports = []
     ids = []
@@ -442,7 +551,9 @@ def _collect_wire_records(observations, reasons):
     return wires, ports
 
 
-def _validate_coverage(groups, wires, ports, reasons):
+def _validate_coverage(
+    groups: Mapping[str, list[_Record]], wires: list[_Record], ports: list[Any], reasons: list[str]
+) -> list[Any]:
     accept_ports = [
         e["details"].get("peer_port")
         for evs in groups.values()
@@ -460,7 +571,16 @@ def _validate_coverage(groups, wires, ports, reasons):
     return accept_ports
 
 
-def _assess_connections(groups, wires, accept_ports, policy, operation, digest, result, reasons):
+def _assess_connections(
+    groups: Mapping[str, list[_Record]],
+    wires: list[_Record],
+    accept_ports: list[Any],
+    policy: list[int],
+    operation: str,
+    digest: str,
+    result: OperationVerdict,
+    reasons: list[str],
+) -> None:
     for cid, own in groups.items():
         # Remove ambiguous peer bindings before constructing positive witnesses.
         port = next((e["details"].get("peer_port") for e in own if e["kind"] == "tcp_accept"), None)
@@ -471,7 +591,9 @@ def _assess_connections(groups, wires, accept_ports, policy, operation, digest, 
     return None
 
 
-def _aggregate_delivery(result, conns, reasons):
+def _aggregate_delivery(
+    result: OperationVerdict, conns: list[ConnectionVerdict], reasons: list[str]
+) -> None:
     if result["accepted_copies"]:
         result["delivery"] = "complete"
     elif any(c["delivery"] == "partial" for c in conns):
@@ -481,7 +603,7 @@ def _aggregate_delivery(result, conns, reasons):
     return None
 
 
-def _aggregate_completion(result, conns):
+def _aggregate_completion(result: OperationVerdict, conns: list[ConnectionVerdict]) -> None:
     statuses = [c["response_status"] for c in conns]
     if any(s is not None and 200 <= s < 300 for s in statuses):
         result["completion"] = "completed"
@@ -494,7 +616,7 @@ def _aggregate_completion(result, conns):
     return None
 
 
-def _plaintext_read_valid(d, n, total):
+def _plaintext_read_valid(d: _Record, n: Any, total: int) -> bool:
     return (
         _int(n, 1)
         and _int(d.get("cumulative_count"), 1)
@@ -503,7 +625,7 @@ def _plaintext_read_valid(d, n, total):
     )
 
 
-def _server_event_valid(event):
+def _server_event_valid(event: object) -> bool | str:
     return (
         type(event) is dict
         and type(event.get("connection_id")) is str
@@ -517,7 +639,7 @@ def _server_event_valid(event):
     )
 
 
-def _selected_group_witness(bound, shares_ok, obs, group):
+def _selected_group_witness(bound: bool, shares_ok: bool, obs: _Record, group: object) -> bool:
     group_known = (
         bound
         and shares_ok
@@ -528,7 +650,14 @@ def _selected_group_witness(bound, shares_ok, obs, group):
     return group_known
 
 
-def _connection_safety(group_known, positive, group, policy, reasons, closed):
+def _connection_safety(
+    group_known: bool,
+    positive: bool,
+    group: object,
+    policy: list[int],
+    reasons: list[str],
+    closed: bool,
+) -> str:
     safety = (
         "VIOLATION"
         if group_known and positive and group not in policy
@@ -539,7 +668,9 @@ def _connection_safety(group_known, positive, group, policy, reasons, closed):
     return safety
 
 
-def _connection_delivery(accepted_ok, positive, closed, reads):
+def _connection_delivery(
+    accepted_ok: bool, positive: bool, closed: bool, reads: list[_Record]
+) -> str:
     delivery = (
         "complete"
         if accepted_ok
@@ -552,7 +683,9 @@ def _connection_delivery(accepted_ok, positive, closed, reads):
     return delivery
 
 
-def _envelope_identity_valid(envelope, policy, operation, digest):
+def _envelope_identity_valid(
+    envelope: Mapping[str, Any], policy: Any, operation: Any, digest: object
+) -> bool | str | list[Any]:
     return (
         envelope.get("schema") == "operation-evidence/v3"
         and type(operation) is str
@@ -565,7 +698,9 @@ def _envelope_identity_valid(envelope, policy, operation, digest):
     )
 
 
-def _aggregate_safety(result, conns, reasons):
+def _aggregate_safety(
+    result: OperationVerdict, conns: list[ConnectionVerdict], reasons: list[str]
+) -> None:
     if any(c["safety"] == "VIOLATION" for c in conns):
         result["safety"] = "VIOLATION"
     elif conns and not reasons and all(c["safety"] == "PASS" for c in conns):
