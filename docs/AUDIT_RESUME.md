@@ -1,5 +1,19 @@
 # Paused audit checkpoint
 
+## Completed approved-fallback lane — 17 December 2026
+
+The user-authorized separate compatibility study completed all 300 invocations:
+120 guarded authorized operations completed with zero refusals; all 30 forbidden
+guarded proposals were refused with a complete zero-connect monitor record.
+The 270 TLS trials retained 240 PASS and 30 seeded VIOLATION verdicts. Refusal
+controls have no fabricated TLS verdict. No measurement/outcome deviations or
+source/runtime drift occurred. Every paired latency interval crosses zero;
+the run does not resolve a measurable wrapper overhead. Source and data are
+locally bound to unsigned tag `compatibility-allowlist-2026-12-17`.
+See [reproducible results and limits](compatibility-2026-12-17/README.md).
+Remaining: original Windows Java/socket/fault root-cause validation, broader
+policy/client coverage and the held behavior-changing proposals. Paper remains held.
+
 ## Results-index continuation — 17 December 2026
 
 `python -m scripts.reproduce_results --check` now reproduces every measured number

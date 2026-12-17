@@ -1,0 +1,137 @@
+[transfer/mac-2026-12-14 23cbb94d] Freeze approved-fallback protocol and N30 capability controls
+ Committer: Sarvesh Nimbalkar <sarveshnimbalkar@Sarveshs-MacBook-Air.local>
+Your name and email address were configured automatically based
+on your username and hostname. Please check that they are accurate.
+You can suppress this message by setting them explicitly. Run the
+following command and follow the instructions in your editor to edit
+your configuration file:
+
+    git config --global --edit
+
+After doing this, you may fix the identity used for this commit with:
+
+    git commit --amend --reset-author
+
+ 123 files changed, 8110 insertions(+), 3 deletions(-)
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/admission.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/classes/CompatibilityGuardClient.class
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/classes/CompatibilityGuardClientTest.class
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client$Config.class
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client$Json.class
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client.class
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/artifacts.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/case.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/client.raw.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/environment.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/evidence.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/execution-checks.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/ca.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/certificate-0.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/certificate-1.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/certificate-2.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/server.csr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/server.ext
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/setup/server.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-C/verdict.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/artifacts.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/case.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/client.raw.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/environment.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/evidence.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/execution-checks.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/ca.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/certificate-0.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/certificate-1.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/certificate-2.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/server.csr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/server.ext
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/setup/server.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/baseline-H/verdict.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/artifacts.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/case.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/client.raw.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/environment.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/evidence.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/execution-checks.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/ca.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/certificate-0.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/certificate-1.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/certificate-2.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/server.csr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/server.ext
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/setup/server.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-C/verdict.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/artifacts.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/case.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/client.raw.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/environment.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/evidence.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/execution-checks.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/ca.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/certificate-0.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/certificate-1.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/certificate-2.log
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/server.csr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/server.ext
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/setup/server.pem
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/controls/guarded-H/verdict.json
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/java-contracts.stderr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/java-contracts.stdout
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/javac.stderr
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/javac.stdout
+ create mode 100644 artifacts/compatibility-2026-12-17/formal-n30/manifest.json
+ create mode 100644 docs/compatibility-2026-12-17/PROTOCOL.md
+ create mode 100644 docs/compatibility-2026-12-17/README.md
+ create mode 100644 docs/compatibility-2026-12-17/TAG_MESSAGE.txt
+ create mode 100644 docs/compatibility-2026-12-17/all-python-tests.log
+ create mode 100644 docs/compatibility-2026-12-17/commit-driver.log
+ create mode 100644 docs/compatibility-2026-12-17/commit-java.log
+ create mode 100644 docs/compatibility-2026-12-17/commit-monitor.log
+ create mode 100644 docs/compatibility-2026-12-17/commit-report.log
+ create mode 100644 docs/compatibility-2026-12-17/complexity.log
+ create mode 100644 docs/compatibility-2026-12-17/final-gates.log
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/audit.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/audit.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage-gate.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage-gate.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage-json.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage-json.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage.json
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/coverage.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/golden.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/golden.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations.stderr
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations.stdout
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations/flip_membership.py
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations/ignore_plaintext.py
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations/report.json
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/mutations/weaken_pass.py
+ create mode 100644 docs/compatibility-2026-12-17/final-gates/report.json
+ create mode 100644 docs/compatibility-2026-12-17/final-smoke-report/summary.json
+ create mode 100644 docs/compatibility-2026-12-17/format.log
+ create mode 100644 docs/compatibility-2026-12-17/full-suite.log
+ create mode 100644 docs/compatibility-2026-12-17/guard-control-green.log
+ create mode 100644 docs/compatibility-2026-12-17/guard-control-red.log
+ create mode 100644 docs/compatibility-2026-12-17/java-green.log
+ create mode 100644 docs/compatibility-2026-12-17/java-red.log
+ create mode 100644 docs/compatibility-2026-12-17/mypy.log
+ create mode 100644 docs/compatibility-2026-12-17/prepare-final-smoke.log
+ create mode 100644 docs/compatibility-2026-12-17/prepare-formal.log
+ create mode 100644 docs/compatibility-2026-12-17/prepare-initial-smoke.log
+ create mode 100644 docs/compatibility-2026-12-17/python-final.log
+ create mode 100644 docs/compatibility-2026-12-17/python-green.log
+ create mode 100644 docs/compatibility-2026-12-17/python-red.log
+ create mode 100644 docs/compatibility-2026-12-17/report-green.log
+ create mode 100644 docs/compatibility-2026-12-17/report-red.log
+ create mode 100644 docs/compatibility-2026-12-17/review-final.md
+ create mode 100644 docs/compatibility-2026-12-17/review-monitor-final.md
+ create mode 100644 docs/compatibility-2026-12-17/review.md
+ create mode 100644 docs/compatibility-2026-12-17/ruff.log
+ create mode 100644 docs/compatibility-2026-12-17/run-final-smoke.log
+ create mode 100644 docs/compatibility-2026-12-17/run-initial-smoke.log
+ create mode 100644 docs/compatibility-2026-12-17/trap-integration-tests.log
+ create mode 100644 docs/compatibility-2026-12-17/validation-green.log
+ create mode 100644 docs/compatibility-2026-12-17/validation-red.log
+ create mode 100644 docs/compatibility-2026-12-17/vulture.log
+ create mode 100644 docs/results-generation-2026-12-17/source-only-proof.json

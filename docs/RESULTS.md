@@ -52,6 +52,11 @@ guarantee.
 
 ## Engineering checks and provenance
 
+The separate [approved-fallback validation](compatibility-2026-12-17/README.md)
+tests operations that explicitly permit either hybrid or classical exchange.
+Its compatibility decisions and paired wrapper timings use a separately declared
+policy and population.
+
 The [Phase 5 status](PHASE5_STATUS.md) records source-specific test, lint,
 formatting, and typing checks. Those are engineering evidence, not additional
 live client measurements.
