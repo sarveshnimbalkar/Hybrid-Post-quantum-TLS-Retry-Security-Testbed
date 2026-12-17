@@ -1,5 +1,16 @@
 # Paused audit checkpoint
 
+## Results-index continuation — 17 December 2026
+
+`python -m scripts.reproduce_results --check` now reproduces every measured number
+in `docs/RESULTS.md` from three hash-pinned committed aggregates. Six regression
+tests and independent count review pass; original golden hashes remain identical.
+The former index is retained; historical study reports are untouched. See
+[scope and commands](results-generation-2026-12-17/README.md).
+The approved-fallback study awaits the user's policy choice; the recommendation
+is a separate explicitly preauthorized hybrid-or-classical compatibility lane.
+No compatibility policy or guard behavior has been changed. Paper work stays held.
+
 ## Java diagnostic continuation — 17 December 2026
 
 Optional `scripts.diagnose_java` now separates process timeouts from Java attempt

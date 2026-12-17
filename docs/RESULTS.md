@@ -7,11 +7,15 @@ key-exchange policy, and what evidence supports that judgment.
 
 ## Recorded measurements
 
-| Study | Population | Main observation |
-| --- | --- | --- |
-| [Client comparison](PHASE3_RESULTS.md) | Six cases × eleven configurations: 66 rows | Ten violations in intentionally narrowing wrappers; one prediction mismatch retained |
-| [Repeated experiment](PHASE4_RESULTS.md) | 30 repeats of the 66-cell matrix: 1,980 attempts | 1,579 PASS, 281 VIOLATION, 120 INCONCLUSIVE; 11 invalid fault scenarios retained |
-| [Linux ARM64 repeat](linux-repeat-2026-12-17/README.md) | Fresh 30 repeats of the same 66 cells: 1,980 attempts | 1,680 PASS, 300 seeded-control VIOLATION, zero INCONCLUSIVE/invalid scenarios; 30 original-prediction mismatches retained |
+These counts are generated offline with `python -m scripts.reproduce_results --write`.
+Use `--check` to verify the document without changing it. Input hashes are pinned
+in [results-inputs.json](results-inputs.json).
+
+| Study | Population | PASS | VIOLATION | INCONCLUSIVE | Invalid scenarios | Prediction mismatches |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Client comparison](PHASE3_RESULTS.md) | 6 cases × 11 configurations × 1 repeat: 66 rows | 56 | 10 | 0 | 0 | 1 |
+| [Repeated experiment](PHASE4_RESULTS.md) | 6 cases × 11 configurations × 30 repeats: 1,980 rows | 1,579 | 281 | 120 | 11 | 169 |
+| [Linux ARM64 repeat](linux-repeat-2026-12-17/README.md) | 6 cases × 11 configurations × 30 repeats: 1,980 rows | 1,680 | 300 | 0 | 0 | 30 |
 
 All 281 reference violations in the repeat study came from deliberately
 narrowing Go/Java wrappers. The measurements do not establish unsafe defaults
