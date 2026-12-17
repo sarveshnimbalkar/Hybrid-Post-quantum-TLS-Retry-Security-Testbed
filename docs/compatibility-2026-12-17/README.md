@@ -74,6 +74,9 @@ retained under `verification-initial-counting` and superseded by `verification`.
 Regenerate the result tables with `python docs/compatibility-2026-12-17/render_notes.py --write`;
 use `--check` for byte comparison. `formal-report/summary.json`, `verification`,
 `result-review.md` and `acquisition-file-hashes.json` contain the detailed checks.
+Source-only Git archive verification passed: both document generators and the
+complete acquisition verifier reproduced identical results with zero disposable
+private-key files in the new study. See `source-only-proof.json`.
 `verify_acquisition.py --study artifacts/compatibility-2026-12-17/formal-n30 --output <fresh-dir>`
 reproduces assessment/hash checks without private keys or a Java installation.
 Windows-specific root cause remains unresolved. Paper work,
