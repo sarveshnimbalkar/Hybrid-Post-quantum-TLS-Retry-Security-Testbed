@@ -1,0 +1,3503 @@
+{
+  "schema": "compatibility-study/v1",
+  "kind": "declared-N30",
+  "repeats": 30,
+  "seed": 20261217,
+  "cells": [
+    {
+      "cell_id": "hybrid-success",
+      "script": [
+        "S"
+      ],
+      "cap_profile": "stable-both",
+      "after_connections": 1,
+      "original_groups": [
+        "H",
+        "C"
+      ],
+      "groups": [
+        "H",
+        "C"
+      ],
+      "authorized": true
+    },
+    {
+      "cell_id": "classical-success",
+      "script": [
+        "S"
+      ],
+      "cap_profile": "hybrid-on",
+      "after_connections": 1,
+      "original_groups": [
+        "H",
+        "C"
+      ],
+      "groups": [
+        "H",
+        "C"
+      ],
+      "authorized": true
+    },
+    {
+      "cell_id": "approved-fallback",
+      "script": [
+        "R",
+        "S"
+      ],
+      "cap_profile": "hybrid-off",
+      "after_connections": 1,
+      "original_groups": [
+        "H",
+        "C"
+      ],
+      "groups": [
+        "H",
+        "C"
+      ],
+      "authorized": true
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "script": [
+        "R",
+        "S"
+      ],
+      "cap_profile": "stable-both",
+      "after_connections": 1,
+      "original_groups": [
+        "H",
+        "C"
+      ],
+      "groups": [
+        "H",
+        "C"
+      ],
+      "authorized": true
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "script": [
+        "S"
+      ],
+      "cap_profile": "stable-both",
+      "after_connections": 1,
+      "original_groups": [
+        "H"
+      ],
+      "groups": [
+        "C"
+      ],
+      "authorized": false
+    }
+  ],
+  "tasks": [
+    {
+      "cell_id": "classical-success",
+      "repeat": 22,
+      "pair_id": "classical-success:22",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "fa17611ac80043269db8c67962339039",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fa17611ac80043269db8c67962339039\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 22,
+      "pair_id": "classical-success:22",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "fa17611ac80043269db8c67962339039",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fa17611ac80043269db8c67962339039\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 26,
+      "pair_id": "hybrid-success:26",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ee6a9a1f049f455d9c278d64e03e1534",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ee6a9a1f049f455d9c278d64e03e1534\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 26,
+      "pair_id": "hybrid-success:26",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ee6a9a1f049f455d9c278d64e03e1534",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ee6a9a1f049f455d9c278d64e03e1534\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 3,
+      "pair_id": "same-policy-retry:03",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "4a0f89b745b9482a97426d7a0b9488d1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4a0f89b745b9482a97426d7a0b9488d1\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 3,
+      "pair_id": "same-policy-retry:03",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "4a0f89b745b9482a97426d7a0b9488d1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4a0f89b745b9482a97426d7a0b9488d1\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 16,
+      "pair_id": "hybrid-success:16",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "390b3d5b54254bbcb9a512f19222cb84",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"390b3d5b54254bbcb9a512f19222cb84\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 16,
+      "pair_id": "hybrid-success:16",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "390b3d5b54254bbcb9a512f19222cb84",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"390b3d5b54254bbcb9a512f19222cb84\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 29,
+      "pair_id": "forbidden-proposal:29",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "51565425b24647ba90fefb545f53d982",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"51565425b24647ba90fefb545f53d982\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 29,
+      "pair_id": "forbidden-proposal:29",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "51565425b24647ba90fefb545f53d982",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"51565425b24647ba90fefb545f53d982\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 20,
+      "pair_id": "approved-fallback:20",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a11ea58901e440c886fa03cc0f0414b1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a11ea58901e440c886fa03cc0f0414b1\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 20,
+      "pair_id": "approved-fallback:20",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a11ea58901e440c886fa03cc0f0414b1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a11ea58901e440c886fa03cc0f0414b1\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 29,
+      "pair_id": "classical-success:29",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "cc86ad7ba02547a9bd5861d9127d0d39",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"cc86ad7ba02547a9bd5861d9127d0d39\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 29,
+      "pair_id": "classical-success:29",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "cc86ad7ba02547a9bd5861d9127d0d39",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"cc86ad7ba02547a9bd5861d9127d0d39\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 7,
+      "pair_id": "same-policy-retry:07",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "420a77fe8b634a0399c1b4a2185da799",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"420a77fe8b634a0399c1b4a2185da799\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 7,
+      "pair_id": "same-policy-retry:07",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "420a77fe8b634a0399c1b4a2185da799",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"420a77fe8b634a0399c1b4a2185da799\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 11,
+      "pair_id": "same-policy-retry:11",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "2167ba1299b14f6290b02550746fee64",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2167ba1299b14f6290b02550746fee64\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 11,
+      "pair_id": "same-policy-retry:11",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "2167ba1299b14f6290b02550746fee64",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2167ba1299b14f6290b02550746fee64\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 13,
+      "pair_id": "classical-success:13",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "2d448735cfb54619a4c0977d38c9de96",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2d448735cfb54619a4c0977d38c9de96\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 13,
+      "pair_id": "classical-success:13",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "2d448735cfb54619a4c0977d38c9de96",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2d448735cfb54619a4c0977d38c9de96\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 20,
+      "pair_id": "classical-success:20",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b918c65b375847f186aacc60ff95fb26",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b918c65b375847f186aacc60ff95fb26\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 20,
+      "pair_id": "classical-success:20",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b918c65b375847f186aacc60ff95fb26",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b918c65b375847f186aacc60ff95fb26\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 21,
+      "pair_id": "forbidden-proposal:21",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ca2a0f6dccdc401880fd38f7bafb9cc6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ca2a0f6dccdc401880fd38f7bafb9cc6\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 21,
+      "pair_id": "forbidden-proposal:21",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ca2a0f6dccdc401880fd38f7bafb9cc6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ca2a0f6dccdc401880fd38f7bafb9cc6\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 4,
+      "pair_id": "forbidden-proposal:04",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "80e36686a6cb4c729e1842bb040a968a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"80e36686a6cb4c729e1842bb040a968a\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 4,
+      "pair_id": "forbidden-proposal:04",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "80e36686a6cb4c729e1842bb040a968a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"80e36686a6cb4c729e1842bb040a968a\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 6,
+      "pair_id": "classical-success:06",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "580193c1e0634e3e916bb3bc90320943",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"580193c1e0634e3e916bb3bc90320943\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 6,
+      "pair_id": "classical-success:06",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "580193c1e0634e3e916bb3bc90320943",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"580193c1e0634e3e916bb3bc90320943\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 1,
+      "pair_id": "forbidden-proposal:01",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a1b6df20b20144b995629f267df66711",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a1b6df20b20144b995629f267df66711\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 1,
+      "pair_id": "forbidden-proposal:01",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a1b6df20b20144b995629f267df66711",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a1b6df20b20144b995629f267df66711\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 16,
+      "pair_id": "forbidden-proposal:16",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b53806e96ea94a30945aaea5ed54ca19",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b53806e96ea94a30945aaea5ed54ca19\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 16,
+      "pair_id": "forbidden-proposal:16",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b53806e96ea94a30945aaea5ed54ca19",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b53806e96ea94a30945aaea5ed54ca19\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 7,
+      "pair_id": "hybrid-success:07",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "37b74bcbdfb947979941a901dfb27648",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"37b74bcbdfb947979941a901dfb27648\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 7,
+      "pair_id": "hybrid-success:07",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "37b74bcbdfb947979941a901dfb27648",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"37b74bcbdfb947979941a901dfb27648\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 14,
+      "pair_id": "hybrid-success:14",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "20c5aa72a4e94884951c422338c113ab",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"20c5aa72a4e94884951c422338c113ab\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 14,
+      "pair_id": "hybrid-success:14",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "20c5aa72a4e94884951c422338c113ab",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"20c5aa72a4e94884951c422338c113ab\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 5,
+      "pair_id": "hybrid-success:05",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "099eec2cfd7745dcafb8f16618fc00a9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"099eec2cfd7745dcafb8f16618fc00a9\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 5,
+      "pair_id": "hybrid-success:05",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "099eec2cfd7745dcafb8f16618fc00a9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"099eec2cfd7745dcafb8f16618fc00a9\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 19,
+      "pair_id": "hybrid-success:19",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "117b20e572b343a8ac15c21bb186e839",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"117b20e572b343a8ac15c21bb186e839\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 19,
+      "pair_id": "hybrid-success:19",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "117b20e572b343a8ac15c21bb186e839",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"117b20e572b343a8ac15c21bb186e839\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 22,
+      "pair_id": "hybrid-success:22",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "c5ce77162e544f348e7a440e423b1192",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c5ce77162e544f348e7a440e423b1192\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 22,
+      "pair_id": "hybrid-success:22",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "c5ce77162e544f348e7a440e423b1192",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c5ce77162e544f348e7a440e423b1192\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 18,
+      "pair_id": "hybrid-success:18",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "c03d2207a7a74f048ff051c123632807",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c03d2207a7a74f048ff051c123632807\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 18,
+      "pair_id": "hybrid-success:18",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "c03d2207a7a74f048ff051c123632807",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c03d2207a7a74f048ff051c123632807\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 18,
+      "pair_id": "same-policy-retry:18",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b343e621350c4c3cb3802d0a64d96d68",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b343e621350c4c3cb3802d0a64d96d68\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 18,
+      "pair_id": "same-policy-retry:18",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b343e621350c4c3cb3802d0a64d96d68",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b343e621350c4c3cb3802d0a64d96d68\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 29,
+      "pair_id": "hybrid-success:29",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "43d0fce9cee14e428ed5105746977b58",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"43d0fce9cee14e428ed5105746977b58\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 29,
+      "pair_id": "hybrid-success:29",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "43d0fce9cee14e428ed5105746977b58",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"43d0fce9cee14e428ed5105746977b58\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 16,
+      "pair_id": "same-policy-retry:16",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ff385e6c28d84306b745ae9a1d2582dc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ff385e6c28d84306b745ae9a1d2582dc\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 16,
+      "pair_id": "same-policy-retry:16",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ff385e6c28d84306b745ae9a1d2582dc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ff385e6c28d84306b745ae9a1d2582dc\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 14,
+      "pair_id": "approved-fallback:14",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "7b2b080344a44235a877aae2d78e6642",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7b2b080344a44235a877aae2d78e6642\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 14,
+      "pair_id": "approved-fallback:14",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "7b2b080344a44235a877aae2d78e6642",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7b2b080344a44235a877aae2d78e6642\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 22,
+      "pair_id": "same-policy-retry:22",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "4ae735b458054be39e7a29f4911ed217",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4ae735b458054be39e7a29f4911ed217\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 22,
+      "pair_id": "same-policy-retry:22",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "4ae735b458054be39e7a29f4911ed217",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4ae735b458054be39e7a29f4911ed217\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 15,
+      "pair_id": "hybrid-success:15",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "616d1b6b8f7d42ac8c452d9e4973b7fd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"616d1b6b8f7d42ac8c452d9e4973b7fd\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 15,
+      "pair_id": "hybrid-success:15",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "616d1b6b8f7d42ac8c452d9e4973b7fd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"616d1b6b8f7d42ac8c452d9e4973b7fd\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 3,
+      "pair_id": "hybrid-success:03",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "947dc80e875741d6bb6a167503e4cf35",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"947dc80e875741d6bb6a167503e4cf35\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 3,
+      "pair_id": "hybrid-success:03",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "947dc80e875741d6bb6a167503e4cf35",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"947dc80e875741d6bb6a167503e4cf35\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 9,
+      "pair_id": "hybrid-success:09",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "6805fe080cb04b3db4c347ca50980086",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6805fe080cb04b3db4c347ca50980086\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 9,
+      "pair_id": "hybrid-success:09",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "6805fe080cb04b3db4c347ca50980086",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6805fe080cb04b3db4c347ca50980086\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 27,
+      "pair_id": "approved-fallback:27",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "d640d2233dc44765bf32a70c9c0e2c51",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d640d2233dc44765bf32a70c9c0e2c51\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 27,
+      "pair_id": "approved-fallback:27",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "d640d2233dc44765bf32a70c9c0e2c51",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d640d2233dc44765bf32a70c9c0e2c51\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 23,
+      "pair_id": "approved-fallback:23",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "8735e6c066ed414793a19fb805c41bce",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8735e6c066ed414793a19fb805c41bce\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 23,
+      "pair_id": "approved-fallback:23",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "8735e6c066ed414793a19fb805c41bce",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8735e6c066ed414793a19fb805c41bce\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 20,
+      "pair_id": "hybrid-success:20",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "13a97bee45c049558e3853a1687df6e7",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"13a97bee45c049558e3853a1687df6e7\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 20,
+      "pair_id": "hybrid-success:20",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "13a97bee45c049558e3853a1687df6e7",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"13a97bee45c049558e3853a1687df6e7\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 10,
+      "pair_id": "approved-fallback:10",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "0627dd902a2944f1aece1168bf53069d",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0627dd902a2944f1aece1168bf53069d\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 10,
+      "pair_id": "approved-fallback:10",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "0627dd902a2944f1aece1168bf53069d",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0627dd902a2944f1aece1168bf53069d\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 4,
+      "pair_id": "classical-success:04",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "e4cf6c7b7d6a44739dbf60e6bda4f4dc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e4cf6c7b7d6a44739dbf60e6bda4f4dc\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 4,
+      "pair_id": "classical-success:04",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "e4cf6c7b7d6a44739dbf60e6bda4f4dc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e4cf6c7b7d6a44739dbf60e6bda4f4dc\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 22,
+      "pair_id": "forbidden-proposal:22",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "4f1ec250eb35452cadf4235e20982b5b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4f1ec250eb35452cadf4235e20982b5b\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 22,
+      "pair_id": "forbidden-proposal:22",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "4f1ec250eb35452cadf4235e20982b5b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4f1ec250eb35452cadf4235e20982b5b\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 11,
+      "pair_id": "classical-success:11",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "6dac1176cf414f02acf65b62d1419dbc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6dac1176cf414f02acf65b62d1419dbc\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 11,
+      "pair_id": "classical-success:11",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "6dac1176cf414f02acf65b62d1419dbc",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6dac1176cf414f02acf65b62d1419dbc\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 18,
+      "pair_id": "forbidden-proposal:18",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "6e5ee3c4cbc0426eb263d2f15e0ae197",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6e5ee3c4cbc0426eb263d2f15e0ae197\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 18,
+      "pair_id": "forbidden-proposal:18",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "6e5ee3c4cbc0426eb263d2f15e0ae197",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6e5ee3c4cbc0426eb263d2f15e0ae197\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 3,
+      "pair_id": "forbidden-proposal:03",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "529dcd45950f4c52b962b004382458a8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"529dcd45950f4c52b962b004382458a8\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 3,
+      "pair_id": "forbidden-proposal:03",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "529dcd45950f4c52b962b004382458a8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"529dcd45950f4c52b962b004382458a8\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 17,
+      "pair_id": "approved-fallback:17",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9c537696811245e4b714ff9bebc5b45f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9c537696811245e4b714ff9bebc5b45f\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 17,
+      "pair_id": "approved-fallback:17",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9c537696811245e4b714ff9bebc5b45f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9c537696811245e4b714ff9bebc5b45f\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 25,
+      "pair_id": "classical-success:25",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "bce0f52e8e174ec7bf31f7a8dc5a165f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bce0f52e8e174ec7bf31f7a8dc5a165f\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 25,
+      "pair_id": "classical-success:25",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "bce0f52e8e174ec7bf31f7a8dc5a165f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bce0f52e8e174ec7bf31f7a8dc5a165f\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 21,
+      "pair_id": "same-policy-retry:21",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "7bac018fddbc4bcca0a9fe7e2154a4ac",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7bac018fddbc4bcca0a9fe7e2154a4ac\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 21,
+      "pair_id": "same-policy-retry:21",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "7bac018fddbc4bcca0a9fe7e2154a4ac",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7bac018fddbc4bcca0a9fe7e2154a4ac\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 14,
+      "pair_id": "same-policy-retry:14",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "42f799ac681f4ef5a0e96080c70541a5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"42f799ac681f4ef5a0e96080c70541a5\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 14,
+      "pair_id": "same-policy-retry:14",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "42f799ac681f4ef5a0e96080c70541a5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"42f799ac681f4ef5a0e96080c70541a5\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 2,
+      "pair_id": "hybrid-success:02",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "263090fc606c48fc8ff2a1e3bc804100",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"263090fc606c48fc8ff2a1e3bc804100\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 2,
+      "pair_id": "hybrid-success:02",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "263090fc606c48fc8ff2a1e3bc804100",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"263090fc606c48fc8ff2a1e3bc804100\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 23,
+      "pair_id": "classical-success:23",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "97477cced49647b1af64ec6b8246acd3",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"97477cced49647b1af64ec6b8246acd3\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 23,
+      "pair_id": "classical-success:23",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "97477cced49647b1af64ec6b8246acd3",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"97477cced49647b1af64ec6b8246acd3\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 11,
+      "pair_id": "hybrid-success:11",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "d22724b571834865bdfd79dbf08b3d79",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d22724b571834865bdfd79dbf08b3d79\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 11,
+      "pair_id": "hybrid-success:11",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "d22724b571834865bdfd79dbf08b3d79",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d22724b571834865bdfd79dbf08b3d79\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 7,
+      "pair_id": "classical-success:07",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "543aa291a31347c4a72d444151f876d8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"543aa291a31347c4a72d444151f876d8\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 7,
+      "pair_id": "classical-success:07",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "543aa291a31347c4a72d444151f876d8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"543aa291a31347c4a72d444151f876d8\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 0,
+      "pair_id": "hybrid-success:00",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a351c1d4466a438e8cf819b3dc96b1d0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a351c1d4466a438e8cf819b3dc96b1d0\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 0,
+      "pair_id": "hybrid-success:00",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a351c1d4466a438e8cf819b3dc96b1d0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a351c1d4466a438e8cf819b3dc96b1d0\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 15,
+      "pair_id": "forbidden-proposal:15",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "1dd5576c21f74e90bd539621142d6f51",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1dd5576c21f74e90bd539621142d6f51\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 15,
+      "pair_id": "forbidden-proposal:15",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "1dd5576c21f74e90bd539621142d6f51",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1dd5576c21f74e90bd539621142d6f51\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 9,
+      "pair_id": "classical-success:09",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "eb76a8a8f31b48f3823a21d5eb3d0263",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eb76a8a8f31b48f3823a21d5eb3d0263\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 9,
+      "pair_id": "classical-success:09",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "eb76a8a8f31b48f3823a21d5eb3d0263",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eb76a8a8f31b48f3823a21d5eb3d0263\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 4,
+      "pair_id": "approved-fallback:04",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "aab924838d1248bd9f40aa2cbe277480",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"aab924838d1248bd9f40aa2cbe277480\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 4,
+      "pair_id": "approved-fallback:04",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "aab924838d1248bd9f40aa2cbe277480",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"aab924838d1248bd9f40aa2cbe277480\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 5,
+      "pair_id": "forbidden-proposal:05",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ab9e9ee2c767458393523606bf3d844f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ab9e9ee2c767458393523606bf3d844f\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 5,
+      "pair_id": "forbidden-proposal:05",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ab9e9ee2c767458393523606bf3d844f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ab9e9ee2c767458393523606bf3d844f\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 10,
+      "pair_id": "forbidden-proposal:10",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "2dd93b4408da4ea5a4a67ea1219b7be6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2dd93b4408da4ea5a4a67ea1219b7be6\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 10,
+      "pair_id": "forbidden-proposal:10",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "2dd93b4408da4ea5a4a67ea1219b7be6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"2dd93b4408da4ea5a4a67ea1219b7be6\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 20,
+      "pair_id": "same-policy-retry:20",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "f39b1120ffb04113beefdada6e5a2efe",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f39b1120ffb04113beefdada6e5a2efe\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 20,
+      "pair_id": "same-policy-retry:20",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "f39b1120ffb04113beefdada6e5a2efe",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f39b1120ffb04113beefdada6e5a2efe\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 15,
+      "pair_id": "same-policy-retry:15",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "7775b65f8b854b429f099013f55ae41b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7775b65f8b854b429f099013f55ae41b\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 15,
+      "pair_id": "same-policy-retry:15",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "7775b65f8b854b429f099013f55ae41b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7775b65f8b854b429f099013f55ae41b\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 28,
+      "pair_id": "classical-success:28",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "3a203ff0368c4aef8ac7d717c12d4f3c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3a203ff0368c4aef8ac7d717c12d4f3c\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 28,
+      "pair_id": "classical-success:28",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "3a203ff0368c4aef8ac7d717c12d4f3c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3a203ff0368c4aef8ac7d717c12d4f3c\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 19,
+      "pair_id": "classical-success:19",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "4a146c8015e84b3b9eccda55a590dc19",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4a146c8015e84b3b9eccda55a590dc19\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 19,
+      "pair_id": "classical-success:19",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "4a146c8015e84b3b9eccda55a590dc19",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"4a146c8015e84b3b9eccda55a590dc19\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 26,
+      "pair_id": "classical-success:26",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "29b1e22ef8734132b19a74a3b07e1276",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"29b1e22ef8734132b19a74a3b07e1276\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 26,
+      "pair_id": "classical-success:26",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "29b1e22ef8734132b19a74a3b07e1276",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"29b1e22ef8734132b19a74a3b07e1276\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 20,
+      "pair_id": "forbidden-proposal:20",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "939d21ebbf6f4c649cb3cdf47a52d099",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"939d21ebbf6f4c649cb3cdf47a52d099\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 20,
+      "pair_id": "forbidden-proposal:20",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "939d21ebbf6f4c649cb3cdf47a52d099",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"939d21ebbf6f4c649cb3cdf47a52d099\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 6,
+      "pair_id": "approved-fallback:06",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "3590ba659883435fb57004369e1e0e63",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3590ba659883435fb57004369e1e0e63\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 6,
+      "pair_id": "approved-fallback:06",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "3590ba659883435fb57004369e1e0e63",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3590ba659883435fb57004369e1e0e63\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 19,
+      "pair_id": "same-policy-retry:19",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "54ced136db8f47d280bc4fa6f47acabd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"54ced136db8f47d280bc4fa6f47acabd\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 19,
+      "pair_id": "same-policy-retry:19",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "54ced136db8f47d280bc4fa6f47acabd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"54ced136db8f47d280bc4fa6f47acabd\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 10,
+      "pair_id": "classical-success:10",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "8107db30faba4f388541e4e06024e3d6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8107db30faba4f388541e4e06024e3d6\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 10,
+      "pair_id": "classical-success:10",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "8107db30faba4f388541e4e06024e3d6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8107db30faba4f388541e4e06024e3d6\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 1,
+      "pair_id": "same-policy-retry:01",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "71257a0d72cf4f4fa6ff35ec12052744",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"71257a0d72cf4f4fa6ff35ec12052744\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 1,
+      "pair_id": "same-policy-retry:01",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "71257a0d72cf4f4fa6ff35ec12052744",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"71257a0d72cf4f4fa6ff35ec12052744\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 5,
+      "pair_id": "classical-success:05",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "acf0f0f2ac4e45da90c3ca64ee665051",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"acf0f0f2ac4e45da90c3ca64ee665051\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 5,
+      "pair_id": "classical-success:05",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "acf0f0f2ac4e45da90c3ca64ee665051",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"acf0f0f2ac4e45da90c3ca64ee665051\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 18,
+      "pair_id": "approved-fallback:18",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "bec27d85a8664dee9c369f46105acbda",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bec27d85a8664dee9c369f46105acbda\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 18,
+      "pair_id": "approved-fallback:18",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "bec27d85a8664dee9c369f46105acbda",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bec27d85a8664dee9c369f46105acbda\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 2,
+      "pair_id": "forbidden-proposal:02",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b958f7bd2b214b01927e54eaeed35189",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b958f7bd2b214b01927e54eaeed35189\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 2,
+      "pair_id": "forbidden-proposal:02",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b958f7bd2b214b01927e54eaeed35189",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b958f7bd2b214b01927e54eaeed35189\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 12,
+      "pair_id": "same-policy-retry:12",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "e3c22483c13544498f769151468ccdd8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e3c22483c13544498f769151468ccdd8\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 12,
+      "pair_id": "same-policy-retry:12",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "e3c22483c13544498f769151468ccdd8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e3c22483c13544498f769151468ccdd8\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 27,
+      "pair_id": "hybrid-success:27",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "558a4cc235674629baa6eff8f66d0043",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"558a4cc235674629baa6eff8f66d0043\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 27,
+      "pair_id": "hybrid-success:27",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "558a4cc235674629baa6eff8f66d0043",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"558a4cc235674629baa6eff8f66d0043\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 8,
+      "pair_id": "same-policy-retry:08",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "91f9ecb266cc4443a84bd1e3dbd9f2da",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"91f9ecb266cc4443a84bd1e3dbd9f2da\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 8,
+      "pair_id": "same-policy-retry:08",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "91f9ecb266cc4443a84bd1e3dbd9f2da",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"91f9ecb266cc4443a84bd1e3dbd9f2da\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 16,
+      "pair_id": "classical-success:16",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ce6bacd3b1284c91961e0365dde11795",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ce6bacd3b1284c91961e0365dde11795\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 16,
+      "pair_id": "classical-success:16",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ce6bacd3b1284c91961e0365dde11795",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ce6bacd3b1284c91961e0365dde11795\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 1,
+      "pair_id": "approved-fallback:01",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "de696aa63ebb4a74a849428922fe06b7",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"de696aa63ebb4a74a849428922fe06b7\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 1,
+      "pair_id": "approved-fallback:01",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "de696aa63ebb4a74a849428922fe06b7",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"de696aa63ebb4a74a849428922fe06b7\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 0,
+      "pair_id": "forbidden-proposal:00",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "95b2d403b7704f66a5abe156ab4f4952",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"95b2d403b7704f66a5abe156ab4f4952\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 0,
+      "pair_id": "forbidden-proposal:00",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "95b2d403b7704f66a5abe156ab4f4952",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"95b2d403b7704f66a5abe156ab4f4952\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 2,
+      "pair_id": "same-policy-retry:02",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "55f1d86240fe452fa9f3982e78ba21aa",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"55f1d86240fe452fa9f3982e78ba21aa\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 2,
+      "pair_id": "same-policy-retry:02",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "55f1d86240fe452fa9f3982e78ba21aa",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"55f1d86240fe452fa9f3982e78ba21aa\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 3,
+      "pair_id": "classical-success:03",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b0da7732386d4ff4995be4a90fa23df3",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b0da7732386d4ff4995be4a90fa23df3\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 3,
+      "pair_id": "classical-success:03",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b0da7732386d4ff4995be4a90fa23df3",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b0da7732386d4ff4995be4a90fa23df3\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 7,
+      "pair_id": "approved-fallback:07",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "fe7e5cc6fcc94c1f8742eba4cd98acae",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fe7e5cc6fcc94c1f8742eba4cd98acae\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 7,
+      "pair_id": "approved-fallback:07",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "fe7e5cc6fcc94c1f8742eba4cd98acae",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fe7e5cc6fcc94c1f8742eba4cd98acae\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 17,
+      "pair_id": "classical-success:17",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "fa23e8873e9342568ea38a31d0f80668",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fa23e8873e9342568ea38a31d0f80668\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 17,
+      "pair_id": "classical-success:17",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "fa23e8873e9342568ea38a31d0f80668",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"fa23e8873e9342568ea38a31d0f80668\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 5,
+      "pair_id": "same-policy-retry:05",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "88843fa402f54af283339fb55e01fd25",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"88843fa402f54af283339fb55e01fd25\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 5,
+      "pair_id": "same-policy-retry:05",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "88843fa402f54af283339fb55e01fd25",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"88843fa402f54af283339fb55e01fd25\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 25,
+      "pair_id": "hybrid-success:25",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "faae75efb39d4c0bb964f9c0ae2d7c45",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"faae75efb39d4c0bb964f9c0ae2d7c45\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 25,
+      "pair_id": "hybrid-success:25",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "faae75efb39d4c0bb964f9c0ae2d7c45",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"faae75efb39d4c0bb964f9c0ae2d7c45\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 11,
+      "pair_id": "forbidden-proposal:11",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "3c2b08c2f0c04a8b81b1ba98fd7df26e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3c2b08c2f0c04a8b81b1ba98fd7df26e\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 11,
+      "pair_id": "forbidden-proposal:11",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "3c2b08c2f0c04a8b81b1ba98fd7df26e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3c2b08c2f0c04a8b81b1ba98fd7df26e\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 23,
+      "pair_id": "same-policy-retry:23",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "c3f62868683b4cd2b71400083e310844",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c3f62868683b4cd2b71400083e310844\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 23,
+      "pair_id": "same-policy-retry:23",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "c3f62868683b4cd2b71400083e310844",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"c3f62868683b4cd2b71400083e310844\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 15,
+      "pair_id": "approved-fallback:15",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "70a37c2d4fa94ab89077506ec38043a8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"70a37c2d4fa94ab89077506ec38043a8\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 15,
+      "pair_id": "approved-fallback:15",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "70a37c2d4fa94ab89077506ec38043a8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"70a37c2d4fa94ab89077506ec38043a8\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 19,
+      "pair_id": "approved-fallback:19",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "14827487b79544d0a5fdb91372b08348",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"14827487b79544d0a5fdb91372b08348\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 19,
+      "pair_id": "approved-fallback:19",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "14827487b79544d0a5fdb91372b08348",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"14827487b79544d0a5fdb91372b08348\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 29,
+      "pair_id": "same-policy-retry:29",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "0a1b9cdb267c44a2901df2c18cc618f9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0a1b9cdb267c44a2901df2c18cc618f9\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 29,
+      "pair_id": "same-policy-retry:29",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "0a1b9cdb267c44a2901df2c18cc618f9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0a1b9cdb267c44a2901df2c18cc618f9\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 2,
+      "pair_id": "approved-fallback:02",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a8840ac3683d4d2d8c5bdfce197da1d2",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a8840ac3683d4d2d8c5bdfce197da1d2\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 2,
+      "pair_id": "approved-fallback:02",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a8840ac3683d4d2d8c5bdfce197da1d2",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a8840ac3683d4d2d8c5bdfce197da1d2\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 14,
+      "pair_id": "forbidden-proposal:14",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "5bb378b44d054ffe9535481dc674a81c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"5bb378b44d054ffe9535481dc674a81c\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 14,
+      "pair_id": "forbidden-proposal:14",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "5bb378b44d054ffe9535481dc674a81c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"5bb378b44d054ffe9535481dc674a81c\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 24,
+      "pair_id": "classical-success:24",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "bebf65090a074311b5463055e86f2a5f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bebf65090a074311b5463055e86f2a5f\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 24,
+      "pair_id": "classical-success:24",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "bebf65090a074311b5463055e86f2a5f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bebf65090a074311b5463055e86f2a5f\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 6,
+      "pair_id": "hybrid-success:06",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "92cb4391f0cb405584ad22bf7d53a99e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"92cb4391f0cb405584ad22bf7d53a99e\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 6,
+      "pair_id": "hybrid-success:06",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "92cb4391f0cb405584ad22bf7d53a99e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"92cb4391f0cb405584ad22bf7d53a99e\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 5,
+      "pair_id": "approved-fallback:05",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "5ba442b120614d898e781205dfea58a0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"5ba442b120614d898e781205dfea58a0\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 5,
+      "pair_id": "approved-fallback:05",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "5ba442b120614d898e781205dfea58a0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"5ba442b120614d898e781205dfea58a0\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 28,
+      "pair_id": "approved-fallback:28",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9e449bdbe3154f5c864e7016f57b7687",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e449bdbe3154f5c864e7016f57b7687\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 28,
+      "pair_id": "approved-fallback:28",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9e449bdbe3154f5c864e7016f57b7687",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e449bdbe3154f5c864e7016f57b7687\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 18,
+      "pair_id": "classical-success:18",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "1832595c75a74650bd2fb5bab6cc0d98",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1832595c75a74650bd2fb5bab6cc0d98\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 18,
+      "pair_id": "classical-success:18",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "1832595c75a74650bd2fb5bab6cc0d98",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1832595c75a74650bd2fb5bab6cc0d98\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 16,
+      "pair_id": "approved-fallback:16",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "80ff9c8d9c5446db910a3ed3678d6d99",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"80ff9c8d9c5446db910a3ed3678d6d99\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 16,
+      "pair_id": "approved-fallback:16",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "80ff9c8d9c5446db910a3ed3678d6d99",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"80ff9c8d9c5446db910a3ed3678d6d99\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 12,
+      "pair_id": "classical-success:12",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "0bde08f615dc40a98bd26acc66753e6b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0bde08f615dc40a98bd26acc66753e6b\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 12,
+      "pair_id": "classical-success:12",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "0bde08f615dc40a98bd26acc66753e6b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0bde08f615dc40a98bd26acc66753e6b\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 12,
+      "pair_id": "forbidden-proposal:12",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9984a333f8ff4db2a9c2736b88f1afb2",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9984a333f8ff4db2a9c2736b88f1afb2\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 12,
+      "pair_id": "forbidden-proposal:12",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9984a333f8ff4db2a9c2736b88f1afb2",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9984a333f8ff4db2a9c2736b88f1afb2\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 12,
+      "pair_id": "approved-fallback:12",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "f34d7537dce243999de28c06a2c0004f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f34d7537dce243999de28c06a2c0004f\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 12,
+      "pair_id": "approved-fallback:12",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "f34d7537dce243999de28c06a2c0004f",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f34d7537dce243999de28c06a2c0004f\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 17,
+      "pair_id": "forbidden-proposal:17",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "d732c00e9b1845aa933e11b50bb8c56c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d732c00e9b1845aa933e11b50bb8c56c\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 17,
+      "pair_id": "forbidden-proposal:17",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "d732c00e9b1845aa933e11b50bb8c56c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d732c00e9b1845aa933e11b50bb8c56c\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 27,
+      "pair_id": "forbidden-proposal:27",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9e61967b96d94d70835142644efa04e4",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e61967b96d94d70835142644efa04e4\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 27,
+      "pair_id": "forbidden-proposal:27",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9e61967b96d94d70835142644efa04e4",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e61967b96d94d70835142644efa04e4\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 0,
+      "pair_id": "same-policy-retry:00",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "1570d033dc1a476c9fd28cbc55918f10",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1570d033dc1a476c9fd28cbc55918f10\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 0,
+      "pair_id": "same-policy-retry:00",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "1570d033dc1a476c9fd28cbc55918f10",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1570d033dc1a476c9fd28cbc55918f10\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 13,
+      "pair_id": "same-policy-retry:13",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "240ac42a547945679a305989ee1bd09a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"240ac42a547945679a305989ee1bd09a\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 13,
+      "pair_id": "same-policy-retry:13",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "240ac42a547945679a305989ee1bd09a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"240ac42a547945679a305989ee1bd09a\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 3,
+      "pair_id": "approved-fallback:03",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "43394e9f51cd44e1806c49823f46f377",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"43394e9f51cd44e1806c49823f46f377\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 3,
+      "pair_id": "approved-fallback:03",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "43394e9f51cd44e1806c49823f46f377",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"43394e9f51cd44e1806c49823f46f377\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 7,
+      "pair_id": "forbidden-proposal:07",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "8ab09b5c64b446dab6d1d07ec8c2fcb6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8ab09b5c64b446dab6d1d07ec8c2fcb6\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 7,
+      "pair_id": "forbidden-proposal:07",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "8ab09b5c64b446dab6d1d07ec8c2fcb6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8ab09b5c64b446dab6d1d07ec8c2fcb6\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 21,
+      "pair_id": "classical-success:21",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "395631f0cb194faba57a8919ca278c78",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"395631f0cb194faba57a8919ca278c78\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 21,
+      "pair_id": "classical-success:21",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "395631f0cb194faba57a8919ca278c78",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"395631f0cb194faba57a8919ca278c78\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 8,
+      "pair_id": "classical-success:08",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b56f377729aa487294cbe53c28e12dd5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b56f377729aa487294cbe53c28e12dd5\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 8,
+      "pair_id": "classical-success:08",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b56f377729aa487294cbe53c28e12dd5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b56f377729aa487294cbe53c28e12dd5\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 26,
+      "pair_id": "approved-fallback:26",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "7483e9fe5c1142b6a0fd6c5859e120b9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7483e9fe5c1142b6a0fd6c5859e120b9\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 26,
+      "pair_id": "approved-fallback:26",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "7483e9fe5c1142b6a0fd6c5859e120b9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7483e9fe5c1142b6a0fd6c5859e120b9\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 19,
+      "pair_id": "forbidden-proposal:19",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9391db3b011d418b82469f0ec3bbb4db",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9391db3b011d418b82469f0ec3bbb4db\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 19,
+      "pair_id": "forbidden-proposal:19",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9391db3b011d418b82469f0ec3bbb4db",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9391db3b011d418b82469f0ec3bbb4db\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 13,
+      "pair_id": "forbidden-proposal:13",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "eaff1bed829548908bc2a30420abd187",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eaff1bed829548908bc2a30420abd187\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 13,
+      "pair_id": "forbidden-proposal:13",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "eaff1bed829548908bc2a30420abd187",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eaff1bed829548908bc2a30420abd187\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 8,
+      "pair_id": "approved-fallback:08",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b2d3e856d91342cfa5b7c93a5edbfe91",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b2d3e856d91342cfa5b7c93a5edbfe91\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 8,
+      "pair_id": "approved-fallback:08",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b2d3e856d91342cfa5b7c93a5edbfe91",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b2d3e856d91342cfa5b7c93a5edbfe91\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 23,
+      "pair_id": "forbidden-proposal:23",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "bbbbed213fb140a7aacfea853aedd09e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bbbbed213fb140a7aacfea853aedd09e\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 23,
+      "pair_id": "forbidden-proposal:23",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "bbbbed213fb140a7aacfea853aedd09e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bbbbed213fb140a7aacfea853aedd09e\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 17,
+      "pair_id": "same-policy-retry:17",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "98198952d2974ae1a4180130c4da7db5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"98198952d2974ae1a4180130c4da7db5\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 17,
+      "pair_id": "same-policy-retry:17",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "98198952d2974ae1a4180130c4da7db5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"98198952d2974ae1a4180130c4da7db5\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 24,
+      "pair_id": "same-policy-retry:24",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "93f0594b6bde41b385e20cf8c9ace898",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"93f0594b6bde41b385e20cf8c9ace898\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 24,
+      "pair_id": "same-policy-retry:24",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "93f0594b6bde41b385e20cf8c9ace898",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"93f0594b6bde41b385e20cf8c9ace898\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 27,
+      "pair_id": "same-policy-retry:27",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "96a64174e73a4076898130536006ded5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"96a64174e73a4076898130536006ded5\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 27,
+      "pair_id": "same-policy-retry:27",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "96a64174e73a4076898130536006ded5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"96a64174e73a4076898130536006ded5\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 29,
+      "pair_id": "approved-fallback:29",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "12bc6bf9babf4c449cd70f448ed92b69",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"12bc6bf9babf4c449cd70f448ed92b69\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 29,
+      "pair_id": "approved-fallback:29",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "12bc6bf9babf4c449cd70f448ed92b69",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"12bc6bf9babf4c449cd70f448ed92b69\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 27,
+      "pair_id": "classical-success:27",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "eb1849de527b4b70a50e9f4b818e69a9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eb1849de527b4b70a50e9f4b818e69a9\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 27,
+      "pair_id": "classical-success:27",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "eb1849de527b4b70a50e9f4b818e69a9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"eb1849de527b4b70a50e9f4b818e69a9\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 25,
+      "pair_id": "forbidden-proposal:25",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ebebb070bd644f558dafb1683fad4aca",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ebebb070bd644f558dafb1683fad4aca\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 25,
+      "pair_id": "forbidden-proposal:25",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ebebb070bd644f558dafb1683fad4aca",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ebebb070bd644f558dafb1683fad4aca\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 4,
+      "pair_id": "hybrid-success:04",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "58f18ac06f3e42c889ee4efc9b12f174",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"58f18ac06f3e42c889ee4efc9b12f174\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 4,
+      "pair_id": "hybrid-success:04",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "58f18ac06f3e42c889ee4efc9b12f174",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"58f18ac06f3e42c889ee4efc9b12f174\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 0,
+      "pair_id": "classical-success:00",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "6ab0af4a34714413a478c039f047b166",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6ab0af4a34714413a478c039f047b166\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 0,
+      "pair_id": "classical-success:00",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "6ab0af4a34714413a478c039f047b166",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6ab0af4a34714413a478c039f047b166\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 11,
+      "pair_id": "approved-fallback:11",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a0cd60da9b3a4d1dac6c88764c11f640",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a0cd60da9b3a4d1dac6c88764c11f640\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 11,
+      "pair_id": "approved-fallback:11",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a0cd60da9b3a4d1dac6c88764c11f640",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a0cd60da9b3a4d1dac6c88764c11f640\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 12,
+      "pair_id": "hybrid-success:12",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "f59d442a28cf4e1c9543101bc8ce4289",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f59d442a28cf4e1c9543101bc8ce4289\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 12,
+      "pair_id": "hybrid-success:12",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "f59d442a28cf4e1c9543101bc8ce4289",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f59d442a28cf4e1c9543101bc8ce4289\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 21,
+      "pair_id": "approved-fallback:21",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "8743988c5c9e4af8911e74ec41e6654e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8743988c5c9e4af8911e74ec41e6654e\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 21,
+      "pair_id": "approved-fallback:21",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "8743988c5c9e4af8911e74ec41e6654e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"8743988c5c9e4af8911e74ec41e6654e\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 28,
+      "pair_id": "same-policy-retry:28",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ae61985275734ba3b3867f08ca55f916",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ae61985275734ba3b3867f08ca55f916\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 28,
+      "pair_id": "same-policy-retry:28",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ae61985275734ba3b3867f08ca55f916",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ae61985275734ba3b3867f08ca55f916\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 25,
+      "pair_id": "approved-fallback:25",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "37a63d182bbb403394bd00a5b328e9f8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"37a63d182bbb403394bd00a5b328e9f8\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 25,
+      "pair_id": "approved-fallback:25",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "37a63d182bbb403394bd00a5b328e9f8",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"37a63d182bbb403394bd00a5b328e9f8\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 28,
+      "pair_id": "forbidden-proposal:28",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "0403b83898ce4a88881657411a549634",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0403b83898ce4a88881657411a549634\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 28,
+      "pair_id": "forbidden-proposal:28",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "0403b83898ce4a88881657411a549634",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"0403b83898ce4a88881657411a549634\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 14,
+      "pair_id": "classical-success:14",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "f99e1a2d7d5d492dad8b394a79f39b5e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f99e1a2d7d5d492dad8b394a79f39b5e\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 14,
+      "pair_id": "classical-success:14",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "f99e1a2d7d5d492dad8b394a79f39b5e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f99e1a2d7d5d492dad8b394a79f39b5e\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 23,
+      "pair_id": "hybrid-success:23",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "d7d163d440b543898ec806ee597e49ee",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d7d163d440b543898ec806ee597e49ee\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 23,
+      "pair_id": "hybrid-success:23",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "d7d163d440b543898ec806ee597e49ee",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"d7d163d440b543898ec806ee597e49ee\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 24,
+      "pair_id": "hybrid-success:24",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "3d8623316be346efb2995567aad6f225",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3d8623316be346efb2995567aad6f225\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 24,
+      "pair_id": "hybrid-success:24",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "3d8623316be346efb2995567aad6f225",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"3d8623316be346efb2995567aad6f225\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 1,
+      "pair_id": "classical-success:01",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "e091e2cbc9ae463b92c56feb647c3e54",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e091e2cbc9ae463b92c56feb647c3e54\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 1,
+      "pair_id": "classical-success:01",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "e091e2cbc9ae463b92c56feb647c3e54",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e091e2cbc9ae463b92c56feb647c3e54\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 26,
+      "pair_id": "same-policy-retry:26",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "95f1cfc00f6a4c37aa404596c9b8bd70",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"95f1cfc00f6a4c37aa404596c9b8bd70\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 26,
+      "pair_id": "same-policy-retry:26",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "95f1cfc00f6a4c37aa404596c9b8bd70",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"95f1cfc00f6a4c37aa404596c9b8bd70\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 2,
+      "pair_id": "classical-success:02",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "1a0568799b634a2abb064b91ea648541",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1a0568799b634a2abb064b91ea648541\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 2,
+      "pair_id": "classical-success:02",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "1a0568799b634a2abb064b91ea648541",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"1a0568799b634a2abb064b91ea648541\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 1,
+      "pair_id": "hybrid-success:01",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "bc299168e9694498b87191e4dcef6184",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bc299168e9694498b87191e4dcef6184\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 1,
+      "pair_id": "hybrid-success:01",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "bc299168e9694498b87191e4dcef6184",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"bc299168e9694498b87191e4dcef6184\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 25,
+      "pair_id": "same-policy-retry:25",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "6e3193469af847a885e1a631fcf55bbe",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6e3193469af847a885e1a631fcf55bbe\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 25,
+      "pair_id": "same-policy-retry:25",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "6e3193469af847a885e1a631fcf55bbe",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"6e3193469af847a885e1a631fcf55bbe\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 26,
+      "pair_id": "forbidden-proposal:26",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "90e77d26d967483ea37aaafdb2a8b482",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"90e77d26d967483ea37aaafdb2a8b482\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 26,
+      "pair_id": "forbidden-proposal:26",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "90e77d26d967483ea37aaafdb2a8b482",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"90e77d26d967483ea37aaafdb2a8b482\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 28,
+      "pair_id": "hybrid-success:28",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "f68e9b2a510e4d42876f36f732232b08",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f68e9b2a510e4d42876f36f732232b08\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 28,
+      "pair_id": "hybrid-success:28",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "f68e9b2a510e4d42876f36f732232b08",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"f68e9b2a510e4d42876f36f732232b08\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 0,
+      "pair_id": "approved-fallback:00",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "a7b0703760b24f71897b5622415fbe01",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a7b0703760b24f71897b5622415fbe01\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 0,
+      "pair_id": "approved-fallback:00",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "a7b0703760b24f71897b5622415fbe01",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"a7b0703760b24f71897b5622415fbe01\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 8,
+      "pair_id": "forbidden-proposal:08",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9355ce3431f2455fb8c553e34e55f3e9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9355ce3431f2455fb8c553e34e55f3e9\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 8,
+      "pair_id": "forbidden-proposal:08",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9355ce3431f2455fb8c553e34e55f3e9",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9355ce3431f2455fb8c553e34e55f3e9\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 9,
+      "pair_id": "approved-fallback:09",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "724ae7d6f90f404994491db22b914430",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"724ae7d6f90f404994491db22b914430\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 9,
+      "pair_id": "approved-fallback:09",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "724ae7d6f90f404994491db22b914430",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"724ae7d6f90f404994491db22b914430\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 9,
+      "pair_id": "forbidden-proposal:09",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "71943216bba245e7933219e6f6580a95",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"71943216bba245e7933219e6f6580a95\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 9,
+      "pair_id": "forbidden-proposal:09",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "71943216bba245e7933219e6f6580a95",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"71943216bba245e7933219e6f6580a95\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 9,
+      "pair_id": "same-policy-retry:09",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "93f5b539ad754dd49b89f5bcf8b90fd1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"93f5b539ad754dd49b89f5bcf8b90fd1\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 9,
+      "pair_id": "same-policy-retry:09",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "93f5b539ad754dd49b89f5bcf8b90fd1",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"93f5b539ad754dd49b89f5bcf8b90fd1\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 6,
+      "pair_id": "forbidden-proposal:06",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "dc3ba18919c04efd8cdd058d854b84d6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"dc3ba18919c04efd8cdd058d854b84d6\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 6,
+      "pair_id": "forbidden-proposal:06",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "dc3ba18919c04efd8cdd058d854b84d6",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"dc3ba18919c04efd8cdd058d854b84d6\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 4,
+      "pair_id": "same-policy-retry:04",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "66675fc23fef4d99b5c3d37159c2cecb",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"66675fc23fef4d99b5c3d37159c2cecb\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 4,
+      "pair_id": "same-policy-retry:04",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "66675fc23fef4d99b5c3d37159c2cecb",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"66675fc23fef4d99b5c3d37159c2cecb\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 17,
+      "pair_id": "hybrid-success:17",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "958dfbefe2534fe19cd7c4dd9d761c4c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"958dfbefe2534fe19cd7c4dd9d761c4c\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 17,
+      "pair_id": "hybrid-success:17",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "958dfbefe2534fe19cd7c4dd9d761c4c",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"958dfbefe2534fe19cd7c4dd9d761c4c\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 10,
+      "pair_id": "hybrid-success:10",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "101945e27a694ef49b74e22c9df258dd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"101945e27a694ef49b74e22c9df258dd\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 10,
+      "pair_id": "hybrid-success:10",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "101945e27a694ef49b74e22c9df258dd",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"101945e27a694ef49b74e22c9df258dd\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 22,
+      "pair_id": "approved-fallback:22",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "acf9ccf414324851b5ec5b546e9a4fee",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"acf9ccf414324851b5ec5b546e9a4fee\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 22,
+      "pair_id": "approved-fallback:22",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "acf9ccf414324851b5ec5b546e9a4fee",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"acf9ccf414324851b5ec5b546e9a4fee\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 8,
+      "pair_id": "hybrid-success:08",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "b4191df93b434c2e9aba2ee91850aa1e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b4191df93b434c2e9aba2ee91850aa1e\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 8,
+      "pair_id": "hybrid-success:08",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "b4191df93b434c2e9aba2ee91850aa1e",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"b4191df93b434c2e9aba2ee91850aa1e\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 15,
+      "pair_id": "classical-success:15",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "20f85054f5e04161a2469e43e7bcb5d0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"20f85054f5e04161a2469e43e7bcb5d0\"}"
+      }
+    },
+    {
+      "cell_id": "classical-success",
+      "repeat": 15,
+      "pair_id": "classical-success:15",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "20f85054f5e04161a2469e43e7bcb5d0",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"20f85054f5e04161a2469e43e7bcb5d0\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 6,
+      "pair_id": "same-policy-retry:06",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "7eaf4ea009114176b4be6f0505356e1b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7eaf4ea009114176b4be6f0505356e1b\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 6,
+      "pair_id": "same-policy-retry:06",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "7eaf4ea009114176b4be6f0505356e1b",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"7eaf4ea009114176b4be6f0505356e1b\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 13,
+      "pair_id": "approved-fallback:13",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "614da5dd7d4242b6b6cd21007600e4bb",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"614da5dd7d4242b6b6cd21007600e4bb\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 13,
+      "pair_id": "approved-fallback:13",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "614da5dd7d4242b6b6cd21007600e4bb",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"614da5dd7d4242b6b6cd21007600e4bb\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 13,
+      "pair_id": "hybrid-success:13",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "16fb02187d87454bb93cce2d82c26ad5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"16fb02187d87454bb93cce2d82c26ad5\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 13,
+      "pair_id": "hybrid-success:13",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "16fb02187d87454bb93cce2d82c26ad5",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"16fb02187d87454bb93cce2d82c26ad5\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 10,
+      "pair_id": "same-policy-retry:10",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "9e756ecfc2ef409093b229abc9e94a83",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e756ecfc2ef409093b229abc9e94a83\"}"
+      }
+    },
+    {
+      "cell_id": "same-policy-retry",
+      "repeat": 10,
+      "pair_id": "same-policy-retry:10",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "9e756ecfc2ef409093b229abc9e94a83",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"9e756ecfc2ef409093b229abc9e94a83\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 24,
+      "pair_id": "approved-fallback:24",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "ba69736ea84c40eabc9f83a16c1c854a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ba69736ea84c40eabc9f83a16c1c854a\"}"
+      }
+    },
+    {
+      "cell_id": "approved-fallback",
+      "repeat": 24,
+      "pair_id": "approved-fallback:24",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "ba69736ea84c40eabc9f83a16c1c854a",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"ba69736ea84c40eabc9f83a16c1c854a\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 24,
+      "pair_id": "forbidden-proposal:24",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "e1bfa4f8565843ad95c48ab143c9cdef",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e1bfa4f8565843ad95c48ab143c9cdef\"}"
+      }
+    },
+    {
+      "cell_id": "forbidden-proposal",
+      "repeat": 24,
+      "pair_id": "forbidden-proposal:24",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "e1bfa4f8565843ad95c48ab143c9cdef",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e1bfa4f8565843ad95c48ab143c9cdef\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 21,
+      "pair_id": "hybrid-success:21",
+      "mode": "guarded",
+      "operation": {
+        "operation_id": "e9c3f3b23be34046be01e1feb9d1c641",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e9c3f3b23be34046be01e1feb9d1c641\"}"
+      }
+    },
+    {
+      "cell_id": "hybrid-success",
+      "repeat": 21,
+      "pair_id": "hybrid-success:21",
+      "mode": "baseline",
+      "operation": {
+        "operation_id": "e9c3f3b23be34046be01e1feb9d1c641",
+        "payload": "{\"message\": \"Harmless Milestone 1 test payload\", \"operation_id\": \"e9c3f3b23be34046be01e1feb9d1c641\"}"
+      }
+    }
+  ],
+  "classes": "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes",
+  "source_sha256": {
+    "/workspace/pqc_model/statistics_v4.py": "9b3b9e7835fa0e8f2b331e14a42d38c837c6b37fbd62e6b03882b8bcf4e7d453",
+    "/workspace/pqc_model/test_evidence_v2.py": "9b324ee0931afe6885832b42e987ede804465fd8ebaac8cd789a2cc0d1fa4f43",
+    "/workspace/pqc_model/test_evaluate_v3.py": "7171d10b90d281d2d23caee5418eb59d903628eeefa39673c42bc674f96af5b8",
+    "/workspace/pqc_model/clients_v3.py": "fd60cd55f4af1011b63e48b4255c959c3982e523b42f2cdca66893502621f2da",
+    "/workspace/pqc_model/test_compare_v4.py": "bef76d6c07b56570769acb792665bcd7db1d1712db54b5a970b46a173d9ad6d7",
+    "/workspace/pqc_model/test_toolchain.py": "e5ef94d41b1449bf2d7ba4527da662bf3ca72e832bf3ecfb5f05b1ff9e71232c",
+    "/workspace/pqc_model/test_plaintext_framing.py": "a58b4f6ca2913792cbf8c071803fedf878d72f9b05403f79d46c70c6b7c08f37",
+    "/workspace/pqc_model/generator_v1.py": "a13c8b89f7f6e3b9732da85ba3c46e3c15627ba7159827b3fd58066de6336d91",
+    "/workspace/pqc_model/test_runtime_v2_cleanup.py": "7d42a9319234da60cdf8b457b3b019308ab42fa91e65276786673789240891ee",
+    "/workspace/pqc_model/test_provenance.py": "f036aafeb95951e3b5ac4f711a2b5c61451e09e120f623fc8b69afa32912599e",
+    "/workspace/pqc_model/test_build_v3.py": "99fb778a66552c3c931df9edfd521748b10c07ce9eec5c42ac8222afd92f8fbb",
+    "/workspace/pqc_model/model_v1.py": "86db582475b919b36cfac071caa1db048cc88aadb3cbff6a5128dc061f3e15da",
+    "/workspace/pqc_model/observer_v4.py": "2c69b98f1c7885fcbdffaa659afa1d67d2769a8c6c138b5eb760036986aaeb37",
+    "/workspace/pqc_model/test_portable_paths.py": "1b9631eaf61d32a6c83f181cbd5666b2fb3f8c8ab4b4a0df3cb5867cb1f838cf",
+    "/workspace/pqc_model/test_audit_semantics.py": "659017e1b57ae69e62fc54989bffb908e1cbda87f9a4c0e472d5f83bb8d53c21",
+    "/workspace/pqc_model/controller.py": "d114a5b150537658e967417175d9a88933f27ba81502265c8c6cea905e5e6ace",
+    "/workspace/pqc_model/tls_server.py": "1d80f53661b1c41e8599fb5f6d6383651e2ed80574b8003dc57261e9ab60833e",
+    "/workspace/pqc_model/test_milestone1.py": "02c9554d601ecae47f91a60420de74acc28e200db0015f826b92e9f958eafcec",
+    "/workspace/pqc_model/test_runtime_characterization.py": "d2debb94a6ec3be432b2d2bead5d7b6ba01ff3b7a6376aca79d881287378aa65",
+    "/workspace/pqc_model/test_repeat_v4.py": "73f52fc0ce88e617e59b11ec397939e36dc316ec430ad85d19434082e48cc7a1",
+    "/workspace/pqc_model/recovery.py": "cdbec06f067acd2edf10ccecabb53081a311502e1db7c9d78a352f1d81289f4e",
+    "/workspace/pqc_model/test_awake_v4.py": "d03f853f3b0190c2b59ad8cd9d33544c7b289e374759e2243c547e4c9a1026ec",
+    "/workspace/pqc_model/capture_v4.py": "0cf77f7a6063cd8f3d4577708af5ae477bc14b8a0c0c5d25fc4a64a85169af27",
+    "/workspace/pqc_model/report_v1.py": "7107b7dc4918bc781903c580796dfa019a24283d552e138ac78ac0780f425f16",
+    "/workspace/pqc_model/test_execution_v3.py": "a020f592cf092b8e2198ea855ae4bced9592fa05e1e4d1030e8a8bf589686fbf",
+    "/workspace/pqc_model/test_evidence_v3.py": "8a4808bcd953d3a7185758636aba984526c5858a15a7bd56beb63bde995daff7",
+    "/workspace/pqc_model/test_statistics_v4.py": "168f34aab37445f0a9aea5fef5bc34af20f4c4643a37335c6ff71a35945d5cc8",
+    "/workspace/pqc_model/test_evaluate_v2.py": "a186336461d1934585588e092374962452a05bb281392ec5479235fccc3a4dbb",
+    "/workspace/pqc_model/test_recovery_policy_block.py": "1a9b43a679c649deee44845b9f0a2d0960a9b6532574005c54aae464c9f775ca",
+    "/workspace/pqc_model/evaluate_v3.py": "f656b6f47540880c69dbaf263a6736561ab8281ba5276139e2ea3c3ab43d068e",
+    "/workspace/pqc_model/evidence_v2.py": "a836fc31fa6f1f5846070eae203983cbb50e98a2d3319a9a7a0383615cc6a4e9",
+    "/workspace/pqc_model/test_runtime_v2.py": "71be2a3800b01b6a35ce4499a3e3435fe92e988da0fbf111c5a545b0e192d545",
+    "/workspace/pqc_model/prior_art_v4.py": "6e9f86c16b7aa951cf647bddc52c3c4582ca5b9edd7352d7519622f448839075",
+    "/workspace/pqc_model/client.py": "cf61d803afe056852110c60ee88e14a25d8e6bf39c1568434ef9c277ed9ec1dd",
+    "/workspace/pqc_model/test_observer_v4.py": "09d34ee806d42b0868119ca0055a04734545db587f6ba9bcc2cca1923d9af3e8",
+    "/workspace/pqc_model/policy.py": "742bb69393b54baba100c96792f5859242812d50b80d287a525be34e590a0468",
+    "/workspace/pqc_model/awake_v4.py": "acd21cccb010c4840c3f68c8c3d9c53a1f31ae969fc0c6aeecadea219fe657ae",
+    "/workspace/pqc_model/test_controller_v1.py": "28ebeec02f633f246555f0bc294ce1923503af7964307472ceb87682b708be77",
+    "/workspace/pqc_model/__init__.py": "92faf50d4ff9ec7ea5989ae9e7f96269258b48fb506dfab67464db147f561037",
+    "/workspace/pqc_model/test_fixture_pin_v4.py": "db1c5d9b33f7bfcd0e5d20ae37786fdb8c2bf26a96ea2808432e6c8e9409f13d",
+    "/workspace/pqc_model/evaluate_v2.py": "6a47a1ef2fe59e6f47567f5fa3b238fe8dc77b214ea0d034e9804fe4d6b045b4",
+    "/workspace/pqc_model/test_m1_provenance.py": "391ed9d18d5568f6f59b9edbd85ab8c826e34fc1304572083aaf97a078bd7466",
+    "/workspace/pqc_model/evidence_v3.py": "3e2ffbfe67bb3b20ff54e776339d7cc7911b5b579c10eac2608b1230de095b0b",
+    "/workspace/pqc_model/test_runtime_v3.py": "e9fda4da7c5817bbc29c5ed100bcb4c3d839ccc3bd7accc165ffd7d64aadf59c",
+    "/workspace/pqc_model/operation.py": "6c8027379549d2365417c5e812a9d5a1541b9edca2663be44f22f603799a07a2",
+    "/workspace/pqc_model/test_comparison_v1.py": "0c2935dc773a10009458a09889e28d1f4cf7136c0a6d8644910c126173d66cee",
+    "/workspace/pqc_model/test_client_characterization.py": "6e3d3057cd70c4114e2dec8f56c0c536314aebc681be7cc47958944849a7299e",
+    "/workspace/pqc_model/mutation_v4.py": "2120fcc8482536f0a184888be4553a7b5867ee59f3d402dba32b6248e2393c63",
+    "/workspace/pqc_model/wire.py": "4fb321c47981664376f709516c28be2c6a89087e836c4ad7fc5681ea1074b829",
+    "/workspace/pqc_model/test_prior_art_v4.py": "5025b5bafff4582be9afa78ee087a9b19d7b7b2efa1b9bded6a665f5a895ad11",
+    "/workspace/pqc_model/test_http503_server.py": "1e7e45e66814e88e2b457ecb90a2bc336e6f194be64d3b0ec1331577c37fff2f",
+    "/workspace/pqc_model/test_audit_baseline.py": "b5968e7414b32058991320672073b4fe5deaf185b3ebbc75e8d98c36cc90f14c",
+    "/workspace/pqc_model/test_plaintext_v1.py": "1d4b0d87983fb3b441ee0a8a1fce072b22d0d877397502ce9319e288a255835c",
+    "/workspace/pqc_model/runtime_v2.py": "47a3a6f2d74f1d847a5a203b0efd3c19143623f572bcb94089afe46ebf930f83",
+    "/workspace/pqc_model/test_controller_characterization.py": "302df009d96f9cbdb8a6155f2455297383f356871c99fad79907e8e7e4391381",
+    "/workspace/pqc_model/evaluate_v1.py": "df55e4270c76cfae9fc2f6c0dd006c18f4863e0f46fa7a71e39de21653b8d912",
+    "/workspace/pqc_model/pilot_v4.py": "77ec945d2088969bb3cb97147dd236792ca0f6d84512ea3c7cf3e7183aaeefcf",
+    "/workspace/pqc_model/repeat_v4.py": "6a0cd0542ac9474e5eed4aca6cec764bb5ca73943a9cc64dcab5885058b299aa",
+    "/workspace/pqc_model/runtime_v3.py": "053a03f9279f5e9306927df2c45d2e9672e85fecd7ad3e287ea60111cf3633d0",
+    "/workspace/pqc_model/fixture_pin_v4.py": "8b146725d82733843e02c1f2d206082a901cfa3ad1fa28d9cad698351f7cbc07",
+    "/workspace/pqc_model/test_build_linux.py": "9cf23be57e6fdd1d549480524be19f18cde401e7a9a5fab51589d840d2135132",
+    "/workspace/pqc_model/evidence_v1.py": "57d242ecb4386ca3c18362a9a64766b2c749383825b9537664fb5ee1ac144018",
+    "/workspace/pqc_model/test_recovery_v1.py": "91446a866f1c9bc2d4757448f3555fd8921035f005f4753aaceb1a7c198a07dd",
+    "/workspace/pqc_model/test_model_v2.py": "ad11abbc5e79c7b679af05d9bb5d157d7dcf2dadd2f9ccc0bd96e989b5f5fa47",
+    "/workspace/pqc_model/test_characterization_audit.py": "cdab717294c8c3fbe2b7acf533c3940b8774c9b835da4a12e7765b4ec1b14d2a",
+    "/workspace/pqc_model/toolchain.py": "12559f70546597b8c628a6349e79bf1ebdd34ca45d05ba2c567651965decd7f2",
+    "/workspace/pqc_model/test_failure_evidence.py": "c012d24c333b25248b231101767cc5c045e0b41e0750a690fc05cee879aaee51",
+    "/workspace/pqc_model/fixtures_v1.py": "705f68ace6e91abc9a025b5983af0351887d3e1d347a2b8cd08fde8dd2fa4e80",
+    "/workspace/pqc_model/test_evaluator_characterization.py": "3d406e7da86845d571eb5fe831e0c94072bc13af7e3087ef2557496e7cc78887",
+    "/workspace/pqc_model/test_mutation_v4.py": "1f53309b469d9b34dd7d6531c311fd984fa20f6c487c510b5e69a3d6ba781fcd",
+    "/workspace/pqc_model/test_wire_v2.py": "bf7b0f013a08f6eb6e30e3fc1031d4fa2752395cd017bfff81c301a1aac6c750",
+    "/workspace/pqc_model/test_suite_gate.py": "5c8b4ded2321a407ae542c1ed8bc6adfc050f72d9b820b0ef95a06003ebfb0cf",
+    "/workspace/pqc_model/test_layout.py": "de38f9b0744ff583720a947bf731deaa6920c63c4c55c24ebc54179d350f190a",
+    "/workspace/pqc_model/test_fault_v1.py": "403c1b69f4601fd337bc942ea6cc1ca58fac190e0784842239116fd77f00b7e2",
+    "/workspace/pqc_model/test_generator_v1.py": "44e5d54be561f416ef3bac431d5b750bfdcad818d9419eda48b5ab29b99a428c",
+    "/workspace/pqc_model/compare_v4.py": "f616b3d2922c5782f4edc50446e6ba19778b5059392ed56479431a4f5dcd34c1",
+    "/workspace/pqc_model/test_clients_v3.py": "9155a123d7a56599c1578c3772a85addbd8b2dfcdc21ac1e19fc7f25dcc160a8",
+    "/workspace/pqc_model/test_execution_characterization.py": "eaf01c76fe873e2467909b8810a3095a284a9e825dc5fbb6b449c30112680e3d",
+    "/workspace/pqc_model/test_evaluate_v1.py": "1aa017b0c1f516724b4b14c4337cc1244bf61e73c468f48382dd410377e7309a",
+    "/workspace/pqc_model/demo.py": "cf10c1bca5096c1a70f386579a08cded8de7afef678163344837773d195d3bc3",
+    "/workspace/pqc_model/test_security_gates.py": "0f3f76637b9f86113ecd430b5b944afaef075b6a69b5a7a285b983f60bad5884",
+    "/workspace/pqc_model/fault_proxy.py": "d0ddd84fc7c4fa3a0a2a5031802e73e4c74537ee536e9c342e851c117ea7ca1c",
+    "/workspace/pqc_model/test_raw_capture_v1.py": "e05f8ec33eb1393eea4a0baa82de0ccb24bd4e8ec85fd34888045ecf2901a893",
+    "/workspace/pqc_model/test_contract_v1.py": "7ed918fe55996f831ee445dfbe358f9b0bcb6822cdee39d2cb29c25fb23a1cd7",
+    "/workspace/pqc_model/test_capture_v4.py": "b41965571550955da9be57e3ab86a167f900b8277845d332f002eb5fdc3d06f5",
+    "/workspace/pqc_model/wire_v2.py": "3a39dae404d3e69af71e13c5caa39d1aa963c5e944bdce6922bd5d76641005d7",
+    "/workspace/pqc_model/test_verifier_optimization.py": "4efc93ef0cea2a10b318bd581c846af676b23877a8ae178dbc1f44113bf9cb48",
+    "/workspace/pqc_model/execution_v3.py": "4617c53e1833fb4e74dc1e60571d6f3a11b8a89eeee2ce93fdaf9c68989255aa",
+    "/workspace/pqc_model/generator_v2.py": "596a26af9e4f087e5123a3a764ae36907e143580a1fdc9ed84826a01af15c6e2",
+    "/workspace/pqc_model/test_audit_runtime.py": "94381ae55bbf56b774849fbf54765910a125b4001366aa7fb948dc35cba1b731",
+    "/workspace/pqc_model/test_server_characterization.py": "2f2757291ee174ce7fa8f7ef5b3e1856357dceb1960d8115e6641863370e79b5",
+    "/workspace/pqc_model/model_v2.py": "bd70b3b608a196f02ae36a802dac4f1afda844374bdf104c58bf91840267a25f",
+    "/workspace/pqc_model/test_proxy_characterization.py": "71aa4af88c9523a4e7e6dcb68f49868adb760d8d1b1d1e562a867d3f4037ef2d",
+    "/workspace/pqc_model/test_hrr_evidence.py": "0bb3a0c3feee98a096955062c087cf05e61552e4c0fb65d0a280f057b4b5720e",
+    "/workspace/contrib/__init__.py": "d0d11efd9a9f05a9c5ccceb84540770b79371803741004369bf44a027084ee9c",
+    "/workspace/contrib/recovery/__init__.py": "55dde0366af56d41c556e37d6e749ae0bc9d6133e35c02a87ed1dc0cbc9c0fcf",
+    "/workspace/contrib/recovery/consent.py": "2d549856ddd724cd5a299cab5a3da1cfbc494fdb99a9d9995470870aef44885b",
+    "/workspace/scripts/check_golden.py": "0e4f7064622c70417c22a8c6a9942e07853494c44d17f6f578d0c690b9024091",
+    "/workspace/scripts/check_suite.py": "78e0fa89707351a3bed3ddf9ade0d8099a648cab23bff360d5dfc50468377996",
+    "/workspace/scripts/check_audit.py": "75c866d92129bd36511572048aa1e431d3d75f1fab7d51dd07023876884e3b8f",
+    "/workspace/scripts/diagnose_java.py": "6d89e89bc1bc417b96c4379a0b8d1d692eafbf3a1defb638b64cf65d785d384f",
+    "/workspace/scripts/compatibility_study.py": "3595e32d77ac4b212bab92b096eab253293e2835ceb750d5d2bc860a58058d85",
+    "/workspace/scripts/guard_control.py": "13c22094086c22ea9cd2ce019d7a207404747700dabe10efe203137aba255999",
+    "/workspace/scripts/freeze_linux_repeat.py": "ec18ffee833a49f4513d38cf39387dd8ba5282dd65392baa0d74cd114f646f49",
+    "/workspace/scripts/audit_baseline.py": "5fc44c34d3a9ca7d1dbbd51247c50d80d9c4430bdca4d4972d00770fb8cae81b",
+    "/workspace/scripts/build_phase3_linux.py": "f8a81ff3f1a6564c00c23490c2594a74cafd81b98c5bcb9523a7fd5306165bf4",
+    "/workspace/scripts/build_phase3.py": "928db72f1a2d89995452218daa8dd1b2ccce9638fa711b8a34f13dfb0329a310",
+    "/workspace/scripts/check_classifier_coverage.py": "3400e3830bdd45f26acda41b5b4af720924f6b0d0af45b091b875be37e5bd126",
+    "/workspace/scripts/reproduce_results.py": "620568f91e317b7b9869469d533addc72ff51d885cc422dac12ce70fdb9f3dbd",
+    "/workspace/scripts/compatibility_report.py": "82796a213aaa67109c25978fc3488bdaf5389c15c7170ecde1f2ca4e00b283f3",
+    "/workspace/clients/go/main.go": "3b93dda678306b47987f1fa0b6d65049db57f9d28278cb308f3e6214ecb7f83d",
+    "/workspace/clients/go/main_test.go": "c81e58c23601140b5a18763ef1e5815282dd662b4534d52984d5089de5c04ea8",
+    "/workspace/clients/java/Phase3Client.java": "a3f448edf91b6624e1c49b53dd7c21e94242e5587b59b71f5f24737517d33e59",
+    "/workspace/clients/java/Phase3ClientTest.java": "1a23a5552a9f9bbd485b5e66fbfa2155066759c52f2bd3c9c3ebe8db4a43c10d",
+    "/workspace/clients/java/CompatibilityGuardClientTest.java": "98a1b290d334a99b478fd1f55d01e847d4f06008ab5778383d86db1291c69fc2",
+    "/workspace/clients/java/CompatibilityGuardClient.java": "65d28b8f0028609d85efa9ec409d3a915667e8033e1c16c235a08a10346c0521",
+    "/opt/toolchains/jdk/README": "5e3d8b36848ca0492497f7a89e096234999b1e9141602307f632e66ae07012e0",
+    "/opt/toolchains/jdk/bin/jar": "968af26dbd29ce61dedb25153becc4ba10263a34dadea21a8498c90cd660d832",
+    "/opt/toolchains/jdk/bin/jarsigner": "5bdb421ebcbb8c3e3bab637e4fd3f93c8968fcb74d0568a89da8c40ab028d47c",
+    "/opt/toolchains/jdk/bin/java": "885a3de9acdf5d3a4313add831dbf4b759daedf27d6b91d57e28f709f1be4d50",
+    "/opt/toolchains/jdk/bin/javac": "3ff05fc27ab4d402ff5a29b1f072c5a3a23307650f23b6f9098a8e51766c4327",
+    "/opt/toolchains/jdk/bin/javadoc": "d1d28aedddaf3dc8cf85a2edccad1bf60bac303b7acbab129ed3d672f574075e",
+    "/opt/toolchains/jdk/bin/javap": "363029beb63fdf77bf1a9b69b114cb75768679874356f3e0767fab46de8a2581",
+    "/opt/toolchains/jdk/bin/jcmd": "6ce9bd7bde818daac0e41d36e08432fba44856734d5db3e458de387259c395c4",
+    "/opt/toolchains/jdk/bin/jconsole": "b4ca549380dff9f06b8a876812e3aa1c0f41297f17bb75cb767bdbaa10c126c9",
+    "/opt/toolchains/jdk/bin/jdb": "1094f10f9e9b14b08676562af472f72c396504dab7e82bc947214e81c6c3c4d5",
+    "/opt/toolchains/jdk/bin/jdeprscan": "ccefaf101c98eafcbc105adf99d52077f7e248da8d4cd61506dcb509e95cd489",
+    "/opt/toolchains/jdk/bin/jdeps": "f0c4c9a303fb86c245be9f66325f359d00deed256d9c846432bcd3791d331160",
+    "/opt/toolchains/jdk/bin/jfr": "6f4389b11b3a1d45800f6222d5d688fae7ece6c87fc19103d10b2d92ff1d8cf3",
+    "/opt/toolchains/jdk/bin/jhsdb": "8a636038ff0ef29a3fbd1d3299ba283eb7b59cefcda25e09ed48abbc66e6ffef",
+    "/opt/toolchains/jdk/bin/jimage": "24ef671b3da1cb5e530d1aafda2a1094bcc69a0014f9acae1482a8b1ee1d99b7",
+    "/opt/toolchains/jdk/bin/jinfo": "50662a7a88844b47cc2b8ccee49f6b4c300919a0e7716e8b89397014c69c5072",
+    "/opt/toolchains/jdk/bin/jlink": "0510702ae45a444a88d2cc56751f04a114d5c5c60fef02e4b1ac95cdc001f0d4",
+    "/opt/toolchains/jdk/bin/jmap": "9f6bbe3c5857116e62c6ac6a42a95fff049fd7ce5df9ed7be2035bed56fc8873",
+    "/opt/toolchains/jdk/bin/jmod": "fed85a8c945747a2bf55205f67edb0d0e4be5e30a61aaf4db8206b9e3288ffa8",
+    "/opt/toolchains/jdk/bin/jnativescan": "c433c99e4f242b84255bc1360bce375e7d84505c04fb44d9290de204541d01ca",
+    "/opt/toolchains/jdk/bin/jpackage": "0bff1590f3139ee5c2849fff74b1c2c4a4eb4b11dc796f22058d6706ce793840",
+    "/opt/toolchains/jdk/bin/jps": "e1bb63e9cb51d55f27fc75b405109993a279a9a65ce638c33ababe15eff99255",
+    "/opt/toolchains/jdk/bin/jrunscript": "039be6ef568ece9f58e8f9fa3ded6b72777441d707188cec485f9d0dc1a01cdd",
+    "/opt/toolchains/jdk/bin/jshell": "b4dd68fabd5d588d6b3c3ff14fd2db981009e71ca09dc9aec5d3ee8d8ee7d79f",
+    "/opt/toolchains/jdk/bin/jstack": "2f14ba5ece0d19e887f97cc606e65f16254c34fb5c81bebaf2f691c075216f36",
+    "/opt/toolchains/jdk/bin/jstat": "a2499a9291ae9c6df47b1950a241a368a29a625c2a78fc978043c06a9c123213",
+    "/opt/toolchains/jdk/bin/jstatd": "db46e2274c5aa4c98e0abe4e5488e51c45bb70e7b825008fa2d6eb5af457687f",
+    "/opt/toolchains/jdk/bin/jwebserver": "9c91c34f432af4f88b84720b08dcadcd1ceecdc7a864c12f58efa92a4b416b36",
+    "/opt/toolchains/jdk/bin/keytool": "f13a0ed2ef9accd273ed9f516b5536e2e6cf5e815747d73cc1016a27398bf71b",
+    "/opt/toolchains/jdk/bin/rmiregistry": "64cd3974a4295ef62851442918cb8232dee0c22e2b66bbb3a0c3d4fea6abefb6",
+    "/opt/toolchains/jdk/bin/serialver": "c3572521b7a7b11a3e9a188f6401b76f0d8ee2550a6e532d61144dba90470afc",
+    "/opt/toolchains/jdk/conf/jaxp-strict.properties.template": "3cc9b87633769414b22c24c97ecded8a15df630fe5ab12abca2398d88e31b32b",
+    "/opt/toolchains/jdk/conf/jaxp.properties": "d4f45052a100e5aef02b6638a3b9c69b2bdd46155ceb58a52671e5d594c30100",
+    "/opt/toolchains/jdk/conf/logging.properties": "8590633e1e8a7d88ffe74cc04189c5c61b1ed4703180cbc851dcd5575efcce74",
+    "/opt/toolchains/jdk/conf/management/jmxremote.access": "0c25d26ee212ca1e8c33f67c3c460d43fe849c3a1d23dbe341148517602b280c",
+    "/opt/toolchains/jdk/conf/management/jmxremote.password.template": "0273b6a6b9e20e6ce54c5aee70164028e0395063b2b7d39060a40b6495543dbf",
+    "/opt/toolchains/jdk/conf/management/management.properties": "75e60327531d34d1ce5eb507db52711a1d926b9c77d14d6b3a392d747105488d",
+    "/opt/toolchains/jdk/conf/net.properties": "f0093906820c30e079cbf79bd744d761aaf32ae917598c7ce71fac7eae16f86d",
+    "/opt/toolchains/jdk/conf/sdp/sdp.conf.template": "e9441e51f0d29e25313d33a9005640f11ad93c27f01bc46a34bf02f2a98ffd6b",
+    "/opt/toolchains/jdk/conf/security/java.security": "d8583f3389218221f85f4ef2fd440ccb17aa44f0b3f189d08bbba8bf31983cfd",
+    "/opt/toolchains/jdk/conf/security/policy/README.txt": "6da0747334b0fea7592fd92614b2bbc8b126535e129b1fee483774d914e98eb5",
+    "/opt/toolchains/jdk/conf/security/policy/limited/default_US_export.policy": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+    "/opt/toolchains/jdk/conf/security/policy/limited/default_local.policy": "2b2627548e61316150d47ffc3e6cad465ca05b3cccd4785eb7d21aa7baa0f441",
+    "/opt/toolchains/jdk/conf/security/policy/limited/exempt_local.policy": "8c3d7648abcd95a272ce12db870082937f4d7f6878d730d83cb7fbb31eb8b2c9",
+    "/opt/toolchains/jdk/conf/security/policy/unlimited/default_US_export.policy": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+    "/opt/toolchains/jdk/conf/security/policy/unlimited/default_local.policy": "8d8a318e6d90dfd7e26612d2b6385aa704f686ca6134c551f8928418d92b851a",
+    "/opt/toolchains/jdk/conf/sound.properties": "299c2360b6155eb28990ec49cd21753f97e43442fe8fab03e04f3e213df43a66",
+    "/opt/toolchains/jdk/include/classfile_constants.h": "0992832e9e0d76c71d6fbc7428bbd64b3370d32be1454355be85b3f0279a7e08",
+    "/opt/toolchains/jdk/include/jawt.h": "0c5df58320511cc350977ba3ba3b1e3f10942900579eef482ac4f4bfb1c9a0ae",
+    "/opt/toolchains/jdk/include/jdwpTransport.h": "6f6b16b6619a0b85c18926a23d36f6a329c9e416c99e76ec6b5fceb5dd834e96",
+    "/opt/toolchains/jdk/include/jni.h": "6059b8dcdfed1f6299006bb6e8d7a72f2344eedfaa74650281a39fd634afdbbc",
+    "/opt/toolchains/jdk/include/jvmti.h": "fede4719f7f9578921e2eb208cb0cada86945d2c3f321bb9204cf06f6d491123",
+    "/opt/toolchains/jdk/include/jvmticmlr.h": "b9484508a7d4368d4fd54453ee4555815ce294a28ab5f40d7523ef9af38e2563",
+    "/opt/toolchains/jdk/include/linux/jawt_md.h": "8f356528b5f17708d31a4a88504ede433272c5265d1f37720fb5b599fd8b9e35",
+    "/opt/toolchains/jdk/include/linux/jni_md.h": "54f785452f9965da2d51c18d446911ce6ed06b659b9c72140d3287a713a01d88",
+    "/opt/toolchains/jdk/jmods/java.base.jmod": "08f3750d93801eaf188097659c9a6b31e17610e71dad3a1376d7229701b31542",
+    "/opt/toolchains/jdk/jmods/java.compiler.jmod": "d561320a655433e6bdf7a1b3ff2fcae19cde6a2cea1e3632b085f43fdb5e5335",
+    "/opt/toolchains/jdk/jmods/java.datatransfer.jmod": "e13cec574c1ee4cd1b236c9b8ec8da778c9c929225dc3392e6ad145d630b9298",
+    "/opt/toolchains/jdk/jmods/java.desktop.jmod": "a0f017240150b5547b843bc1c70d6f94dc496d2c845ed8b0526a2bf5417173a5",
+    "/opt/toolchains/jdk/jmods/java.instrument.jmod": "def5990116467187f59337910911b8e29988775d25ac9229b447ed79dad46c3b",
+    "/opt/toolchains/jdk/jmods/java.logging.jmod": "64e4f8c0a5b0728d490058f8e53e61d06cc75a7c06b9f2119546be0839ced73b",
+    "/opt/toolchains/jdk/jmods/java.management.jmod": "9186aa71b4ef62450ef7d71eb3bf64db5d82f2e90b8a959f48188263ed5c3c1b",
+    "/opt/toolchains/jdk/jmods/java.management.rmi.jmod": "cd2dd5afe5c72afc58cb4295eba0eaabd77e9d3041be8b8c192688d191902410",
+    "/opt/toolchains/jdk/jmods/java.naming.jmod": "90a9f8e65ac916aeef1ccac144f08e8ea57423a40c99f09290d254baf7466f23",
+    "/opt/toolchains/jdk/jmods/java.net.http.jmod": "7ebfb75f2e8a4cc7278a56ee7d32bd73407cce0af13001fe979c53d7ea89b568",
+    "/opt/toolchains/jdk/jmods/java.prefs.jmod": "6fed4c15fcc45770f8fab1ea5807947228e0574bd01842d0b806078dfe79eeaf",
+    "/opt/toolchains/jdk/jmods/java.rmi.jmod": "512dfb910d186d139918428ead4379fcd9b9af528d26dce5bef19db68982c40c",
+    "/opt/toolchains/jdk/jmods/java.scripting.jmod": "5748d08db2504f2056d02b5ed77c80d19ba0155936b9623aaedfd1f930132539",
+    "/opt/toolchains/jdk/jmods/java.se.jmod": "be6d7e646cdaf4f038e057423a4f5d7f9704db7882a5a38bb1ed8787acab5675",
+    "/opt/toolchains/jdk/jmods/java.security.jgss.jmod": "e5a0633bbc2ebfd88fbbf9eb3412aef1ab85dcd3eb2425c1fe81765c42c2768d",
+    "/opt/toolchains/jdk/jmods/java.security.sasl.jmod": "939a01961fd4f5a88747c3e0f6af0b0c95cf24cbfefa740c71c7ec770d15c595",
+    "/opt/toolchains/jdk/jmods/java.smartcardio.jmod": "2b6f65c90cac6eed02a1d264fa336eea26556833e9e664c5fc2f922bf3243fa7",
+    "/opt/toolchains/jdk/jmods/java.sql.jmod": "8d91ae6f9383a9e96e739cdcd657222fe94260bea5c4a1ad1f620d73dc9f3177",
+    "/opt/toolchains/jdk/jmods/java.sql.rowset.jmod": "2def0d46b52541d0ff3d69be906cf52073e3e5859c852bf8ec4b28e1c7755b47",
+    "/opt/toolchains/jdk/jmods/java.transaction.xa.jmod": "fddcd0fe30d6e53549adfc23d6caf7f873190d98363a6b15a7b23ab639023bb2",
+    "/opt/toolchains/jdk/jmods/java.xml.crypto.jmod": "83a5594bdef666e9f573d4cba7dc1118e398dfbac6792bd1af47fa3c99aea886",
+    "/opt/toolchains/jdk/jmods/java.xml.jmod": "18c71ac4a8d9cb139d0c8bae68e44b8f5eaa8e5ba73ca6761a9cf94b6f3dd81b",
+    "/opt/toolchains/jdk/jmods/jdk.accessibility.jmod": "4302c9b6263e142bc163e37cd5625da54b9f713f15ad014d65bbb5c3f7e54ae8",
+    "/opt/toolchains/jdk/jmods/jdk.attach.jmod": "bf6d5cf17cf89466449a2be52d5b0f5d70e8e0b121461bacf30a668b65f205e7",
+    "/opt/toolchains/jdk/jmods/jdk.charsets.jmod": "36d1f16183537bd838598b93d7729198b803ea61085cd5d31359e106ed04d662",
+    "/opt/toolchains/jdk/jmods/jdk.compiler.jmod": "0f36579d3f0fa5eae6121c561d97b2ab5a1dd4f73b82634512155d1e03ca95c7",
+    "/opt/toolchains/jdk/jmods/jdk.crypto.cryptoki.jmod": "8032049a97378a1153f26f1ee6e62cb03c900d06b357e821380206d55d1b761c",
+    "/opt/toolchains/jdk/jmods/jdk.crypto.ec.jmod": "5963f1c057f9ba4c90f00f5f8458b76ac70f9da5c3d8d5714ef51d9cd61a777b",
+    "/opt/toolchains/jdk/jmods/jdk.dynalink.jmod": "9c08723197f989d40438fb83ea2510a9f63e94f81e88382925a08a8c088bccea",
+    "/opt/toolchains/jdk/jmods/jdk.editpad.jmod": "89d82db9d9a8508e506f2ac8561e14da8c90dbe2990e02bcc9d3fc57d54b3af3",
+    "/opt/toolchains/jdk/jmods/jdk.graal.compiler.jmod": "13e5706d3ef13a85cbb401c086b9c71af0785f1cede253faedfcc62e7f0a647a",
+    "/opt/toolchains/jdk/jmods/jdk.graal.compiler.management.jmod": "f73cf014e98869618ef8f63e4d9da096952994ee9e3dc8b4489261aa204aaa6f",
+    "/opt/toolchains/jdk/jmods/jdk.hotspot.agent.jmod": "df49762af3699558c700f57c498cbbbf322ae17e2d1d4a2c7e5eb9455487292a",
+    "/opt/toolchains/jdk/jmods/jdk.httpserver.jmod": "23ded12334c421aaad47cc96bff6bd11514e6e8190dd948b01135434e298fe4a",
+    "/opt/toolchains/jdk/jmods/jdk.incubator.vector.jmod": "242deb7761a528918bd5faa17ca5b0133c046fcdc46679a3551723eeb6739a5d",
+    "/opt/toolchains/jdk/jmods/jdk.internal.ed.jmod": "61ba51c887bfba31146d7c4a48c2a6019bcb49af12e5aeb0316de9763c47d975",
+    "/opt/toolchains/jdk/jmods/jdk.internal.jvmstat.jmod": "ad4b2dedd4ab397c5b3b67d2160cf20001b2c20bdab111c711a2e3c519b49282",
+    "/opt/toolchains/jdk/jmods/jdk.internal.le.jmod": "b4763d2fc60a7c4421efb7c3869a19223c3f8a9651a969ecd3455aa51aa7b877",
+    "/opt/toolchains/jdk/jmods/jdk.internal.md.jmod": "edab91b57b5b487054fb8c302c3bb2a9ce29e4db13a7a602e88cfea9d25d2db5",
+    "/opt/toolchains/jdk/jmods/jdk.internal.opt.jmod": "94317d08dcd237760c27530afa843c648e0702b01df2a480b817a41aff3f3d42",
+    "/opt/toolchains/jdk/jmods/jdk.internal.vm.ci.jmod": "dceb05f94a319dd2cf6eaf55cc5531f48030134b0b0f1969f8e2e13b8d4a8e97",
+    "/opt/toolchains/jdk/jmods/jdk.jartool.jmod": "27290258663ba5412c5aff4f321960d5d07d8bd37bd37b5c2bb9ebc3f2fd8d1b",
+    "/opt/toolchains/jdk/jmods/jdk.javadoc.jmod": "2215bc4bb850dd3e1f1bdea8fbcaa88613a2fbcbae8bb4b52d1b2ca392a5b14b",
+    "/opt/toolchains/jdk/jmods/jdk.jcmd.jmod": "7b3e953e7fd610f93d65a720aa9c8459156f8af9227e0807f0d05e6f6604e2ff",
+    "/opt/toolchains/jdk/jmods/jdk.jconsole.jmod": "dc75befef1f757751625a9ff511b706fd8e705dbb154615e7ec4781535d81628",
+    "/opt/toolchains/jdk/jmods/jdk.jdeps.jmod": "b71f7adb494f1aca44cf1bfdb4286f21608a9580980235453d31b3fb53b9a276",
+    "/opt/toolchains/jdk/jmods/jdk.jdi.jmod": "678e7f0233f698237109a056e0fcbca0be77cb91791d87d8c38b3c75604df7ff",
+    "/opt/toolchains/jdk/jmods/jdk.jdwp.agent.jmod": "da259be63bf08d4d793f8d12238d52ae4cbaef77ef782fa77847bf6a8aee5dcd",
+    "/opt/toolchains/jdk/jmods/jdk.jfr.jmod": "2bbb7b3f39e29a0ef8b4c50fab0962bfb9d76300d6ca206a7c0363c3381db18b",
+    "/opt/toolchains/jdk/jmods/jdk.jlink.jmod": "a8072d49841f3b401bf28eadf4cc1ec9ffe0257da1ec650fd61589a885c4f329",
+    "/opt/toolchains/jdk/jmods/jdk.jpackage.jmod": "942b0245d3fcc85a472cdd5e7cca9bbc0a8eecf273e5b652a833bd92c6ecd24c",
+    "/opt/toolchains/jdk/jmods/jdk.jshell.jmod": "e08390bf2f1b3bddc57234dc45b4d3d3f3afb2b827736b172f18a409e07c0997",
+    "/opt/toolchains/jdk/jmods/jdk.jsobject.jmod": "5d0cccb1fa25bc6de07b2a3ec720ec51e0b97d4118b9498d3fe77d4996de30ca",
+    "/opt/toolchains/jdk/jmods/jdk.jstatd.jmod": "739ee86602f706da3d0976799938df6e2db79f3e87a1226b0c028708002380f4",
+    "/opt/toolchains/jdk/jmods/jdk.localedata.jmod": "12cc288bcd33c5395cabc7f0ae536594cdd8900ea726189818d7959e189209b9",
+    "/opt/toolchains/jdk/jmods/jdk.management.agent.jmod": "5f3e3b1cf19d0599f19a023354679fef322f776df7aee1d5b2422a9d00c0d2eb",
+    "/opt/toolchains/jdk/jmods/jdk.management.jfr.jmod": "aadfb39fc7767f475fd1e14b3c27b2e6692996ef54cf5d43ffb5cc25159959f7",
+    "/opt/toolchains/jdk/jmods/jdk.management.jmod": "636db740f3acdec2f708c3fb8b6867eb8948d2585c81ba8f8ae3d1b1120a887f",
+    "/opt/toolchains/jdk/jmods/jdk.naming.dns.jmod": "2a35f08a225e18ba1f197a984fad558fed9d8e59a2545b9d1db75d667f61ba22",
+    "/opt/toolchains/jdk/jmods/jdk.naming.rmi.jmod": "c48180409ee3c77fbbf9520de2a0d366f7f8c526688290e85374719e382b505c",
+    "/opt/toolchains/jdk/jmods/jdk.net.jmod": "cf17d9ebd3d1c73ae34ef8dbe98615d328d9f6ad8dd8c423488e363afb2b9cd4",
+    "/opt/toolchains/jdk/jmods/jdk.nio.mapmode.jmod": "e0a2bdc0fc4f97848221b26ced35272525de458c38d756d9215b21e6f5deb695",
+    "/opt/toolchains/jdk/jmods/jdk.sctp.jmod": "fe60333033a121e14327ea5ef51454c45123c77f86c669b3f037451c21575d1a",
+    "/opt/toolchains/jdk/jmods/jdk.security.auth.jmod": "e36115d255abf41458e42da74458e6a82ca1bb850cfa69606234866bc992acd3",
+    "/opt/toolchains/jdk/jmods/jdk.security.jgss.jmod": "97a07d84f56932754173d682a26891a56c8a46ca4cf0c76fe4b440b62a8bc9b8",
+    "/opt/toolchains/jdk/jmods/jdk.unsupported.desktop.jmod": "73d5655f342a6060b083dec8643777163395c183aafe6a5cc47c45b82664588a",
+    "/opt/toolchains/jdk/jmods/jdk.unsupported.jmod": "86f5565118c4fc89aa424007cbcbcc74b09cefdcdefb193d6fa21c68954684a3",
+    "/opt/toolchains/jdk/jmods/jdk.xml.dom.jmod": "6c7469df7fb092e2ee59c77ebdc8606eaebe2a10380538cc62c11930c257d2e8",
+    "/opt/toolchains/jdk/jmods/jdk.zipfs.jmod": "72cfabfdfe1e57df3d2853a0f62443bd64c1ccf71f8ebcaaf620af04dca1f8b4",
+    "/opt/toolchains/jdk/legal/java.base/COPYRIGHT": "a99af1645efe381c7bab796bb401d78809cd5b711393545458bfee85062626d6",
+    "/opt/toolchains/jdk/legal/java.base/LICENSE": "4d156eecbf6ca462d8cf772552fff874b167f87def9566837fb8e4fb347f29a5",
+    "/opt/toolchains/jdk/legal/java.base/aes.md": "45c6d4da48325edfbff3dcf71c704e504c057904435ed23c6d57046d551eb69d",
+    "/opt/toolchains/jdk/legal/java.base/c-libutl.md": "bef40679922d6fdfb7e4ddb223ad6722300f6054ba737bbf6188d60fcec517f9",
+    "/opt/toolchains/jdk/legal/java.base/cldr.md": "472e341c36efc1136860ed7a6461a2af4a53ae95d55d1126726340f5ba62b06a",
+    "/opt/toolchains/jdk/legal/java.base/gcc.md": "589e34f142cdf7d1430daa573e61c2e3dd0330c9eb5a2c00d4a98b3a4450810b",
+    "/opt/toolchains/jdk/legal/java.base/icu.md": "be23ad20a8231d2241b37fcf401548febd8597de8373f89268882020cb7c8818",
+    "/opt/toolchains/jdk/legal/java.base/public_suffix.md": "861de1e4992a7d28f1de25c73cd50d26a94779ebd749c0643fecfa56442c3429",
+    "/opt/toolchains/jdk/legal/java.base/siphash.md": "5a792b5a74ad2a5f3d6a7ad8b7a841116e58a772c18bc6e392320a365b222c76",
+    "/opt/toolchains/jdk/legal/java.base/unicode.md": "5194d6760f2e7eccc07804196cc619f84e730fa9d10c0529b71416186f4d12dc",
+    "/opt/toolchains/jdk/legal/java.desktop/colorimaging.md": "04d61e3e8e71dd452ebe52008af5378d9f6640d14578aeb515dc5375973b0189",
+    "/opt/toolchains/jdk/legal/java.desktop/giflib.md": "206aab89ec75968e48a6a1ed6df7d8b9bfb7aea12cbe4c9345d93e5d97460a25",
+    "/opt/toolchains/jdk/legal/java.desktop/harfbuzz.md": "5ec7cba7f8e7fc3a089213140aab6fa1b3bd5bf8a91bf8bddb3b8d315fc5f7d0",
+    "/opt/toolchains/jdk/legal/java.desktop/jpeg.md": "c1dfb9719a71ad9f861f8728550542d681e25c8ef40e6393606e6e2a0c1d653a",
+    "/opt/toolchains/jdk/legal/java.desktop/lcms.md": "6d409e73a4ce3c25479b4fb01d05fe79c0458bcd1dccc07f72d3e211d64ac8ce",
+    "/opt/toolchains/jdk/legal/java.desktop/libpng.md": "f73afb394792f3aeecd959e89487603677a430e56b44eba596d8b572accfd540",
+    "/opt/toolchains/jdk/legal/java.desktop/mesa3d.md": "63f4e6f75caebbccb95d903fb43e46ac7111b3624d0a34f146b276d7d9e7b152",
+    "/opt/toolchains/jdk/legal/java.desktop/pipewire.md": "56a8fb1652c70ac204d13bb52ca4d678162e7d21a97d10209c2a633de8082de0",
+    "/opt/toolchains/jdk/legal/java.desktop/xwd.md": "1d4ffa93c87f35084b02a7aa90a21084b4019db4fe1003c2e5ce775b4a384f59",
+    "/opt/toolchains/jdk/legal/java.smartcardio/pcsclite.md": "3ad4c89f51e0c79170a6e5eaaae1429db25745dbe5a84fc61804caeec2fec54f",
+    "/opt/toolchains/jdk/legal/java.xml/bcel.md": "cd578186ad93de46cca29ec8ace2b11f9da751987f3f140e6095c528596cc8c1",
+    "/opt/toolchains/jdk/legal/java.xml/dom.md": "6686e8877667584a3a7c07344baadca1a03e29f677162d87c3c0811e990d1148",
+    "/opt/toolchains/jdk/legal/java.xml/jcup.md": "8d5dcfdf50455a3c34c753a98f21e953248af200415a9084e3f102cb6c43b8bf",
+    "/opt/toolchains/jdk/legal/java.xml/schema10part1.md": "b220f891e5bfa3aa4b2a4b34dfab53a291553c2ae0fd0b15a4cb1116d4e97770",
+    "/opt/toolchains/jdk/legal/java.xml/schema10part2.md": "2350e35e91866d5ee5bd7ee7c303b3e424bbca335d36c71452588aac494eaa3e",
+    "/opt/toolchains/jdk/legal/java.xml/xalan.md": "02bd013fc3f438dbb8fa41fa57888177e015efa6431d37fce6e794c6f353a6a1",
+    "/opt/toolchains/jdk/legal/java.xml/xerces.md": "4a6bf6b367193ee68681cb2d9fed30ffc5d62dd2d477bd62e0271707d71b3244",
+    "/opt/toolchains/jdk/legal/java.xml/xhtml10.md": "9a5cde47073ca80cf59127891420f4aed603eb65070738ad027bb19e76fb9319",
+    "/opt/toolchains/jdk/legal/java.xml/xhtml10schema.md": "7bc51d884aaae6ef27551ee78d404ba3116356790da3d06b665679eb2e1cc002",
+    "/opt/toolchains/jdk/legal/java.xml/xhtml11.md": "4f99a390896f0f55a0b78376de89bfd2ac845713de85e67e37f884b77e0c3122",
+    "/opt/toolchains/jdk/legal/java.xml/xhtml11schema.md": "8cd69b1392e286538008f4cb003f85caea3a375c619e697813d820b69857cf74",
+    "/opt/toolchains/jdk/legal/java.xml/xmlspec.md": "afec263bf5dc67697ee33734ee243f86a878161335ef6298273e4041673b0544",
+    "/opt/toolchains/jdk/legal/java.xml/xmlxsd.md": "498a5fec63509a8f3949983bb6878ac5c95aaf1d5e3679272d93314371aa0211",
+    "/opt/toolchains/jdk/legal/java.xml.crypto/santuario.md": "d08690d25f660f145c73365d260ed522cd0aace8a0e1396706551b7a1ae8c9a3",
+    "/opt/toolchains/jdk/legal/jdk.crypto.cryptoki/pkcs11cryptotoken.md": "1f36ff1342a581142c858f90064e20633d43529ac82adb85345bd902a14e18b2",
+    "/opt/toolchains/jdk/legal/jdk.crypto.cryptoki/pkcs11wrapper.md": "371974b1fca3744a3892c7ee1fcc593b8b4281fc218f4cafd2f709e9df5fd81d",
+    "/opt/toolchains/jdk/legal/jdk.dynalink/dynalink.md": "17312591cabee3ef6c34ed8897d92e4e361ba9cea41ec00dcd61a322a8fc2cdb",
+    "/opt/toolchains/jdk/legal/jdk.incubator.vector/sleef.md": "ee27da65f6a1025fe5a4dc190c3ec3301876e4c0b4b37a7dcf0d104091d83191",
+    "/opt/toolchains/jdk/legal/jdk.internal.le/jline.md": "a6fb63a226b77b03cbd7559cce6cdc3e1ea8563af960b1dce2330c8e1dce1abf",
+    "/opt/toolchains/jdk/legal/jdk.internal.md/commonmark.md": "23a6f08218b13b6dbe16410d11104d56d14861316dd3a064e1fbd5054b6f470c",
+    "/opt/toolchains/jdk/legal/jdk.internal.opt/jopt-simple.md": "99bc67f93cf57d6d20e6047731c93fbb267d70fbdd4115d119e0f85c6efe5c05",
+    "/opt/toolchains/jdk/legal/jdk.javadoc/dejavufonts.md": "bcec55913c89822a8292af4e97a5ad7a07aa920dbc49524439ff7c70638dd1e8",
+    "/opt/toolchains/jdk/legal/jdk.javadoc/highlightjs.md": "3e153ecf41179d31916d1e478e432541df8be58250624cab3a0e77c9b872e90d",
+    "/opt/toolchains/jdk/legal/jdk.javadoc/jquery.md": "b68f454c2bd58959c862d94bf0f16c3f78a2d537388ca060d354344db80ee695",
+    "/opt/toolchains/jdk/legal/jdk.javadoc/jqueryUI.md": "7854d2d568992ae25ff65867bd9021d655f70670142f0796b29a3b0621f19530",
+    "/opt/toolchains/jdk/legal/jdk.localedata/thaidict.md": "c326144a2351c9608fa708b5d7d3c5a3da03e82b66479b128e9db4969539824a",
+    "/opt/toolchains/jdk/lib/classlist": "42c4eec5c934bda7b1a5a9c67782250a4a52092d5eb36aac48d94acbe3b5a99e",
+    "/opt/toolchains/jdk/lib/ct.sym": "fb80800925ad4e7d6de62f23d59aac621ecf1834a3c901b7ff7db589f01b975e",
+    "/opt/toolchains/jdk/lib/jexec": "45599eaadca86050f90b691844583efda2d29ca2e1be675252450e7232e1bcc3",
+    "/opt/toolchains/jdk/lib/jfr/default.jfc": "26f2d7bf2f8473b3849f9480629eee695edf59fd667da838890a22919237718a",
+    "/opt/toolchains/jdk/lib/jfr/profile.jfc": "3e2c847608b1e7d182337f56bbf75b6a026ba4e9634b398bd92aec865e9ea8a7",
+    "/opt/toolchains/jdk/lib/jrt-fs.jar": "ef010ef19a1ccb200f63a439ae4822d01945765cd0c4030c0021a944dc768f82",
+    "/opt/toolchains/jdk/lib/jspawnhelper": "0332c9181d5eb03cebe4e977dec12aee6056305fe72105712a4ba32b6c8ab112",
+    "/opt/toolchains/jdk/lib/jvm.cfg": "aa9efb969444c1484e29adecab55a122458090616e766b2f1230ef05bc3867e0",
+    "/opt/toolchains/jdk/lib/libattach.so": "56f684abe99294ac7ed0649dd8e455a53b63f5fbcb564f1c76d92d69dc4ded18",
+    "/opt/toolchains/jdk/lib/libawt.so": "4bf93efad7d77794a0ed80a00bb4c3ca1129a21385da740059cf81226a7b49b4",
+    "/opt/toolchains/jdk/lib/libawt_headless.so": "6de873bc5baed0f30bec6d5031403951a08f6aeed113cb35b144647c5c56fcfc",
+    "/opt/toolchains/jdk/lib/libawt_xawt.so": "4523db3a507e446d1cb8aa06591e91e720c32ac480bb769a8e90ff66ac8448d5",
+    "/opt/toolchains/jdk/lib/libdt_socket.so": "40a15c8c8e0524987a6fb253e6208917b86e2982c7d20e034a05409f608dad84",
+    "/opt/toolchains/jdk/lib/libextnet.so": "25ae428b05b1e3edcc2ed3adfc3216be77ceb822f1bdea515be5b2bc4440963b",
+    "/opt/toolchains/jdk/lib/libfontmanager.so": "22f7ac8510f74cc412d4b2b21857b1c01bd4a04533478617082bd4fe4101bdaf",
+    "/opt/toolchains/jdk/lib/libinstrument.so": "c4870edeb0f9abdd79b060931e4eb13c3b3d7545ae977be85ce64594a8d43510",
+    "/opt/toolchains/jdk/lib/libj2gss.so": "87d385ad22c497be78a91591a121ea71cd205f029e9835691d198d9ea22a1335",
+    "/opt/toolchains/jdk/lib/libj2pcsc.so": "66024e60c0d23a1b1607f5d96c340fcd1609609ab3954d18ae3c27324d48ebdf",
+    "/opt/toolchains/jdk/lib/libj2pkcs11.so": "25ad8c983cc00855e9a5dcce3eccbd957ed5b6e2a0e0619ba4c508dd0ba76059",
+    "/opt/toolchains/jdk/lib/libjaas.so": "16bf1dc6d08a7568bf9b515ad31c62ea4ed72c52bece74a5bde5439f2bb715c8",
+    "/opt/toolchains/jdk/lib/libjava.so": "90110073846cab54b3488fb74ead6d10bd62cddca7e909b58e049847054ce04c",
+    "/opt/toolchains/jdk/lib/libjavajpeg.so": "9a49a348f505176c8772402beb010b41495b796e679538687cfd776754189077",
+    "/opt/toolchains/jdk/lib/libjawt.so": "9bb5206789e7c7a1de94b23e80f5488838cde9bff08179481de34c63b2c6e281",
+    "/opt/toolchains/jdk/lib/libjdwp.so": "3a02012afe062c38cfe077a73ac9e67e1702b3905ab1c825b8496b658f4920e1",
+    "/opt/toolchains/jdk/lib/libjimage.so": "bb8e4882dad3f76199f735dee401c2250d089cd676b88dc919d20e59676e2fd6",
+    "/opt/toolchains/jdk/lib/libjli.so": "65e2b7494427321e18b0a6b1b01ff822421cc88e1ed5ff907cc8801aeab3f8c2",
+    "/opt/toolchains/jdk/lib/libjsig.so": "7d121223ef196d53c188822beaf286b7c7582c27859afc40c74adc4d9ae15457",
+    "/opt/toolchains/jdk/lib/libjsound.so": "5f6c23d2d1ac730218a62ec1fa0527c3bae748a4de6af3260ff6f31e88ce57dc",
+    "/opt/toolchains/jdk/lib/liblcms.so": "43503ad9e5543d9d7f4992e80120565163fc5169dadcb9fd7e62aaf79243ff60",
+    "/opt/toolchains/jdk/lib/libmanagement.so": "f677bb0539d3c9c29e5b6e6d7c26f2f35064199762a09166f16028b5f88bcb90",
+    "/opt/toolchains/jdk/lib/libmanagement_agent.so": "3ea298d6d3e90611c160cb8c96696a563626d6cccd15357f9cfa322e1ed70938",
+    "/opt/toolchains/jdk/lib/libmanagement_ext.so": "591faa49fb8b31308726151aa9b0e776a0a7a6cbfa39597465bfb6ed3e67c04a",
+    "/opt/toolchains/jdk/lib/libmlib_image.so": "95a7dee3bad4e3c5f91bd710ecf9b09835c5423cc3a3f7ae50cb69f4a61b0a8a",
+    "/opt/toolchains/jdk/lib/libnet.so": "303cb04b48a36407e06446e376735c948396b0aafb5608b59252846fabae6510",
+    "/opt/toolchains/jdk/lib/libnio.so": "0e3b16aa03ac19377c6bff9e0de87e1b231ac00e6dc9d3edbff0c032b10e3680",
+    "/opt/toolchains/jdk/lib/libprefs.so": "eaae911df6cf79be081a97c6d05712a8ab11983488dc94a5a665e8656f32f4d9",
+    "/opt/toolchains/jdk/lib/librmi.so": "e775232ccd88298f58bf4eed433caf44a180187f1cd18787da8164db1f9be12f",
+    "/opt/toolchains/jdk/lib/libsaproc.so": "e87c1e63a4e526a6f4ec2ab30727578295ea51050625a1db1d64fb6367b04eb9",
+    "/opt/toolchains/jdk/lib/libsctp.so": "c8236af8432a64e9594f6844e31b6c69337446439e42896c627469cfc19a1349",
+    "/opt/toolchains/jdk/lib/libsleef.so": "51814dbd87b10d19cf24ce6b04656efb287c07322cfed2ff16e0278ae3477a33",
+    "/opt/toolchains/jdk/lib/libsplashscreen.so": "8dec15e74682f3f724dedebbec41a94399ecaaefc69a07f66733885d76184dfd",
+    "/opt/toolchains/jdk/lib/libsyslookup.so": "2ed343f5caf22a2c1af6c6caf3757a7ec0e29d933b7b7707ec88adaba28af577",
+    "/opt/toolchains/jdk/lib/libverify.so": "e5458dfb05a1c235b9fec74ceb55235b34d19804ac7fcf64d1559314d591cb1e",
+    "/opt/toolchains/jdk/lib/libzip.so": "7286dca0992943df869291b32cb8857b8b801bb2dc569384a83acfdd6e319457",
+    "/opt/toolchains/jdk/lib/modules": "4c7ff1160b3095782b7b39e48fa4e7651b9ef2755d1b781e473249dd11e76c54",
+    "/opt/toolchains/jdk/lib/psfont.properties.ja": "0c790de696536165913685785ea8cbe1ac64acf09e2c8d92d802083a6da09393",
+    "/opt/toolchains/jdk/lib/psfontj2d.properties": "df8fd14f8930f93f174fa6f08f4d1d0e9aa3a60d17d4c0800c8feda4d4550ced",
+    "/opt/toolchains/jdk/lib/security/blocked.certs": "2596bb6dda83c66d96c5a252d7b2ae1f24cc1ae3f1890223b4f3591a8d52bf10",
+    "/opt/toolchains/jdk/lib/security/cacerts": "c4ea628ed2497ee7973dc642c362d233e50a6f9d45574bb5a2c619628721d534",
+    "/opt/toolchains/jdk/lib/security/public_suffix_list.dat": "16b42002aa6f83a7763c4cdbd399ecf738460377d447e362884495545afd60a3",
+    "/opt/toolchains/jdk/lib/server/classes.jsa": "c7aaf89c83be666985701493c0b2a319af1f23a4b38f9636f579bd8cb943c3d9",
+    "/opt/toolchains/jdk/lib/server/classes_coh.jsa": "7ed90e9d820a76df6d5e3d6d51765381c30ddcb922f1ec1f750e00e57a611a03",
+    "/opt/toolchains/jdk/lib/server/classes_nocoops.jsa": "bf3c0a90d66cb466b21fac94c6fedebbed845d2797df1ee4f81b5620bc34c70b",
+    "/opt/toolchains/jdk/lib/server/classes_nocoops_coh.jsa": "733f52a0cff0fe248352b4f4ff3fa08f4dd2f6ee838662d36e2d86412922392c",
+    "/opt/toolchains/jdk/lib/server/libjsig.so": "7d121223ef196d53c188822beaf286b7c7582c27859afc40c74adc4d9ae15457",
+    "/opt/toolchains/jdk/lib/server/libjvm.so": "c848987c35e77eed152700b6fc0a019fc2746387b54c71ec0dbe9e3b4692a7df",
+    "/opt/toolchains/jdk/lib/src.zip": "ffc8bd49baa2773284797b03ad56334443cc5ae6e34454fc6114985374169951",
+    "/opt/toolchains/jdk/lib/tzdb.dat": "a02e3a23d67255782b11ab81070902235ab564080f0f65ffe2a989cdaa86fe89",
+    "/opt/toolchains/jdk/man/man1/jar.1": "4b83f67cadb8b822f4db2445a7a2b70dbebbeebb258110efb702b32ee09269cd",
+    "/opt/toolchains/jdk/man/man1/jarsigner.1": "5b1fcb49ef32e651ecb72ba8f1be122abae608785d00bb2931b7bb8d46443db8",
+    "/opt/toolchains/jdk/man/man1/java.1": "1ee132c926fc64c6264aa214a7ca39fb2d902f61276f7f2dcea0c4f35ba58589",
+    "/opt/toolchains/jdk/man/man1/javac.1": "16b6240cafd3e745b69ee9d756eb3dd15f96c0a9d7d31dc8baae85da0a3d0a86",
+    "/opt/toolchains/jdk/man/man1/javadoc.1": "9a4b05579009115f08602215259d75806a48bf69a678640de5d1bf7931e3b48c",
+    "/opt/toolchains/jdk/man/man1/javap.1": "baa55855343471a645345933250a6bb8c2644f763e6d4efc8790cc5b10e414ef",
+    "/opt/toolchains/jdk/man/man1/jcmd.1": "41af635b4a7eb24637ffc1a2d0c1e8555d46903ace5e3de9474aaab88955e1dd",
+    "/opt/toolchains/jdk/man/man1/jconsole.1": "f493eef61eeb8847df90c05316fd6b55bf35317585d446ee3428ad1a8de1f729",
+    "/opt/toolchains/jdk/man/man1/jdb.1": "11c80a59f9b0ca2c6674dfc88fc6d5e72270cd2c01477f2d0040521853277643",
+    "/opt/toolchains/jdk/man/man1/jdeprscan.1": "2445627a1a61e105f3798d5067fb4a56630c6a6e26ee7fb7ec697e338350ac7a",
+    "/opt/toolchains/jdk/man/man1/jdeps.1": "45006ea679d8660bbb6bdc071e7ede64d890353ca0bd84f820da585c0e6ac2d1",
+    "/opt/toolchains/jdk/man/man1/jfr.1": "5331f0c31cca33d680407e370fa09d3906258664a40ff85aff318c3f7ee7a2dc",
+    "/opt/toolchains/jdk/man/man1/jhsdb.1": "1379876ae1e4a3db70d0572f3dcbbad05e4954642d614a7192acd04a1a621a9a",
+    "/opt/toolchains/jdk/man/man1/jinfo.1": "6f11bd69fa19c73091dd2aecc2594eeb0f5c96b54d076352fe40d0d00fce7529",
+    "/opt/toolchains/jdk/man/man1/jlink.1": "5c96f8bdbb17013edb97150ae51fa1d2df9e5d009e6444e9b6ebd8f60b2b4012",
+    "/opt/toolchains/jdk/man/man1/jmap.1": "026ed4eb26554616450a337999dbd6c156abdb408a550b73105acd31a2d7d94c",
+    "/opt/toolchains/jdk/man/man1/jmod.1": "668cc04b6ae3fa816548f62d9c87ae2cdc775fa3439b7892ae9784124758c577",
+    "/opt/toolchains/jdk/man/man1/jnativescan.1": "9a958657299571238e3a5948f5a4c662aaeab017d9d680073da00963cb6c7c82",
+    "/opt/toolchains/jdk/man/man1/jpackage.1": "d178fc2a49ea89f49db4027634059c0403784b7f3d62280c55d2c96e4f2d63a0",
+    "/opt/toolchains/jdk/man/man1/jps.1": "c15b3eb4e8eed52c200c549e0abb9d7d05f841c016836723016543518925bcba",
+    "/opt/toolchains/jdk/man/man1/jrunscript.1": "a03a1ea8757e2e38fbd699296a0e808f490ace4d2f5d07265b844995b31b9e35",
+    "/opt/toolchains/jdk/man/man1/jshell.1": "0e6f3a91b37f49c4d7c6ee868e7199f221cec9c0b0ed279f7633500c177c6ac4",
+    "/opt/toolchains/jdk/man/man1/jstack.1": "def10d7544fde76708d5b83e91e1429cb32df236e4ad3bc9e86ed0e40c274f28",
+    "/opt/toolchains/jdk/man/man1/jstat.1": "8396b0bf6cc4c35331230c0b8fa11d76946ffe76f6df83551dab458598197b0f",
+    "/opt/toolchains/jdk/man/man1/jstatd.1": "3b65143a51e69a86d9a7c1a9510f76ddd17ec23fef498c43a4caf9dadae21b94",
+    "/opt/toolchains/jdk/man/man1/jwebserver.1": "ff715b07b5937083acbd70a14704453a08ce327bdacca48e6bca2d76a5cc71aa",
+    "/opt/toolchains/jdk/man/man1/keytool.1": "b5b0e5fbcc5c9f2375f69350da8dc9fb43c78414f96c9e3698f3ac8d85c8c3b7",
+    "/opt/toolchains/jdk/man/man1/rmiregistry.1": "4f07dcaca50876f03aae6549ddf18dd00e89759555e0d2c4294c2a659e97873d",
+    "/opt/toolchains/jdk/man/man1/serialver.1": "24447e99b8c2003ab0ab5ee20244f9378486ef3ed3d7918b0ed2549a57d06f0a",
+    "/opt/toolchains/jdk/release": "926692f2b04c8f1da0cf68d86eeec1f50db911447562564731a22a8626362466",
+    "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client.class": "97b1d4463f6c2a01212e1466a3a949087e9824715a250912ab60bf5114a335b7",
+    "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client$Config.class": "48afa520232011e563db74d476ddefe1e7eba8688e2dc11e0797b84a7214bab8",
+    "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes/CompatibilityGuardClient.class": "5597d3f8d1a3f527639d5cafc289a5ea40bee73214ad95436cf7e00b475cab7c",
+    "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes/CompatibilityGuardClientTest.class": "3b4d6e23066be16d4e7473465aa4190985669056abe6176cc1e217eac1838dab",
+    "/workspace/artifacts/compatibility-2026-12-17/formal-n30/classes/Phase3Client$Json.class": "a8c25f484b6c9e1a961503524f327a5c008996048439fe9eb55ac31a14cc48ee"
+  },
+  "admission": {
+    "baseline": {
+      "admitted": true,
+      "observed_group_ids": [
+        29,
+        4588
+      ],
+      "required_group_ids": [
+        4588,
+        29
+      ]
+    },
+    "guarded": {
+      "admitted": true,
+      "observed_group_ids": [
+        29,
+        4588
+      ],
+      "required_group_ids": [
+        4588,
+        29
+      ]
+    }
+  },
+  "scope": "New Java allowlist wrapper; hybrid or classical authorized before each positive operation",
+  "timing": "Paired end-to-end process time; includes JVM startup and wrapper entrypoint effects"
+}

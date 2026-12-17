@@ -7,9 +7,12 @@ in `docs/RESULTS.md` from three hash-pinned committed aggregates. Six regression
 tests and independent count review pass; original golden hashes remain identical.
 The former index is retained; historical study reports are untouched. See
 [scope and commands](results-generation-2026-12-17/README.md).
-The approved-fallback study awaits the user's policy choice; the recommendation
-is a separate explicitly preauthorized hybrid-or-classical compatibility lane.
-No compatibility policy or guard behavior has been changed. Paper work stays held.
+The user approved a separate preauthorized hybrid-or-classical compatibility lane.
+Its optional Java guard, independent refusal monitor and source-bound paired
+driver pass 18 focused tests and 405 pinned regression tests. The original golden
+gate remains identical. Formal N=30 acquisition is being sealed separately;
+see [the protocol and current status](compatibility-2026-12-17/README.md).
+Existing clients and historical policy behavior are unchanged. Paper work stays held.
 
 ## Java diagnostic continuation — 17 December 2026
 
