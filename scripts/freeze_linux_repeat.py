@@ -17,7 +17,7 @@ LINUX_CONDITIONS = (
 )
 
 
-def require_runtime():
+def require_runtime() -> None:
     if (
         platform.system() != "Linux"
         or platform.machine() not in ("aarch64", "arm64")
@@ -26,7 +26,7 @@ def require_runtime():
         raise RuntimeError("pinned Linux ARM64 Docker runtime required")
 
 
-def prepare(registry, capabilities, manifest):
+def prepare(registry: Path, capabilities: Path, manifest: Path) -> str:
     require_runtime()
     destination = Path(manifest).absolute()
     if not destination.resolve().is_relative_to(ROOT.resolve()):
@@ -45,7 +45,7 @@ def prepare(registry, capabilities, manifest):
     return canonical_hash(frozen)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--capability-record", type=Path, required=True)
