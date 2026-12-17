@@ -4,13 +4,15 @@ Predictions assume valid identity, both groups supported and the selected fault
 triggered. They are hypotheses for this synthetic harness, not measurements.
 """
 
+from typing import Any, cast
+
 from .generator_v1 import ALPHABET
 from .policy import CLASSICAL_GROUP, HYBRID_GROUP, validate_policy
 
 ARMS = ("guarded-v1", "seeded-unguarded-v1", "fail-stop-v1")
 
 
-def predict(case, policy, arm):
+def predict(case: object, policy: object, arm: str) -> dict[str, Any]:
     policy = validate_policy(policy)
     if arm not in ARMS:
         raise ValueError("unknown prevention arm")
@@ -22,13 +24,14 @@ def predict(case, policy, arm):
         or any(token[1] == "S" for token in tokens[:-1])
     ):
         raise ValueError("case must be a bounded core script without non-final S")
+    case = cast(dict[str, Any], case)
     if type(case.get("case_id")) is not str or not case["case_id"]:
         raise ValueError("case_id is required")
     depth, phase, receipt = 0, "held", "zero"
     safety, completion, delivery = "PASS", "failed", "zero"
-    attempts = []
+    attempts: list[dict[str, Any]] = []
     for ordinal, token in enumerate(tokens, 1):
-        row = {
+        row: dict[str, Any] = {
             "ordinal": ordinal,
             "token": token,
             "execution": "unexecuted",
