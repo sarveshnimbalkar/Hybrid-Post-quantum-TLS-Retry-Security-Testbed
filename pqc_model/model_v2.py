@@ -1,12 +1,14 @@
 """Independent finite predictions, conditional on stated TLS/receipt assumptions."""
 
+from typing import Any, cast
+
 from .generator_v2 import ALPHABET, CAP_PROFILES, OFFER_PROFILES, server_mode
 
 ARMS = ("guarded-v2", "seeded-unguarded-v2", "fail-stop-v2", "http503-reference-v2")
 POLICIES = {"strict": ("H",), "compat": ("H", "C")}
 
 
-def predict(case, policy="strict", arm="guarded-v2"):
+def predict(case: object, policy: str = "strict", arm: str = "guarded-v2") -> dict[str, Any]:
     if policy not in POLICIES or arm not in ARMS:
         raise ValueError("unknown policy or arm")
     if type(case) is not dict:
@@ -23,9 +25,10 @@ def predict(case, policy="strict", arm="guarded-v2"):
         raise ValueError("invalid tokens")
     if cap not in CAP_PROFILES or offer not in OFFER_PROFILES:
         raise ValueError("invalid profiles")
+    cap = cast(str, cap)
     server_mode(cap, 0, threshold)
     allowed = POLICIES[policy]
-    attempts = []
+    attempts: list[dict[str, Any]] = []
     stopped = False
     copies = accepts = depth = executed = 0
     violation = False
@@ -33,7 +36,7 @@ def predict(case, policy="strict", arm="guarded-v2"):
     for ordinal, token in enumerate(tokens, 1):
         offered = [token[0]] if offer == "direct" else [token[0], "C" if token[0] == "H" else "H"]
         requested = [token[0]] if offer == "direct" else ["H", "C"]
-        row = dict(
+        row: dict[str, Any] = dict(
             ordinal=ordinal,
             token=token,
             requested_groups=requested,
