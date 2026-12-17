@@ -11,7 +11,9 @@ import hashlib
 import json
 import platform
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any, TypedDict, cast
 
 from pqc_model.evaluate_v3 import CASES, registry, source_fingerprints, write_json
 from pqc_model.execution_v3 import validate_execution
@@ -21,7 +23,23 @@ CASE_IDS = ("success", "reset", "drop", "http503")
 PROFILES = ("default", "retry")
 
 
-def plan(repeats):
+class DiagnosticTask(TypedDict):
+    repeat: int
+    case_id: str
+    profile: str
+    trace: bool
+
+
+class InvocationSummary(TypedDict):
+    process_error: str | None
+    returncode: int | None
+    elapsed_seconds: float
+    java_report_state: str
+    java_report: dict[str, Any] | None
+    stderr_bytes: int
+
+
+def plan(repeats: int) -> list[DiagnosticTask]:
     """Balanced exploratory schedule; alternate trace order between repeats."""
     if type(repeats) is not int or not 1 <= repeats <= 30:
         raise ValueError("repeats must be an integer from 1 to 30")
@@ -34,14 +52,14 @@ def plan(repeats):
     ]
 
 
-def client_for(client, trace):
+def client_for(client: dict[str, Any], trace: bool) -> dict[str, Any]:
     proposed = copy.deepcopy(client)
     if trace:
         proposed["command"].insert(1, "-Djavax.net.debug=ssl:handshake")
     return proposed
 
 
-def invocation_summary(invocation):
+def invocation_summary(invocation: Mapping[str, Any]) -> InvocationSummary:
     try:
         report = json.loads(invocation["stdout"])
     except (ValueError, TypeError):
@@ -52,18 +70,20 @@ def invocation_summary(invocation):
         returncode=invocation["returncode"],
         elapsed_seconds=(invocation["finished_ns"] - invocation["started_ns"]) / 1e9,
         java_report_state="object_observed" if valid else "invalid_or_missing",
-        java_report=report if valid else None,
+        java_report=cast(dict[str, Any], report) if valid else None,
         stderr_bytes=len(invocation["stderr"].encode("utf-8")),
     )
 
 
-def measure(index, task, client, output):
+def measure(
+    index: int, task: DiagnosticTask, client: dict[str, Any], output: Path
+) -> dict[str, Any]:
     target = output / "runs" / f"{index:04d}"
     for folder in ("started", "rows"):
         (output / folder).mkdir(exist_ok=True)
     write_json(output / "started" / f"{index:04d}.json", task)
     case = next(case for case in CASES if case["case_id"] == task["case_id"])
-    row = dict(task, output=target.relative_to(output).as_posix())
+    row: dict[str, Any] = dict(task, output=target.relative_to(output).as_posix())
     try:
         result = run_case(case, client_for(client, task["trace"]), target)
         row.update(
@@ -80,14 +100,14 @@ def measure(index, task, client, output):
     return row
 
 
-def fingerprints(clients, registry_path):
-    values = source_fingerprints(clients)
+def fingerprints(clients: list[dict[str, Any]], registry_path: Path) -> dict[str, str]:
+    values: dict[str, str] = source_fingerprints(clients)
     for path in (Path(__file__), registry_path):
         values[str(path.resolve())] = hashlib.sha256(path.read_bytes()).hexdigest()
     return values
 
 
-def run(registry_path, output, repeats):
+def run(registry_path: Path, output: Path, repeats: int) -> dict[str, Any]:
     tasks = plan(repeats)
     # Operator-owned, stable parent directories are required, as in the runner.
     output.mkdir(parents=True, exist_ok=False)
@@ -135,7 +155,7 @@ def run(registry_path, output, repeats):
     return summary
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
