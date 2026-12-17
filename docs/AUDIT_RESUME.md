@@ -1,5 +1,15 @@
 # Paused audit checkpoint
 
+## Java diagnostic continuation — 17 December 2026
+
+Optional `scripts.diagnose_java` now separates process timeouts from Java attempt
+errors and compares ordinary/JSSE-traced invocations without model changes.
+Six unit tests and 364 pinned core tests pass. A fresh 16-run Linux smoke has no
+execution/process/invalid-scenario errors; the full original golden gate passes.
+See [diagnostic scope and Windows instructions](java-diagnostics-2026-12-17/README.md).
+Windows root cause and approved-fallback/guard-cost measurements remain open.
+Paper writing and all behavioral proposals remain on hold.
+
 ## Latest technical continuation — 17 December 2026
 
 The full Linux ARM64 N=30-per-cell repeat is complete: 1,980 tasks, zero execution,
