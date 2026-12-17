@@ -1,0 +1,932 @@
+{
+  "version": "1",
+  "pip_version": "24.0",
+  "install": [
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/93/f7/d00d9b4a0313a6be3a3e0818e6375e15da6d7076f4ae47d1324e7ca986a1/radon-6.0.1-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=632cc032364a6f8bb1010a2f6a12d0f14bc7e5ede76585ef29dc0cecf4cd8859",
+          "hashes": {
+            "sha256": "632cc032364a6f8bb1010a2f6a12d0f14bc7e5ede76585ef29dc0cecf4cd8859"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "radon",
+        "version": "6.0.1",
+        "platform": [
+          "any"
+        ],
+        "summary": "Code Metrics in Python",
+        "description": "Radon\n=====\n\n.. image:: https://img.shields.io/codacy/grade/623b84f5f6e6708c486f371e10da3610.svg?style=for-the-badge\n   :alt: Codacy badge\n   :target: https://www.codacy.com/app/rubik/radon/dashboard\n\n.. image:: https://img.shields.io/travis/rubik/radon/master.svg?style=for-the-badge\n    :alt: Travis-CI badge\n    :target: https://travis-ci.org/rubik/radon\n\n.. image:: https://img.shields.io/coveralls/rubik/radon/master.svg?style=for-the-badge\n    :alt: Coveralls badge\n    :target: https://coveralls.io/r/rubik/radon?branch=master\n\n.. image:: https://img.shields.io/pypi/v/radon.svg?style=for-the-badge\n    :alt: PyPI latest version badge\n    :target: https://pypi.python.org/pypi/radon\n\n.. image:: https://img.shields.io/pypi/l/radon.svg?style=for-the-badge\n    :alt: Radon license\n    :target: https://pypi.python.org/pypi/radon\n\n\n----\n\nRadon is a Python tool that computes various metrics from the source code.\nRadon can compute:\n\n* **McCabe's complexity**, i.e. cyclomatic complexity\n* **raw** metrics (these include SLOC, comment lines, blank lines, &c.)\n* **Halstead** metrics (all of them)\n* **Maintainability Index** (the one used in Visual Studio)\n\nRequirements\n------------\n\nRadon will run from **Python 2.7** to **Python 3.8** (except Python versions\nfrom 3.0 to 3.3) with a single code base and without the need of tools like\n2to3 or six. It can also run on **PyPy** without any problems (currently PyPy\n3.5 v7.3.1 is used in tests).\n\nRadon depends on as few packages as possible. Currently only `mando` is\nstrictly required (for the CLI interface). `colorama` is also listed as a\ndependency but if Radon cannot import it, the output simply will not be\ncolored.\n\n**Note**:\n**Python 2.6** was supported until version 1.5.0. Starting from version 2.0, it\nis not supported anymore.\n\nInstallation\n------------\n\nWith Pip:\n\n.. code-block:: sh\n\n    $ pip install radon\n\nIf you want to configure Radon from `pyproject.toml` and you run Python <3.11,\nyou'll need the extra `toml` dependency:\n\n.. code-block:: sh\n\n   $ pip install radon[toml]\n\nOr download the source and run the setup file:\n\n.. code-block:: sh\n\n    $ python setup.py install\n\nUsage\n-----\n\nRadon can be used either from the command line or programmatically.\nDocumentation is at https://radon.readthedocs.org/.\n\nCyclomatic Complexity Example\n-----------------------------\n\nQuick example:\n\n.. code-block:: sh\n\n    $ radon cc sympy/solvers/solvers.py -a -nc\n    sympy/solvers/solvers.py\n        F 346:0 solve - F\n        F 1093:0 _solve - F\n        F 1434:0 _solve_system - F\n        F 2647:0 unrad - F\n        F 110:0 checksol - F\n        F 2238:0 _tsolve - F\n        F 2482:0 _invert - F\n        F 1862:0 solve_linear_system - E\n        F 1781:0 minsolve_linear_system - D\n        F 1636:0 solve_linear - D\n        F 2382:0 nsolve - C\n\n    11 blocks (classes, functions, methods) analyzed.\n    Average complexity: F (61.0)\n\nExplanation:\n\n* ``cc`` is the radon command to compute Cyclomatic Complexity\n* ``-a`` tells radon to calculate the average complexity at the end. Note that\n  the average is computed among the *shown* blocks. If you want the total\n  average, among all the blocks, regardless of what is being shown, you should\n  use ``--total-average``.\n* ``-nc`` tells radon to print only results with a complexity rank of C or\n  worse. Other examples: ``-na`` (from A to F), or ``-nd`` (from D to F).\n* The letter *in front of* the line numbers represents the type of the block\n  (**F** means function, **M** method and **C** class).\n\nActually it's even better: it's got colors!\n\n.. image:: https://cloud.githubusercontent.com/assets/238549/3707477/5793aeaa-1435-11e4-98fb-00e0bd8137f5.png\n    :alt: A screen of Radon's cc command\n\n\n**Note about file encoding**\n\nOn some systems, such as Windows, the default encoding is not UTF-8. If you are\nusing Unicode characters in your Python file and want to analyze it with Radon,\nyou'll have to set the `RADONFILESENCODING` environment variable to `UTF-8`.\n\n\nOn a Continuous Integration server\n----------------------------------\n\nIf you are looking to use `radon` on a CI server you may be better off with\n`xenon <https://github.com/rubik/xenon>`_. Although still experimental, it will\nfail (that means exiting with a non-zero exit code) when various thresholds are\nsurpassed. `radon` is more of a reporting tool, while `xenon` is a monitoring\none.\n\nIf you are looking for more complete solutions, read the following sections.\n\nCodacy\n++++++++++++\n\n`Codacy <https://www.codacy.com/>`_ uses Radon `by default <https://support.codacy.com/hc/en-us/articles/213632009-Engines#other-tools>`_ to calculate metrics from the source code.\n\nCode Climate\n++++++++++++\n\nRadon is available as a `Code Climate Engine <https://docs.codeclimate.com/docs/list-of-engines>`_.\nTo understand how to add Radon's checks to your Code Climate Platform, head\nover to their documentation:\nhttps://docs.codeclimate.com/v1.0/docs/radon\n\ncoala Analyzer\n++++++++++++++\n\nRadon is also supported in `coala <http://coala.io/>`_. To add Radon's\nchecks to coala, simply add the ``RadonBear`` to one of the sections in\nyour ``.coafile``.\n\nCodeFactor\n++++++++++++\n\n`CodeFactor <https://www.codefactor.io/>`_ uses Radon `out-of-the-box <https://support.codefactor.io/i24-analysis-tools-open-source>`_ to calculate Cyclomatic Complexity.\n\nUsage with Jupyter Notebooks\n----------------------------\n\nRadon can be used with ``.ipynb`` files to inspect code metrics for Python cells. Any ``%`` macros will be ignored in the metrics.\n\n.. note::\n\n   Jupyter Notebook support requires the optional ``nbformat`` package. To install, run ``pip install nbformat``.\n\nTo enable scanning of Jupyter notebooks, add the ``--include-ipynb`` flag.\n\nTo enable reporting of individual cells, add the ``--ipynb-cells`` flag.\n\nQuick example:\n\n.. code-block:: sh\n\n    $ radon raw --include-ipynb --ipynb-cells .\n    example.ipynb\n        LOC: 63\n        LLOC: 37\n        SLOC: 37\n        Comments: 3\n        Single comments: 2\n        Multi: 10\n        Blank: 14\n        - Comment Stats\n            (C % L): 5%\n            (C % S): 8%\n            (C + M % L): 21%\n    example.ipynb:[0]\n        LOC: 0\n        LLOC: 0\n        SLOC: 0\n        Comments: 0\n        Single comments: 0\n        Multi: 0\n        Blank: 0\n        - Comment Stats\n            (C % L): 0%\n            (C % S): 0%\n            (C + M % L): 0%\n    example.ipynb:[1]\n        LOC: 2\n        LLOC: 2\n        SLOC: 2\n        Comments: 0\n        Single comments: 0\n        Multi: 0\n        Blank: 0\n        - Comment Stats\n            (C % L): 0%\n            (C % S): 0%\n            (C + M % L): 0%\n\n\n\nLinks\n-----\n\n* Documentation: https://radon.readthedocs.org\n* PyPI: http://pypi.python.org/pypi/radon\n* Issue Tracker: https://github.com/rubik/radon/issues\n",
+        "keywords": [
+          "static",
+          "analysis",
+          "code",
+          "complexity",
+          "metrics"
+        ],
+        "home_page": "https://radon.readthedocs.org/",
+        "download_url": "https://pypi.python.org/radon/",
+        "author": "Michele Lacchia",
+        "author_email": "michelelacchia@gmail.com",
+        "license": "MIT",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: MIT License",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 2",
+          "Programming Language :: Python :: 2.7",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.6",
+          "Programming Language :: Python :: 3.7",
+          "Programming Language :: Python :: 3.8",
+          "Programming Language :: Python :: 3.9",
+          "Topic :: Software Development",
+          "Topic :: Software Development :: Libraries :: Python Modules",
+          "Topic :: Software Development :: Quality Assurance",
+          "Topic :: Utilities"
+        ],
+        "requires_dist": [
+          "mando (<0.8,>=0.6)",
+          "colorama (==0.4.1) ; python_version <= \"3.4\"",
+          "colorama (>=0.4.1) ; python_version > \"3.4\"",
+          "tomli (>=2.0.1) ; extra == 'toml'"
+        ],
+        "project_url": [
+          "Source, https://github.com/rubik/radon"
+        ],
+        "provides_extra": [
+          "toml"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/a0/56/0cc15b8ff2613c1d5c3dc1f3f576ede1c43868c1bc2e5ccaa2d4bcd7974d/vulture-2.14-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=d9a90dba89607489548a49d557f8bac8112bd25d3cbc8aeef23e860811bd5ed9",
+          "hashes": {
+            "sha256": "d9a90dba89607489548a49d557f8bac8112bd25d3cbc8aeef23e860811bd5ed9"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "vulture",
+        "version": "2.14",
+        "platform": [
+          "UNKNOWN"
+        ],
+        "summary": "Find dead code",
+        "description": "# Vulture - Find dead code\n\n[![PyPI Version](https://img.shields.io/pypi/v/vulture.svg)](https://pypi.python.org/pypi/vulture)\n[![Conda Version](https://img.shields.io/conda/vn/conda-forge/vulture.svg)](https://anaconda.org/conda-forge/vulture)\n![CI:Test](https://github.com/jendrikseipp/vulture/workflows/CI/badge.svg)\n[![Codecov Badge](https://codecov.io/gh/jendrikseipp/vulture/branch/main/graphs/badge.svg)](https://codecov.io/gh/jendrikseipp/vulture?branch=main)\n\nVulture finds unused code in Python programs. This is useful for\ncleaning up and finding errors in large code bases. If you run Vulture\non both your library and test suite you can find untested code.\n\nDue to Python's dynamic nature, static code analyzers like Vulture are\nlikely to miss some dead code. Also, code that is only called implicitly\nmay be reported as unused. Nonetheless, Vulture can be a very helpful\ntool for higher code quality.\n\n## Features\n\n* fast: uses static code analysis\n* tested: tests itself and has complete test coverage\n* complements pyflakes and has the same output syntax\n* sorts unused classes and functions by size with `--sort-by-size`\n\n## Installation\n\n    $ pip install vulture\n\n## Usage\n\n    $ vulture myscript.py  # or\n    $ python3 -m vulture myscript.py\n    $ vulture myscript.py mypackage/\n    $ vulture myscript.py --min-confidence 100  # Only report 100% dead code.\n\nThe provided arguments may be Python files or directories. For each\ndirectory Vulture analyzes all contained\n<span class=\"title-ref\">\\*.py</span> files.\n\nAfter you have found and deleted dead code, run Vulture again, because\nit may discover more dead code.\n\n## Types of unused code\n\nIn addition to finding unused functions, classes, etc., Vulture can detect\nunreachable code. Each chunk of dead code is assigned a *confidence value*\nbetween 60% and 100%, where a value of 100% signals that it is certain that the\ncode won't be executed. Values below 100% are *very rough* estimates (based on\nthe type of code chunk) for how likely it is that the code is unused.\n\n| Code type | Confidence value |\n| ------------------- | -- |\n| function/method/class argument, unreachable code | 100% |\n| import | 90% |\n| attribute, class, function, method, property, variable | 60% |\n\nYou can use the `--min-confidence` flag to set the minimum confidence\nfor code to be reported as unused. Use `--min-confidence 100` to only\nreport code that is guaranteed to be unused within the analyzed files.\n\n## Handling false positives\n\nWhen Vulture incorrectly reports chunks of code as unused, you have\nseveral options for suppressing the false positives. If fixing your false\npositives could benefit other users as well, please file an issue report.\n\n#### Whitelists\n\nThe recommended option is to add used code that is reported as unused to a\nPython module and add it to the list of scanned paths. To obtain such a\nwhitelist automatically, pass `--make-whitelist` to Vulture:\n\n    $ vulture mydir --make-whitelist > whitelist.py\n    $ vulture mydir whitelist.py\n\nNote that the resulting `whitelist.py` file will contain valid Python\nsyntax, but for Python to be able to *run* it, you will usually have to\nmake some modifications.\n\nWe collect whitelists for common Python modules and packages in\n`vulture/whitelists/` (pull requests are welcome).\n\n#### Ignoring files\n\nIf you want to ignore a whole file or directory, use the `--exclude` parameter\n(e.g., `--exclude \"*settings.py,*/docs/*.py,*/test_*.py,*/.venv/*.py\"`). The\nexclude patterns are matched against absolute paths.\n\n#### Flake8 noqa comments\n\n<!-- Hide noqa docs until we decide whether we want to support it.\nAnother way of ignoring errors is to annotate the line causing the false\npositive with `# noqa: <ERROR_CODE>` in a trailing comment (e.g., `#\nnoqa: V103`). The `ERROR_CODE` specifies what kind of dead code to\nignore (see the table below for the list of error codes). In case no\nerror code is specified, Vulture ignores all results for the line.\n(Note that the line number for decorated objects is the line number of\nthe first decorator.)\n-->\n\nFor compatibility with [flake8](https://flake8.pycqa.org/), Vulture\nsupports the [F401 and\nF841](https://flake8.pycqa.org/en/latest/user/error-codes.html) error\ncodes for ignoring unused imports (`# noqa: F401`) and unused local\nvariables (`# noqa: F841`). However, we recommend using whitelists instead\nof `noqa` comments, since `noqa` comments add visual noise to the code and\nmake it harder to read.\n\n#### Ignoring names\n\nYou can use `--ignore-names foo*,ba[rz]` to let Vulture ignore all names\nstarting with `foo` and the names `bar` and `baz`. Additionally, the\n`--ignore-decorators` option can be used to ignore the names of functions\ndecorated with the given decorator (but not their arguments or function body).\nThis is helpful for example in Flask\nprojects, where you can use `--ignore-decorators \"@app.route\"` to ignore all\nfunction names with the `@app.route` decorator. Note that Vulture simplifies\ndecorators it cannot parse: `@foo.bar(x, y)` becomes \"@foo.bar\" and\n`@foo.bar(x, y).baz` becomes \"@\" internally.\n\nWe recommend using whitelists instead of `--ignore-names` or\n`--ignore-decorators` whenever possible, since whitelists are\nautomatically checked for syntactic correctness when passed to Vulture\nand often you can even pass them to your Python interpreter and let it\ncheck that all whitelisted code actually still exists in your project.\n\n#### Marking unused variables\n\nThere are situations where you can't just remove unused variables, e.g.,\nin function signatures. The recommended solution is to use the `del`\nkeyword as described in the\n[PyLint manual](http://pylint-messages.wikidot.com/messages:w0613) and on\n[StackOverflow](https://stackoverflow.com/a/14836005):\n\n```python\ndef foo(x, y):\n    del y\n    return x + 3\n```\n\nVulture will also ignore all variables that start with an underscore, so\nyou can use `_x, y = get_pos()` to mark unused tuple assignments or\nfunction arguments, e.g., `def foo(x, _y)`.\n\n#### Minimum confidence\n\nRaise the minimum [confidence value](#types-of-unused-code) with the `--min-confidence` flag.\n\n#### Unreachable code\n\nIf Vulture complains about code like `if False:`, you can use a Boolean\nflag `debug = False` and write `if debug:` instead. This makes the code\nmore readable and silences Vulture.\n\n#### Forward references for type annotations\n\nSee [#216](https://github.com/jendrikseipp/vulture/issues/216). For\nexample, instead of `def foo(arg: \"Sequence\"): ...`, we recommend using\n\n``` python\nfrom __future__ import annotations\n\ndef foo(arg: Sequence):\n    ...\n```\n\n\n## Configuration\n\nYou can also store command line arguments in `pyproject.toml` under the\n`tool.vulture` section. Simply remove leading dashes and replace all\nremaining dashes with underscores.\n\nOptions given on the command line have precedence over options in\n`pyproject.toml`.\n\nExample Config:\n\n``` toml\n[tool.vulture]\nexclude = [\"*file*.py\", \"dir/\"]\nignore_decorators = [\"@app.route\", \"@require_*\"]\nignore_names = [\"visit_*\", \"do_*\"]\nmake_whitelist = true\nmin_confidence = 80\npaths = [\"myscript.py\", \"mydir\", \"whitelist.py\"]\nsort_by_size = true\nverbose = true\n```\n\nVulture will automatically look for a `pyproject.toml` in the current working directory.\n\nTo use a `pyproject.toml` in another directory, you can use the `--config path/to/pyproject.toml` flag.\n\n## Integrations\n\nYou can use a [pre-commit](https://pre-commit.com/#install) hook to run\nVulture before each commit. For this, install pre-commit and add the\nfollowing to the `.pre-commit-config.yaml` file in your repository:\n\n```yaml\nrepos:\n  - repo: https://github.com/jendrikseipp/vulture\n    rev: 'v2.3'  # or any later Vulture version\n    hooks:\n      - id: vulture\n```\n\nThen run `pre-commit install`. Finally, create a `pyproject.toml` file\nin your repository and specify all files that Vulture should check under\n`[tool.vulture] --> paths` (see above).\n\nThere's also a [GitHub Action for Vulture](https://github.com/gtkacz/vulture-action)\nand you can use Vulture programatically. For example:\n\n``` python\nimport vulture\n\nv = vulture.Vulture()\nv.scavenge(['.'])\nunused_code = v.get_unused_code()  # returns a list of `Item` objects\n```\n\n## How does it work?\n\nVulture uses the `ast` module to build abstract syntax trees for all\ngiven files. While traversing all syntax trees it records the names of\ndefined and used objects. Afterwards, it reports the objects which have\nbeen defined, but not used. This analysis ignores scopes and only takes\nobject names into account.\n\nVulture also detects unreachable code by looking for code after\n`return`, `break`, `continue` and `raise` statements, and by searching\nfor unsatisfiable `if`- and `while`-conditions.\n\n## Sort by size\n\nWhen using the `--sort-by-size` option, Vulture sorts unused code by its\nnumber of lines. This helps developers prioritize where to look for dead\ncode first.\n\n## Examples\n\nConsider the following Python script (`dead_code.py`):\n\n``` python\nimport os\n\nclass Greeter:\n    def greet(self):\n        print(\"Hi\")\n\ndef hello_world():\n    message = \"Hello, world!\"\n    greeter = Greeter()\n    func_name = \"greet\"\n    greet_func = getattr(greeter, func_name)\n    greet_func()\n\nif __name__ == \"__main__\":\n    hello_world()\n```\n\nCalling :\n\n    $ vulture dead_code.py\n\nresults in the following output:\n\n    dead_code.py:1: unused import 'os' (90% confidence)\n    dead_code.py:4: unused function 'greet' (60% confidence)\n    dead_code.py:8: unused variable 'message' (60% confidence)\n\nVulture correctly reports `os` and `message` as unused but it fails to\ndetect that `greet` is actually used. The recommended method to deal\nwith false positives like this is to create a whitelist Python file.\n\n**Preparing whitelists**\n\nIn a whitelist we simulate the usage of variables, attributes, etc. For\nthe program above, a whitelist could look as follows:\n\n``` python\n# whitelist_dead_code.py\nfrom dead_code import Greeter\nGreeter.greet\n```\n\nAlternatively, you can pass `--make-whitelist` to Vulture and obtain an\nautomatically generated whitelist.\n\nPassing both the original program and the whitelist to Vulture\n\n    $ vulture dead_code.py whitelist_dead_code.py\n\nmakes Vulture ignore the `greet` method:\n\n    dead_code.py:1: unused import 'os' (90% confidence)\n    dead_code.py:8: unused variable 'message' (60% confidence)\n\n<!-- Hide noqa docs until we decide whether we want to support it.\n**Using \"# noqa\"**\n\n```python\nimport os  # noqa\n\nclass Greeter:  # noqa: V102\n    def greet(self):  # noqa: V103\n        print(\"Hi\")\n```\n\n## Error codes\n\nFor compatibility with [flake8](https://flake8.pycqa.org/), Vulture\nsupports the [F401 and\nF841](https://flake8.pycqa.org/en/latest/user/error-codes.html) error\ncodes.\n\n| Error codes |    Description    |\n| ----------- | ----------------- |\n| V101        | Unused attribute  |\n| V102        | Unused class      |\n| V103        | Unused function   |\n| V104, F401  | Unused import     |\n| V105        | Unused property   |\n| V106        | Unused method     |\n| V107, F841  | Unused variable   |\n| V201        | Unreachable code  |\n\n-->\n\n## Exit codes\n\n| Exit code |                          Description                          |\n| --------- | ------------------------------------------------------------- |\n|     0     | No dead code found                                            |\n|     1     | Invalid input (file missing, syntax error, wrong encoding)    |\n|     2     | Invalid command line arguments                                |\n|     3     | Dead code found                                               |\n\n## Similar programs\n\n  - [pyflakes](https://pypi.org/project/pyflakes/) finds unused imports\n    and unused local variables (in addition to many other programmatic\n    errors).\n  - [coverage](https://pypi.org/project/coverage/) finds unused code\n    more reliably than Vulture, but requires all branches of the code to\n    actually be run.\n  - [uncalled](https://pypi.org/project/uncalled/) finds dead code by\n    using the abstract syntax tree (like Vulture), regular expressions,\n    or both.\n  - [dead](https://pypi.org/project/dead/) finds dead code by using the\n    abstract syntax tree (like Vulture).\n\n## Participate\n\nPlease visit <https://github.com/jendrikseipp/vulture> to report any\nissues or to make pull requests.\n\n  - Contributing guide:\n    [CONTRIBUTING.md](https://github.com/jendrikseipp/vulture/blob/main/CONTRIBUTING.md)\n  - Release notes:\n    [CHANGELOG.md](https://github.com/jendrikseipp/vulture/blob/main/CHANGELOG.md)\n  - Roadmap:\n    [TODO.md](https://github.com/jendrikseipp/vulture/blob/main/TODO.md)\n\n\n# 2.14 (2024-12-08)\n\n* Improve reachability analysis (kreathon, #270, #302).\n* Add type hints for `get_unused_code` and the fields of the `Item` class (John Doknjas, #361).\n\n# 2.13 (2024-10-02)\n\n* Add support for Python 3.13 (Jendrik Seipp, #369).\n* Add PyPI and conda-forge badges to README file (Trevor James Smith, #356).\n* Include `tests/**/*.toml` in sdist (Colin Watson).\n\n# 2.12 (2024-09-17)\n\n* Use `ruff` for linting and formatting (Anh Trinh, #347, #349).\n* Replace `tox` by `pre-commit` for linting and formatting (Anh Trinh, #349).\n* Add `--config` flag to specify path to pyproject.toml configuration file (Glen Robertson, #352).\n\n# 2.11 (2024-01-06)\n\n* Switch to tomllib/tomli to support heterogeneous arrays (Sebastian Csar, #340).\n* Bump flake8, flake8-comprehensions and flake8-bugbear (Sebastian Csar, #341).\n* Provide whitelist parity for `MagicMock` and `Mock` (maxrake, #342).\n\n# 2.10 (2023-10-06)\n\n* Drop support for Python 3.7 (Jendrik Seipp, #323).\n* Add support for Python 3.12 (Jendrik Seipp, #332).\n* Use `end_lineno` AST attribute to obtain more accurate line counts (Jendrik Seipp).\n\n# 2.9.1 (2023-08-21)\n\n* Use exit code 0 for `--help` and `--version` again (Jendrik Seipp, #321).\n\n# 2.9 (2023-08-20)\n\n* Use exit code 3 when dead code is found (whosayn, #319).\n* Treat non-supported decorator names as \"@\" instead of crashing (Llandy3d and Jendrik Seipp, #284).\n* Drop support for Python 3.6 (Jendrik Seipp).\n\n# 2.8 (2023-08-10)\n\n* Add `UnicodeEncodeError` exception handling to `core.py` (milanbalazs, #299).\n* Add whitelist for `Enum` attributes `_name_` and `_value_` (Eugene Toder, #305).\n* Run tests and add PyPI trove for Python 3.11 (Jendrik Seipp).\n\n# 2.7 (2023-01-08)\n\n* Ignore `setup_module()`, `teardown_module()`, etc. in pytest `test_*.py` files (Jendrik Seipp).\n* Add whitelist for `socketserver.TCPServer.allow_reuse_address` (Ben Elliston).\n* Clarify that `--exclude` patterns are matched against absolute paths (Jendrik Seipp, #260).\n* Fix example in README file (Jendrik Seipp, #272).\n\n# 2.6 (2022-09-19)\n\n* Add basic `match` statement support (kreathon, #276, #291).\n\n# 2.5 (2022-07-03)\n\n* Mark imports in `__all__` as used (kreathon, #172, #282).\n* Add whitelist for `pint.UnitRegistry.default_formatter` (Ben Elliston, #258).\n\n# 2.4 (2022-05-19)\n\n* Print absolute filepaths as relative again (as in version 2.1 and before)\n  if they are below the current directory (The-Compiler, #246).\n* Run tests and add PyPI trove for Python 3.10 (chayim, #266).\n* Allow using the `del` keyword to mark unused variables (sshishov, #279).\n\n# 2.3 (2021-01-16)\n\n* Add [pre-commit](https://pre-commit.com) hook (Clément Robert, #244).\n\n# 2.2 (2021-01-15)\n\n* Only parse format strings when being used with `locals()` (jingw, #225).\n* Don't override paths in pyproject.toml with empty CLI paths (bcbnz, #228).\n* Run continuous integration tests for Python 3.9 (ju-sh, #232).\n* Use pathlib internally (ju-sh, #226).\n\n# 2.1 (2020-08-19)\n\n* Treat `getattr/hasattr(obj, \"constant_string\", ...)` as a reference to\n  `obj.constant_string` (jingw, #219).\n* Fix false positives when assigning to `x.some_name` but reading via\n  `some_name`, at the cost of potential false negatives (jingw, #221).\n* Allow reading options from `pyproject.toml` (Michel Albert, #164, #215).\n\n# 2.0 (2020-08-11)\n\n* Parse `# type: ...` comments if on Python 3.8+ (jingw, #220).\n* Bump minimum Python version to 3.6 (Jendrik Seipp, #218). The last\n  Vulture release that supports Python 2.7 and Python 3.5 is version 1.6.\n* Consider all files under `test` or `tests` directories test files\n  (Jendrik Seipp).\n* Ignore `logging.Logger.propagate` attribute (Jendrik Seipp).\n\n# 1.6 (2020-07-28)\n\n* Differentiate between functions and methods (Jendrik Seipp, #112, #209).\n* Move from Travis to GitHub actions (RJ722, #211).\n\n# 1.5 (2020-05-24)\n\n* Support flake8 \"noqa\" error codes F401 (unused import) and F841 (unused\n  local variable) (RJ722, #195).\n* Detect unreachable code in conditional expressions\n  (Agathiyan Bragadeesh, #178).\n\n# 1.4 (2020-03-30)\n\n* Ignore unused import statements in `__init__.py` (RJ722, #192).\n* Report first decorator's line number for unused decorated objects on\n  Python 3.8+ (RJ722, #200).\n* Check code with black and pyupgrade.\n\n# 1.3 (2020-02-03)\n\n* Detect redundant 'if' conditions without 'else' blocks.\n* Add whitelist for `string.Formatter` (Joseph Bylund, #183).\n\n# 1.2 (2019-11-22)\n\n* Fix tests for Python 3.8 (#166).\n* Use new `Constant` AST node under Python 3.8+ (#175).\n* Add test for f-strings (#177).\n* Add whitelist for `logging` module.\n\n# 1.1 (2019-09-23)\n\n* Add `sys.excepthook` to `sys` whitelist.\n* Add whitelist for `ctypes` module.\n* Check that type annotations are parsed and type comments are ignored\n  (thanks @kx-chen).\n* Support checking files with BOM under Python 2.7 (#170).\n\n# 1.0 (2018-10-23)\n\n* Add `--ignore-decorators` flag (thanks @RJ722).\n* Add whitelist for `threading` module (thanks @andrewhalle).\n\n# 0.29 (2018-07-31)\n\n* Add `--ignore-names` flag for ignoring names matching the given glob\n  patterns (thanks @RJ722).\n\n# 0.28 (2018-07-05)\n\n* Add `--make-whitelist` flag for reporting output in whitelist format\n  (thanks @RJ722).\n* Ignore case of `--exclude` arguments on Windows.\n* Add `*-test.py` to recognized test file patterns.\n* Add `failureException`, `longMessage` and `maxDiff` to `unittest`\n  whitelist.\n* Refer to actual objects rather than their mocks in default\n  whitelists (thanks @RJ722).\n* Don't import any Vulture modules in setup.py (thanks @RJ722).\n\n# 0.27 (2018-06-05)\n\n* Report `while (True): ... else: ...` as unreachable (thanks @RJ722).\n* Use `argparse` instead of `optparse`.\n* Whitelist Mock.return\\_value and Mock.side\\_effect in unittest.mock\n  module.\n* Drop support for Python 2.6 and 3.3.\n* Improve documentation and test coverage (thanks @RJ722).\n\n# 0.26 (2017-08-28)\n\n* Detect `async` function definitions (thanks @RJ722).\n* Add `Item.get_report()` method (thanks @RJ722).\n* Move method for finding Python modules out of Vulture class.\n\n# 0.25 (2017-08-15)\n\n* Detect unsatisfiable statements containing `and`, `or` and `not`.\n* Use filenames and line numbers as tie-breakers when sorting by size.\n* Store first and last line numbers in Item objects.\n* Pass relevant options directly to `scavenge()` and `report()`.\n\n# 0.24 (2017-08-14)\n\n* Detect unsatisfiable `while`-conditions (thanks @RJ722).\n* Detect unsatisfiable `if`- and `else`-conditions (thanks @RJ722).\n* Handle null bytes in source code.\n\n# 0.23 (2017-08-10)\n\n* Add `--min-confidence` flag (thanks @RJ722).\n\n# 0.22 (2017-08-04)\n\n* Detect unreachable code after `return`, `break`, `continue` and\n  `raise` (thanks @RJ722).\n* Parse all variable and attribute names in new format strings.\n* Extend ast whitelist.\n\n# 0.21 (2017-07-26)\n\n* If an unused item is defined multiple times, report it multiple\n  times.\n* Make size estimates for function calls more accurate.\n* Create wheel files for Vulture (thanks @RJ722).\n\n# 0.20 (2017-07-26)\n\n* Report unused tuple assignments as dead code.\n* Report attribute names that have the same names as variables as dead\n  code.\n* Let Item class inherit from `object` (thanks @RJ722).\n* Handle names imported as aliases like all other used variable names.\n* Rename Vulture.used\\_vars to Vulture.used\\_names.\n* Use function for determining which imports to ignore.\n* Only try to import each whitelist file once.\n* Store used names and used attributes in sets instead of lists.\n* Fix estimating the size of code containing ellipses (...).\n* Refactor and simplify code.\n\n# 0.19 (2017-07-20)\n\n* Don't ignore <span class=\"title-ref\">\\_\\_foo</span> variable names.\n* Use separate methods for determining whether to ignore classes and\n  functions.\n* Only try to find a whitelist for each defined import once (thanks\n  @roivanov).\n* Fix finding the last child for many types of AST nodes.\n\n# 0.18 (2017-07-17)\n\n* Make <span class=\"title-ref\">--sort-by-size</span> faster and more\n  accurate (thanks @RJ722).\n\n# 0.17 (2017-07-17)\n\n* Add <span class=\"title-ref\">get\\_unused\\_code()</span> method.\n* Return with exit code 1 when syntax errors are found or files can't\n  be read.\n\n# 0.16 (2017-07-12)\n\n* Differentiate between unused classes and functions (thanks @RJ722).\n* Add --sort-by-size option (thanks @jackric and @RJ722).\n* Count imports as used if they are accessed as module attributes.\n\n# 0.15 (2017-07-04)\n\n* Automatically include whitelists based on imported modules (thanks\n  @RJ722).\n* Add --version parameter (thanks @RJ722).\n* Add appveyor tests for testing on Windows (thanks @RJ722).\n\n# 0.14 (2017-04-06)\n\n* Add stub whitelist file for Python standard library (thanks @RJ722)\n* Ignore class names starting with \"Test\" in \"test\\_\" files (thanks\n  @thisch).\n* Ignore \"test\\_\" functions only in \"test\\_\" files.\n\n# 0.13 (2017-03-06)\n\n* Ignore star-imported names since we cannot detect whether they are\n  used.\n* Move repository to GitHub.\n\n# 0.12 (2017-01-05)\n\n* Detect unused imports.\n* Use tokenize.open() on Python \\>= 3.2 for reading input files,\n  assume UTF-8 encoding on older Python versions.\n\n# 0.11 (2016-11-27)\n\n* Use the system's default encoding when reading files.\n* Report syntax errors instead of aborting.\n\n# 0.10 (2016-07-14)\n\n* Detect unused function and method arguments (issue #15).\n* Detect unused \\*args and \\*\\*kwargs parameters.\n* Change license from GPL to MIT.\n\n# 0.9 (2016-06-29)\n\n* Don't flag attributes as unused if they are used as global variables\n  in another module (thanks Florian Bruhin).\n* Don't consider \"True\" and \"False\" variable names.\n* Abort with error message when invoked on .pyc files.\n\n# 0.8.1 (2015-09-28)\n\n* Fix code for Python 3.\n\n# 0.8 (2015-09-28)\n\n* Do not flag names imported with \"import as\" as dead code (thanks Tom\n  Terrace).\n\n# 0.7 (2015-09-26)\n\n* Exit with exitcode 1 if path on commandline can't be found.\n* Test vulture with vulture using a whitelist module for false\n  positives.\n* Add tests that run vulture as a script.\n* Add \"python setup.py test\" command for running tests.\n* Add support for tox.\n* Raise test coverage to 100%.\n* Remove ez\\_setup.py.\n\n# 0.6 (2014-09-06)\n\n* Ignore function names starting with \"test\\_\".\n* Parse variable names in new format strings (e.g. \"This is\n  {x}\".format(x=\"nice\")).\n* Only parse alphanumeric variable names in format strings and ignore\n  types.\n* Abort with exit code 1 on syntax errors.\n* Support installation under Windows by using setuptools (thanks\n  Reuben Fletcher-Costin).\n\n# 0.5 (2014-05-09)\n\n* If dead code is found, exit with 1.\n\n# 0.4.1 (2013-09-17)\n\n* Only warn if a path given on the command line cannot be found.\n\n# 0.4 (2013-06-23)\n\n* Ignore unused variables starting with an underscore.\n* Show warning for syntax errors instead of aborting directly.\n* Print warning if a file cannot be found.\n\n# 0.3 (2012-03-19)\n\n* Add support for python3\n* Report unused attributes\n* Find tuple assignments in comprehensions\n* Scan files given on the command line even if they don't end with .py\n\n# 0.2 (2012-03-18)\n\n* Only format nodes in verbose mode (gives 4x speedup).\n\n# 0.1 (2012-03-17)\n\n* First release.\n\n\n",
+        "description_content_type": "text/markdown",
+        "keywords": [
+          "dead-code-removal"
+        ],
+        "home_page": "https://github.com/jendrikseipp/vulture",
+        "author": "Jendrik Seipp",
+        "author_email": "jendrikseipp@gmail.com",
+        "license": "MIT",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: MIT License",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.8",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Software Development :: Quality Assurance"
+        ],
+        "requires_dist": [
+          "tomli (>=1.1.0) ; python_version < \"3.11\""
+        ],
+        "requires_python": ">=3.8"
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/c4/f7/5cc291d701094754a1d327b44d80a44971e13962881d9a400235726171da/hypothesis-6.151.9-py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=7b7220585c67759b1b1ef839b1e6e9e3d82ed468cfc1ece43c67184848d7edd9",
+          "hashes": {
+            "sha256": "7b7220585c67759b1b1ef839b1e6e9e3d82ed468cfc1ece43c67184848d7edd9"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "hypothesis",
+        "version": "6.151.9",
+        "dynamic": [
+          "license-file"
+        ],
+        "summary": "The property-based testing library for Python",
+        "description": "<div align=\"center\">\n  <img src=\"https://raw.githubusercontent.com/HypothesisWorks/hypothesis/master/brand/dragonfly-rainbow.svg\" width=\"300\">\n</div>\n\n# Hypothesis\n\n* [Website](https://hypothesis.works/)\n* [Documentation](https://hypothesis.readthedocs.io/en/latest/)\n* [Source code](https://github.com/hypothesisWorks/hypothesis/)\n* [Contributing](https://github.com/HypothesisWorks/hypothesis/blob/master/CONTRIBUTING.rst)\n* [Community](https://hypothesis.readthedocs.io/en/latest/community.html)\n\nHypothesis is the property-based testing library for Python. With Hypothesis, you write tests which should pass for all inputs in whatever range you describe, and let Hypothesis randomly choose which of those inputs to check - including edge cases you might not have thought about. For example:\n\n```python\nfrom hypothesis import given, strategies as st\n\n\n@given(st.lists(st.integers()))\ndef test_matches_builtin(ls):\n    assert sorted(ls) == my_sort(ls)\n```\n\nThis randomized testing can catch bugs and edge cases that you didn't think of and wouldn't have found. In addition, when Hypothesis does find a bug, it doesn't just report any failing example — it reports the simplest possible one. This makes property-based tests a powerful tool for debugging, as well as testing.\n\nFor instance,\n\n```python\ndef my_sort(ls):\n    return sorted(set(ls))\n```\n\nfails with the simplest possible failing example:\n\n```\nFalsifying example: test_matches_builtin(ls=[0, 0])\n```\n\n### Installation\n\nTo install Hypothesis:\n\n```\npip install hypothesis\n```\n\nThere are also [optional extras available](https://hypothesis.readthedocs.io/en/latest/extras.html).\n",
+        "description_content_type": "text/markdown",
+        "keywords": [
+          "python",
+          "testing",
+          "fuzzing",
+          "property-based-testing"
+        ],
+        "author_email": "\"David R. MacIver and Zac Hatfield-Dodds\" <david@drmaciver.com>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Framework :: Hypothesis",
+          "Framework :: Pytest",
+          "Intended Audience :: Developers",
+          "Operating System :: Unix",
+          "Operating System :: POSIX",
+          "Operating System :: Microsoft :: Windows",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3 :: Only",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Education :: Testing",
+          "Topic :: Software Development :: Testing",
+          "Typing :: Typed"
+        ],
+        "requires_dist": [
+          "exceptiongroup>=1.0.0; python_version < \"3.11\"",
+          "sortedcontainers<3.0.0,>=2.1.0",
+          "click>=7.0; extra == \"cli\"",
+          "black>=20.8b0; extra == \"cli\"",
+          "rich>=9.0.0; extra == \"cli\"",
+          "libcst>=0.3.16; extra == \"codemods\"",
+          "black>=20.8b0; extra == \"ghostwriter\"",
+          "pytz>=2014.1; extra == \"pytz\"",
+          "python-dateutil>=1.4; extra == \"dateutil\"",
+          "lark>=0.10.1; extra == \"lark\"",
+          "numpy>=1.21.6; extra == \"numpy\"",
+          "pandas>=1.1; extra == \"pandas\"",
+          "pytest>=4.6; extra == \"pytest\"",
+          "dpcontracts>=0.4; extra == \"dpcontracts\"",
+          "redis>=3.0.0; extra == \"redis\"",
+          "hypothesis-crosshair>=0.0.27; extra == \"crosshair\"",
+          "crosshair-tool>=0.0.102; extra == \"crosshair\"",
+          "tzdata>=2025.3; (sys_platform == \"win32\" or sys_platform == \"emscripten\") and extra == \"zoneinfo\"",
+          "django>=4.2; extra == \"django\"",
+          "watchdog>=4.0.0; extra == \"watchdog\"",
+          "black>=20.8b0; extra == \"all\"",
+          "click>=7.0; extra == \"all\"",
+          "crosshair-tool>=0.0.102; extra == \"all\"",
+          "django>=4.2; extra == \"all\"",
+          "dpcontracts>=0.4; extra == \"all\"",
+          "hypothesis-crosshair>=0.0.27; extra == \"all\"",
+          "lark>=0.10.1; extra == \"all\"",
+          "libcst>=0.3.16; extra == \"all\"",
+          "numpy>=1.21.6; extra == \"all\"",
+          "pandas>=1.1; extra == \"all\"",
+          "pytest>=4.6; extra == \"all\"",
+          "python-dateutil>=1.4; extra == \"all\"",
+          "pytz>=2014.1; extra == \"all\"",
+          "redis>=3.0.0; extra == \"all\"",
+          "rich>=9.0.0; extra == \"all\"",
+          "tzdata>=2025.3; (sys_platform == \"win32\" or sys_platform == \"emscripten\") and extra == \"all\"",
+          "watchdog>=4.0.0; extra == \"all\""
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "homepage, https://hypothesis.works",
+          "source, https://github.com/HypothesisWorks/hypothesis",
+          "changelog, https://hypothesis.readthedocs.io/en/latest/changelog.html",
+          "documentation, https://hypothesis.readthedocs.io",
+          "issues, https://github.com/HypothesisWorks/hypothesis/issues"
+        ],
+        "provides_extra": [
+          "cli",
+          "codemods",
+          "ghostwriter",
+          "pytz",
+          "dateutil",
+          "lark",
+          "numpy",
+          "pandas",
+          "pytest",
+          "dpcontracts",
+          "redis",
+          "crosshair",
+          "zoneinfo",
+          "django",
+          "watchdog",
+          "all"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/61/08/3d9c8613079d2b11c185b865de9a4c1a68850cfda2b357fae365cf609f29/coverage-7.13.4-cp311-cp311-win_amd64.whl",
+        "archive_info": {
+          "hash": "sha256=2421d591f8ca05b308cf0092807308b2facbefe54af7c02ac22548b88b95c98f",
+          "hashes": {
+            "sha256": "2421d591f8ca05b308cf0092807308b2facbefe54af7c02ac22548b88b95c98f"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "coverage",
+        "version": "7.13.4",
+        "dynamic": [
+          "author",
+          "author-email",
+          "classifier",
+          "description",
+          "description-content-type",
+          "home-page",
+          "keywords",
+          "license",
+          "license-file",
+          "project-url",
+          "provides-extra",
+          "requires-python",
+          "summary"
+        ],
+        "summary": "Code coverage measurement for Python",
+        "description": ".. Licensed under the Apache License: http://www.apache.org/licenses/LICENSE-2.0\r\n.. For details: https://github.com/coveragepy/coveragepy/blob/main/NOTICE.txt\r\n\r\n===========\r\nCoverage.py\r\n===========\r\n\r\nCode coverage measurement for Python.\r\n\r\n.. image:: https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-direct.svg\r\n    :target: https://vshymanskyy.github.io/StandWithUkraine\r\n    :alt: Stand with Ukraine\r\n\r\n-------------\r\n\r\n|  |kit| |license| |versions|\r\n|  |test-status| |quality-status| |docs| |metacov|\r\n|  |tidelift| |sponsor| |stars| |mastodon-coveragepy| |mastodon-nedbat|\r\n   |bluesky-nedbat|\r\n\r\nCoverage.py measures code coverage, typically during test execution. It uses\r\nthe code analysis tools and tracing hooks provided in the Python standard\r\nlibrary to determine which lines are executable, and which have been executed.\r\n\r\nCoverage.py runs on these versions of Python:\r\n\r\n.. PYVERSIONS\r\n\r\n* Python 3.10 through 3.15 alpha, including free-threading.\r\n* PyPy3 versions 3.10 and 3.11.\r\n\r\nDocumentation is on `Read the Docs`_.  Code repository and issue tracker are on\r\n`GitHub`_.\r\n\r\n.. _Read the Docs: https://coverage.readthedocs.io/en/7.13.4/\r\n.. _GitHub: https://github.com/coveragepy/coveragepy\r\n\r\n\r\nFor Enterprise\r\n--------------\r\n\r\n.. |tideliftlogo| image:: https://nedbatchelder.com/pix/Tidelift_Logo_small.png\r\n   :alt: Tidelift\r\n   :target: https://tidelift.com/subscription/pkg/pypi-coverage?utm_source=pypi-coverage&utm_medium=referral&utm_campaign=readme\r\n\r\n.. list-table::\r\n   :widths: 10 100\r\n\r\n   * - |tideliftlogo|\r\n     - `Available as part of the Tidelift Subscription. <https://tidelift.com/subscription/pkg/pypi-coverage?utm_source=pypi-coverage&utm_medium=referral&utm_campaign=readme>`_\r\n       Coverage and thousands of other packages are working with\r\n       Tidelift to deliver one enterprise subscription that covers all of the open\r\n       source you use.  If you want the flexibility of open source and the confidence\r\n       of commercial-grade software, this is for you.\r\n       `Learn more. <https://tidelift.com/subscription/pkg/pypi-coverage?utm_source=pypi-coverage&utm_medium=referral&utm_campaign=readme>`_\r\n\r\n\r\nGetting Started\r\n---------------\r\n\r\nLooking to run ``coverage`` on your test suite? See the `Quick Start section`_\r\nof the docs.\r\n\r\n.. _Quick Start section: https://coverage.readthedocs.io/en/7.13.4/#quick-start\r\n\r\n\r\nChange history\r\n--------------\r\n\r\nThe complete history of changes is on the `change history page`_.\r\n\r\n.. _change history page: https://coverage.readthedocs.io/en/7.13.4/changes.html\r\n\r\n\r\nCode of Conduct\r\n---------------\r\n\r\nEveryone participating in the coverage.py project is expected to treat other\r\npeople with respect and to follow the guidelines articulated in the `Python\r\nCommunity Code of Conduct`_.\r\n\r\n.. _Python Community Code of Conduct: https://www.python.org/psf/codeofconduct/\r\n\r\n\r\nContributing\r\n------------\r\n\r\nFound a bug? Want to help improve the code or documentation? See the\r\n`Contributing section`_ of the docs.\r\n\r\n.. _Contributing section: https://coverage.readthedocs.io/en/7.13.4/contributing.html\r\n\r\n\r\nSecurity\r\n--------\r\n\r\nTo report a security vulnerability, please use the `Tidelift security\r\ncontact`_.  Tidelift will coordinate the fix and disclosure.\r\n\r\n.. _Tidelift security contact: https://tidelift.com/security\r\n\r\n\r\nLicense\r\n-------\r\n\r\nLicensed under the `Apache 2.0 License`_.  For details, see `NOTICE.txt`_.\r\n\r\n.. _Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0\r\n.. _NOTICE.txt: https://github.com/coveragepy/coveragepy/blob/main/NOTICE.txt\r\n\r\n\r\n.. |test-status| image:: https://github.com/coveragepy/coveragepy/actions/workflows/testsuite.yml/badge.svg?branch=main&event=push\r\n    :target: https://github.com/coveragepy/coveragepy/actions/workflows/testsuite.yml\r\n    :alt: Test suite status\r\n.. |quality-status| image:: https://github.com/coveragepy/coveragepy/actions/workflows/quality.yml/badge.svg?branch=main&event=push\r\n    :target: https://github.com/coveragepy/coveragepy/actions/workflows/quality.yml\r\n    :alt: Quality check status\r\n.. |docs| image:: https://readthedocs.org/projects/coverage/badge/?version=latest&style=flat\r\n    :target: https://coverage.readthedocs.io/en/7.13.4/\r\n    :alt: Documentation\r\n.. |kit| image:: https://img.shields.io/pypi/v/coverage\r\n    :target: https://pypi.org/project/coverage/\r\n    :alt: PyPI status\r\n.. |versions| image:: https://img.shields.io/pypi/pyversions/coverage.svg?logo=python&logoColor=FBE072\r\n    :target: https://pypi.org/project/coverage/\r\n    :alt: Python versions supported\r\n.. |license| image:: https://img.shields.io/pypi/l/coverage.svg\r\n    :target: https://github.com/coveragepy/coveragepy/blob/main/LICENSE.txt\r\n    :alt: License\r\n.. |metacov| image:: https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/nedbat/8c6980f77988a327348f9b02bbaf67f5/raw/metacov.json\r\n    :target: https://coveragepy.github.io/metacov-reports/latest.html\r\n    :alt: Coverage reports\r\n.. |tidelift| image:: https://tidelift.com/badges/package/pypi/coverage\r\n    :target: https://tidelift.com/subscription/pkg/pypi-coverage?utm_source=pypi-coverage&utm_medium=referral&utm_campaign=readme\r\n    :alt: Tidelift\r\n.. |stars| image:: https://img.shields.io/github/stars/coveragepy/coveragepy.svg?logo=github&style=flat\r\n    :target: https://github.com/coveragepy/coveragepy/stargazers\r\n    :alt: GitHub stars\r\n.. |mastodon-nedbat| image:: https://img.shields.io/badge/dynamic/json?style=flat&labelColor=450657&logo=mastodon&logoColor=ffffff&label=@nedbat&query=followers_count&url=https%3A%2F%2Fhachyderm.io%2Fapi%2Fv1%2Faccounts%2Flookup%3Facct=nedbat\r\n    :target: https://hachyderm.io/@nedbat\r\n    :alt: nedbat on Mastodon\r\n.. |mastodon-coveragepy| image:: https://img.shields.io/badge/dynamic/json?style=flat&labelColor=450657&logo=mastodon&logoColor=ffffff&label=@coveragepy&query=followers_count&url=https%3A%2F%2Fhachyderm.io%2Fapi%2Fv1%2Faccounts%2Flookup%3Facct=coveragepy\r\n    :target: https://hachyderm.io/@coveragepy\r\n    :alt: coveragepy on Mastodon\r\n.. |bluesky-nedbat| image:: https://img.shields.io/badge/dynamic/json?style=flat&color=96a3b0&labelColor=3686f7&logo=icloud&logoColor=white&label=@nedbat&url=https%3A%2F%2Fpublic.api.bsky.app%2Fxrpc%2Fapp.bsky.actor.getProfile%3Factor=nedbat.com&query=followersCount\r\n    :target: https://bsky.app/profile/nedbat.com\r\n    :alt: nedbat on Bluesky\r\n.. |sponsor| image:: https://img.shields.io/badge/%E2%9D%A4-Sponsor%20me-brightgreen?style=flat&logo=GitHub\r\n    :target: https://github.com/sponsors/nedbat\r\n    :alt: Sponsor me on GitHub\r\n",
+        "description_content_type": "text/x-rst",
+        "keywords": [
+          "code",
+          "coverage",
+          "testing"
+        ],
+        "home_page": "https://github.com/coveragepy/coveragepy",
+        "author": "Ned Batchelder and 258 others",
+        "author_email": "ned@nedbatchelder.com",
+        "license": "Apache-2.0",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Programming Language :: Python :: Free Threading :: 3 - Stable",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Software Development :: Quality Assurance",
+          "Topic :: Software Development :: Testing"
+        ],
+        "requires_dist": [
+          "tomli; python_full_version <= \"3.11.0a6\" and extra == \"toml\""
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "Documentation, https://coverage.readthedocs.io/en/7.13.4",
+          "Funding, https://tidelift.com/subscription/pkg/pypi-coverage?utm_source=pypi-coverage&utm_medium=referral&utm_campaign=pypi",
+          "Issues, https://github.com/coveragepy/coveragepy/issues",
+          "Mastodon, https://hachyderm.io/@coveragepy",
+          "Mastodon (nedbat), https://hachyderm.io/@nedbat"
+        ],
+        "provides_extra": [
+          "toml"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/9f/6f/bafd6490fe7b355627fabe95f4417e3d02da93102c8552550eb9a0774e1e/ast_serialize-0.13.1-cp39-abi3-win_amd64.whl",
+        "archive_info": {
+          "hash": "sha256=ddf7cbc9c8abf70102c4a088efe154bb86bfb825b0a10e556d2b15972cf99bd7",
+          "hashes": {
+            "sha256": "ddf7cbc9c8abf70102c4a088efe154bb86bfb825b0a10e556d2b15972cf99bd7"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "ast_serialize",
+        "version": "0.13.1",
+        "summary": "Python bindings for mypy AST serialization",
+        "description": "ast_serialize - Python Parser and AST Serializer\r\n================================================\r\n\r\nThis is a fast Python extension for parsing Python files and serializing the AST using\r\nthe native binary format used by mypy. This will eventually replace the current mypy parser,\r\nwhich uses the Python stdlib ``ast`` module for parsing.\r\n\n",
+        "description_content_type": "text/x-rst",
+        "author_email": "Jukka Lehtosalo <jukka.lehtosalo@iki.fi>",
+        "classifier": [
+          "Development Status :: 3 - Alpha",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Programming Language :: Rust",
+          "Topic :: Software Development",
+          "Typing :: Typed"
+        ],
+        "requires_python": ">=3.7",
+        "project_url": [
+          "Homepage, https://github.com/mypyc/ast_serialize",
+          "Issues, https://github.com/mypyc/ast_serialize/issues"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/b3/12/a8959268269a7dae0a9effe9760fdc03ebfd50780faf77a708aaf48c1d67/librt-0.17.0-cp311-cp311-win_amd64.whl",
+        "archive_info": {
+          "hash": "sha256=efe3dc0633c76bffa0db28925338a18e2b67c9d258d179c67608ffb1efb690b7",
+          "hashes": {
+            "sha256": "efe3dc0633c76bffa0db28925338a18e2b67c9d258d179c67608ffb1efb690b7"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "librt",
+        "version": "0.17.0",
+        "dynamic": [
+          "license-file"
+        ],
+        "summary": "Mypyc runtime library",
+        "description": "Mypyc runtime library\r\n=====================\r\n\r\nThis library contains efficient C implementations of various Python standard\r\nlibrary classes and functions. Mypyc can use these fast implementations when\r\ncompiling Python code to native extension modules.\r\n\r\nMypyc compiler is a part of `mypy distribution <https://pypi.org/project/mypy>`__.\r\n",
+        "description_content_type": "text/x-rst",
+        "author_email": "Jukka Lehtosalo <jukka.lehtosalo@iki.fi>, Ivan Levkivskyi <levkivskyi@gmail.com>",
+        "classifier": [
+          "Development Status :: 3 - Alpha",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Topic :: Software Development",
+          "Typing :: Typed"
+        ],
+        "requires_dist": [
+          "mypy_extensions>=1.2.0"
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "Homepage, https://github.com/mypyc/librt",
+          "Issues, https://github.com/mypyc/mypyc/issues"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/6a/36/8b722b88c325d317354de7d10d8fb9d4dc0f958433e873a91fc4ed21a06e/mypy-2.4.1-cp311-cp311-win_amd64.whl",
+        "archive_info": {
+          "hash": "sha256=6f7225951a277dd0d6add900731d487174b7d24ac133c09d670ed63b4d8cb90d",
+          "hashes": {
+            "sha256": "6f7225951a277dd0d6add900731d487174b7d24ac133c09d670ed63b4d8cb90d"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "mypy",
+        "version": "2.4.1",
+        "dynamic": [
+          "license-file"
+        ],
+        "summary": "Optional static typing for Python",
+        "description": "Mypy -- Optional Static Typing for Python\r\n=========================================\r\n\r\nAdd type annotations to your Python programs, and use mypy to type\r\ncheck them.  Mypy is essentially a Python linter on steroids, and it\r\ncan catch many programming errors by analyzing your program, without\r\nactually having to run it.  Mypy has a powerful type system with\r\nfeatures such as type inference, gradual typing, generics and union\r\ntypes.\r\n",
+        "description_content_type": "text/x-rst",
+        "author_email": "Jukka Lehtosalo <jukka.lehtosalo@iki.fi>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Topic :: Software Development",
+          "Typing :: Typed"
+        ],
+        "requires_dist": [
+          "typing_extensions>=4.6.0; python_version < \"3.15\"",
+          "typing_extensions>=4.14.0; python_version >= \"3.15\"",
+          "mypy_extensions>=1.0.0",
+          "pathspec>=1.0.0",
+          "tomli>=1.1.0; python_version < \"3.11\"",
+          "librt>=0.16.0; platform_python_implementation != \"PyPy\"",
+          "ast-serialize<1.0.0,>=0.12.1",
+          "psutil>=4.0; extra == \"dmypy\"",
+          "setuptools>=50; extra == \"mypyc\"",
+          "lxml; extra == \"reports\"",
+          "pip; extra == \"install-types\"",
+          "orjson; extra == \"faster-cache\""
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "Homepage, https://www.mypy-lang.org/",
+          "Documentation, https://mypy.readthedocs.io/en/stable/index.html",
+          "Repository, https://github.com/python/mypy",
+          "Changelog, https://github.com/python/mypy/blob/master/CHANGELOG.md",
+          "Issues, https://github.com/python/mypy/issues"
+        ],
+        "provides_extra": [
+          "dmypy",
+          "mypyc",
+          "reports",
+          "install-types",
+          "faster-cache",
+          "native-parser"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7bbda34792dc6e9b2f5cc5cffd1875883f78a818b2a2687/mypy_extensions-1.2.0-py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768",
+          "hashes": {
+            "sha256": "993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.5",
+        "name": "mypy_extensions",
+        "version": "1.2.0",
+        "summary": "Type system extensions for programs checked with the mypy type checker.",
+        "description": "Mypy Extensions\n===============\n\nThe `mypy_extensions` module defines extensions to the Python standard\nlibrary `typing` module that are supported by the mypy type checker and\nthe mypyc compiler.\n\n",
+        "description_content_type": "text/markdown",
+        "author_email": "The mypy developers <jukka.lehtosalo@iki.fi>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Topic :: Software Development"
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "Homepage, https://github.com/python/mypy_extensions"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189",
+          "hashes": {
+            "sha256": "a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "pathspec",
+        "version": "1.1.1",
+        "summary": "Utility library for gitignore style pattern matching of file paths.",
+        "description": "\nPathSpec\n========\n\n*pathspec* is a utility library for pattern matching of file paths. So far this\nonly includes Git's `gitignore`_ pattern matching.\n\n.. _`gitignore`: http://git-scm.com/docs/gitignore\n\n\nTutorial\n--------\n\nSay you have a \"Projects\" directory and you want to back it up, but only\ncertain files, and ignore others depending on certain conditions::\n\n\t>>> from pathspec import PathSpec\n\t>>> # The gitignore-style patterns for files to select, but we're including\n\t>>> # instead of ignoring.\n\t>>> spec_text = \"\"\"\n\t...\n\t... # This is a comment because the line begins with a hash: \"#\"\n\t...\n\t... # Include several project directories (and all descendants) relative to\n\t... # the current directory. To reference only a directory you must end with a\n\t... # slash: \"/\"\n\t... /project-a/\n\t... /project-b/\n\t... /project-c/\n\t...\n\t... # Patterns can be negated by prefixing with exclamation mark: \"!\"\n\t...\n\t... # Ignore temporary files beginning or ending with \"~\" and ending with\n\t... # \".swp\".\n\t... !~*\n\t... !*~\n\t... !*.swp\n\t...\n\t... # These are python projects so ignore compiled python files from\n\t... # testing.\n\t... !*.pyc\n\t...\n\t... # Ignore the build directories but only directly under the project\n\t... # directories.\n\t... !/*/build/\n\t...\n\t... \"\"\"\n\nThe ``PathSpec`` class provides an abstraction around pattern implementations,\nand we want to compile our patterns as \"gitignore\" patterns. You could call it a\nwrapper for a list of compiled patterns::\n\n\t>>> spec = PathSpec.from_lines('gitignore', spec_text.splitlines())\n\nIf we wanted to manually compile the patterns, we can use the ``GitIgnoreBasicPattern``\nclass directly. It is used in the background for \"gitignore\" which internally\nconverts patterns to regular expressions::\n\n\t>>> from pathspec.patterns.gitignore.basic import GitIgnoreBasicPattern\n\t>>> patterns = map(GitIgnoreBasicPattern, spec_text.splitlines())\n\t>>> spec = PathSpec(patterns)\n\n``PathSpec.from_lines()`` is a class method which simplifies that.\n\nIf you want to load the patterns from file, you can pass the file object\ndirectly as well::\n\n\t>>> with open('patterns.list', 'r') as fh:\n\t>>>     spec = PathSpec.from_lines('gitignore', fh)\n\nYou can perform matching on a whole directory tree with::\n\n\t>>> matches = set(spec.match_tree_files('path/to/directory'))\n\nOr you can perform matching on a specific set of file paths with::\n\n\t>>> matches = set(spec.match_files(file_paths))\n\nOr check to see if an individual file matches::\n\n\t>>> is_matched = spec.match_file(file_path)\n\nThere's actually two implementations of \"gitignore\". The basic implementation is\nused by ``PathSpec`` and follows patterns as documented by `gitignore`_.\nHowever, Git's behavior differs from the documented patterns. There's some\nedge-cases, and in particular, Git allows including files from excluded\ndirectories which appears to contradict the documentation. ``GitIgnoreSpec``\nhandles these cases to more closely replicate Git's behavior::\n\n\t>>> from pathspec import GitIgnoreSpec\n\t>>> spec = GitIgnoreSpec.from_lines(spec_text.splitlines())\n\nYou do not specify the style of pattern for ``GitIgnoreSpec`` because it should\nalways use ``GitIgnoreSpecPattern`` internally.\n\n\nPerformance\n-----------\n\nRunning lots of regular expression matches against thousands of files in Python\nis slow. Alternate regular expression backends can be used to improve\nperformance. ``PathSpec`` and ``GitIgnoreSpec`` both accept a ``backend``\nparameter to control the backend. The default is \"best\" to automatically choose\nthe best available backend. There are currently 3 backends.\n\nThe \"simple\" backend is the default and it simply uses Python's ``re.Pattern``\nobjects that are normally created. This can be the fastest when there's only 1\nor 2 patterns.\n\nThe \"hyperscan\" backend uses the `hyperscan`_ library. Hyperscan tends to be at\nleast 2 times faster than \"simple\", and generally slower than \"re2\". This can be\nfaster than \"re2\" under the right conditions with pattern counts of 1-25.\n\nThe \"re2\" backend uses the `google-re2`_ library (not to be confused with the\n*re2* library on PyPI which is unrelated and abandoned). Google's re2 tends to\nbe significantly faster than \"simple\", and 3 times faster than \"hyperscan\" at\nhigh pattern counts.\n\nSee `benchmarks_backends.md`_ for comparisons between native Python regular\nexpressions and the optional backends.\n\n\n.. _`benchmarks_backends.md`: https://github.com/cpburnz/python-pathspec/blob/master/benchmarks_backends.md\n.. _`google-re2`: https://pypi.org/project/google-re2/\n.. _`hyperscan`: https://pypi.org/project/hyperscan/\n\n\nFAQ\n---\n\n\n1. How do I ignore files like *.gitignore*?\n+++++++++++++++++++++++++++++++++++++++++++\n\n``GitIgnoreSpec`` (and ``PathSpec``) positively match files by default. To find\nthe files to keep, and exclude files like *.gitignore*, you need to set\n``negate=True`` to flip the results::\n\n\t>>> from pathspec import GitIgnoreSpec\n\t>>> spec = GitIgnoreSpec.from_lines([...])\n\t>>> keep_files = set(spec.match_tree_files('path/to/directory', negate=True))\n\t>>> ignore_files = set(spec.match_tree_files('path/to/directory'))\n\n\nLicense\n-------\n\n*pathspec* is licensed under the `Mozilla Public License Version 2.0`_. See\n`LICENSE`_ or the `FAQ`_ for more information.\n\nIn summary, you may use *pathspec* with any closed or open source project\nwithout affecting the license of the larger work so long as you:\n\n- give credit where credit is due,\n\n- and release any custom changes made to *pathspec*.\n\n.. _`Mozilla Public License Version 2.0`: http://www.mozilla.org/MPL/2.0\n.. _`LICENSE`: LICENSE\n.. _`FAQ`: http://www.mozilla.org/MPL/2.0/FAQ.html\n\n\nSource\n------\n\nThe source code for *pathspec* is available from the GitHub repo\n`cpburnz/python-pathspec`_.\n\n.. _`cpburnz/python-pathspec`: https://github.com/cpburnz/python-pathspec\n\n\nInstallation\n------------\n\n*pathspec* is available for install through `PyPI`_::\n\n\tpip install pathspec\n\n*pathspec* can also be built from source. The following packages will be\nrequired:\n\n- `build`_ (>=0.6.0)\n\n*pathspec* can then be built and installed with::\n\n\tpython -m build\n\tpip install dist/pathspec-*-py3-none-any.whl\n\nThe following optional dependencies can be installed:\n\n- `google-re2`_: Enables optional \"re2\" backend.\n- `hyperscan`_: Enables optional \"hyperscan\" backend.\n- `typing-extensions`_: Improves some type hints.\n\n.. _`PyPI`: http://pypi.python.org/pypi/pathspec\n.. _`build`: https://pypi.org/project/build/\n.. _`typing-extensions`: https://pypi.org/project/typing-extensions/\n\n\nDocumentation\n-------------\n\nDocumentation for *pathspec* is available on `Read the Docs`_.\n\nThe full change history can be found in `CHANGES.rst`_ and `Change History`_.\n\nAn upgrade guide is available in `UPGRADING.rst`_ and `Upgrade Guide`_.\n\n.. _`CHANGES.rst`: https://github.com/cpburnz/python-pathspec/blob/master/CHANGES.rst\n.. _`Change History`: https://python-path-specification.readthedocs.io/en/stable/changes.html\n.. _`Read the Docs`: https://python-path-specification.readthedocs.io\n.. _`UPGRADING.rst`: https://github.com/cpburnz/python-pathspec/blob/master/UPGRADING.rst\n.. _`Upgrade Guide`: https://python-path-specification.readthedocs.io/en/stable/upgrading.html\n\n\nOther Languages\n---------------\n\nThe related project `pathspec-ruby`_ (by *highb*) provides a similar library as\na `Ruby gem`_.\n\n.. _`pathspec-ruby`: https://github.com/highb/pathspec-ruby\n.. _`Ruby gem`: https://rubygems.org/gems/pathspec\n\n\nChange History\n==============\n\n\n1.1.1 (2026-04-26)\n------------------\n\nImprovements:\n\n- Improved type checking with mypy and pyright.\n\nBug fixes:\n\n- Fixed typing on `PathSpec[TPattern]` to `PathSpec[TPattern_co]`.\n- Added missing variant type-hint `type[Pattern]` to `PathSpec.from_lines()` parameter `pattern_factory`.\n- Fixed possible type error when using `+` and `+=` operators on `PathSpec`.\n\n\n1.1.0 (2026-04-22)\n------------------\n\nNew features:\n\n- `Issue #108`_: Specialize pattern type for `PathSpec` as `PathSpec[TPattern]` for better debugging of `PathSpec().patterns`.\n\nBug fixes:\n\n- `Issue #93`_: Git discards invalid range notation. `GitIgnoreSpecPattern` now discards patterns with invalid range notation like Git.\n- `Pull #106`_: Fix escape() not escaping backslash characters.\n\nImprovements:\n\n- `Pull #110`_: Nicer debug print outs (and str for regex pattern).\n\n\n.. _`Pull #106`: https://github.com/cpburnz/python-pathspec/pull/106\n.. _`Issue #108`: https://github.com/cpburnz/python-pathspec/issues/108\n.. _`Pull #110`: https://github.com/cpburnz/python-pathspec/pull/110\n\n\n1.0.4 (2026-01-26)\n------------------\n\nBug fixes:\n\n- `Issue #103`_: Using re2 fails if pyre2 is also installed.\n\n.. _`Issue #103`: https://github.com/cpburnz/python-pathspec/issues/103\n\n\n1.0.3 (2026-01-09)\n------------------\n\nBug fixes:\n\n- `Issue #101`_: pyright strict errors with pathspec >= 1.0.0.\n- `Issue #102`_: No module named 'tomllib'.\n\n\n.. _`Issue #101`: https://github.com/cpburnz/python-pathspec/issues/101\n.. _`Issue #102`: https://github.com/cpburnz/python-pathspec/issues/102\n\n\n1.0.2 (2026-01-07)\n------------------\n\nBug fixes:\n\n- Type hint `collections.abc.Callable` does not properly replace `typing.Callable` until Python 3.9.2.\n\n\n1.0.1 (2026-01-06)\n------------------\n\nBug fixes:\n\n- `Issue #100`_: ValueError(f\"{patterns=!r} cannot be empty.\") when using black.\n\n\n.. _`Issue #100`: https://github.com/cpburnz/python-pathspec/issues/100\n\n\n1.0.0 (2026-01-05)\n------------------\n\nMajor changes:\n\n- `Issue #91`_: Dropped support of EoL Python 3.8.\n- Added concept of backends to allow for faster regular expression matching. The backend can be controlled using the `backend` argument to `PathSpec()`, `PathSpec.from_lines()`, `GitIgnoreSpec()`, and `GitIgnoreSpec.from_lines()`.\n- Renamed \"gitwildmatch\" pattern back to \"gitignore\". The \"gitignore\" pattern behaves slightly differently when used with `PathSpec` (*gitignore* as documented) than with `GitIgnoreSpec` (replicates *Git*'s edge cases).\n\nAPI changes:\n\n- Breaking: protected method `pathspec.pathspec.PathSpec._match_file()` (with a leading underscore) has been removed and replaced by backends. This does not affect normal usage of `PathSpec` or `GitIgnoreSpec`. Only custom subclasses will be affected. If this breaks your usage, let me know by `opening an issue <https://github.com/cpburnz/python-pathspec/issues>`_.\n- Deprecated: \"gitwildmatch\" is now an alias for \"gitignore\".\n- Deprecated: `pathspec.patterns.GitWildMatchPattern` is now an alias for `pathspec.patterns.gitignore.spec.GitIgnoreSpecPattern`.\n- Deprecated: `pathspec.patterns.gitwildmatch` module has been replaced by the `pathspec.patterns.gitignore` package.\n- Deprecated: `pathspec.patterns.gitwildmatch.GitWildMatchPattern` is now an alias for `pathspec.patterns.gitignore.spec.GitIgnoreSpecPattern`.\n- Deprecated: `pathspec.patterns.gitwildmatch.GitWildMatchPatternError` is now an alias for `pathspec.patterns.gitignore.GitIgnorePatternError`.\n- Removed: `pathspec.patterns.gitwildmatch.GitIgnorePattern` has been deprecated since v0.4 (2016-07-15).\n- Signature of method `pathspec.pattern.RegexPattern.match_file()` has been changed from `def match_file(self, file: str) -> RegexMatchResult | None` to `def match_file(self, file: AnyStr) -> RegexMatchResult | None` to reflect usage.\n- Signature of class method `pathspec.pattern.RegexPattern.pattern_to_regex()` has been changed from `def pattern_to_regex(cls, pattern: str) -> tuple[str, bool]` to `def pattern_to_regex(cls, pattern: AnyStr) -> tuple[AnyStr | None, bool | None]` to reflect usage and documentation.\n\nNew features:\n\n- Added optional \"hyperscan\" backend using `hyperscan`_ library. It will automatically be used when installed. This dependency can be installed with ``pip install 'pathspec[hyperscan]'``.\n- Added optional \"re2\" backend using the `google-re2`_ library. It will automatically be used when installed. This dependency can be installed with ``pip install 'pathspec[re2]'``.\n- Added optional dependency on `typing-extensions`_ library to improve some type hints.\n\nBug fixes:\n\n- `Issue #93`_: Do not remove leading spaces.\n- `Issue #95`_: Matching for files inside folder does not seem to behave like .gitignore's.\n- `Issue #98`_: UnboundLocalError in RegexPattern when initialized with `pattern=None`.\n- Type hint on return value of `pathspec.pattern.RegexPattern.match_file()` to match documentation.\n\nImprovements:\n\n- Mark Python 3.13 and 3.14 as supported.\n- No-op patterns are now filtered out when matching files, slightly improving performance.\n- Fix performance regression in `iter_tree_files()` from v0.10.\n\n\n.. _`Issue #38`: https://github.com/cpburnz/python-pathspec/issues/38\n.. _`Issue #91`: https://github.com/cpburnz/python-pathspec/issues/91\n.. _`Issue #93`: https://github.com/cpburnz/python-pathspec/issues/93\n.. _`Issue #95`: https://github.com/cpburnz/python-pathspec/issues/95\n.. _`Issue #98`: https://github.com/cpburnz/python-pathspec/issues/98\n.. _`google-re2`: https://pypi.org/project/google-re2/\n.. _`hyperscan`: https://pypi.org/project/hyperscan/\n.. _`typing-extensions`: https://pypi.org/project/typing-extensions/\n\n",
+        "description_content_type": "text/x-rst",
+        "author_email": "\"Caleb P. Burns\" <cpburnz@gmail.com>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Software Development :: Libraries :: Python Modules",
+          "Topic :: Utilities"
+        ],
+        "requires_dist": [
+          "hyperscan >=0.7 ; extra == \"hyperscan\"",
+          "typing-extensions >=4 ; extra == \"optional\"",
+          "google-re2 >=1.1 ; extra == \"re2\""
+        ],
+        "requires_python": ">=3.9",
+        "project_url": [
+          "Change Log, https://python-path-specification.readthedocs.io/en/latest/changes.html",
+          "Documentation, https://python-path-specification.readthedocs.io/en/latest/index.html",
+          "Issue Tracker, https://github.com/cpburnz/python-pathspec/issues",
+          "Source Code, https://github.com/cpburnz/python-pathspec"
+        ],
+        "provides_extra": [
+          "hyperscan",
+          "optional",
+          "re2"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/4b/9d/18ba9730addfc7554c70d6f171fb8dc2c08e774d9fb2b98e7946ef845c59/ruff-0.17.6-py3-none-win_amd64.whl",
+        "archive_info": {
+          "hash": "sha256=9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d",
+          "hashes": {
+            "sha256": "9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "ruff",
+        "version": "0.17.6",
+        "summary": "An extremely fast Python linter and code formatter, written in Rust.",
+        "description": "<!-- Begin section: Overview -->\r\n\r\n# Ruff\r\n\r\n[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)\r\n[![image](https://img.shields.io/pypi/v/ruff.svg)](https://pypi.python.org/pypi/ruff)\r\n[![image](https://img.shields.io/pypi/l/ruff.svg)](https://github.com/astral-sh/ruff/blob/main/LICENSE)\r\n[![image](https://img.shields.io/pypi/pyversions/ruff.svg)](https://pypi.python.org/pypi/ruff)\r\n[![Actions status](https://github.com/astral-sh/ruff/workflows/CI/badge.svg)](https://github.com/astral-sh/ruff/actions)\r\n[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?logo=discord&logoColor=white)](https://discord.com/invite/astral-sh)\r\n\r\n[**Docs**](https://docs.astral.sh/ruff/) | [**Playground**](https://play.ruff.rs/)\r\n\r\nAn extremely fast Python linter and code formatter, written in Rust.\r\n\r\n<p align=\"center\">\r\n  <img alt=\"Shows a bar chart with benchmark results.\" src=\"https://user-images.githubusercontent.com/1309177/232603516-4fb4892d-585c-4b20-b810-3db9161831e4.svg\">\r\n</p>\r\n\r\n<p align=\"center\">\r\n  <i>Linting the CPython codebase from scratch.</i>\r\n</p>\r\n\r\n- ⚡️ 10-100x faster than existing linters (like Flake8) and formatters (like Black)\r\n- 🐍 Installable via `pip`\r\n- 🛠️ `pyproject.toml` support\r\n- 🤝 Python 3.15 compatibility\r\n- ⚖️ Drop-in parity with [Flake8](https://docs.astral.sh/ruff/faq/#how-does-ruffs-linter-compare-to-flake8), [isort](https://docs.astral.sh/ruff/faq/#how-does-ruffs-import-sorting-compare-to-isort), and [Black](https://docs.astral.sh/ruff/faq/#how-does-ruffs-formatter-compare-to-black)\r\n- 📦 Built-in caching, to avoid re-analyzing unchanged files\r\n- 🔧 Fix support, for automatic error correction (e.g., automatically remove unused imports)\r\n- 📏 Over [900 built-in rules](https://docs.astral.sh/ruff/rules/), with native re-implementations\r\n    of popular Flake8 plugins, like flake8-bugbear\r\n- ⌨️ First-party [editor integrations](https://docs.astral.sh/ruff/editors) for [VS Code](https://github.com/astral-sh/ruff-vscode) and [more](https://docs.astral.sh/ruff/editors/setup)\r\n- 🌎 Monorepo-friendly, with [hierarchical and cascading configuration](https://docs.astral.sh/ruff/configuration/#config-file-discovery)\r\n\r\nRuff aims to be orders of magnitude faster than alternative tools while integrating more\r\nfunctionality behind a single, common interface.\r\n\r\nRuff can be used to replace [Flake8](https://pypi.org/project/flake8/) (plus dozens of plugins),\r\n[Black](https://github.com/psf/black), [isort](https://pypi.org/project/isort/),\r\n[pydocstyle](https://pypi.org/project/pydocstyle/), [pyupgrade](https://pypi.org/project/pyupgrade/),\r\n[autoflake](https://pypi.org/project/autoflake/), and more, all while executing tens or hundreds of\r\ntimes faster than any individual tool.\r\n\r\nRuff is actively developed and used in major open-source projects like:\r\n\r\n- [Apache Airflow](https://github.com/apache/airflow)\r\n- [Apache Superset](https://github.com/apache/superset)\r\n- [FastAPI](https://github.com/tiangolo/fastapi)\r\n- [Hugging Face](https://github.com/huggingface/transformers)\r\n- [Pandas](https://github.com/pandas-dev/pandas)\r\n- [SciPy](https://github.com/scipy/scipy)\r\n\r\nRuff is backed by [Astral](https://astral.sh), the creators of\r\n[uv](https://github.com/astral-sh/uv) and [ty](https://github.com/astral-sh/ty).\r\n\r\nRead the [launch\r\npost](https://astral.sh/blog/announcing-astral-the-company-behind-ruff), or the\r\noriginal [project\r\nannouncement](https://notes.crmarsh.com/python-tooling-could-be-much-much-faster).\r\n\r\n## Testimonials\r\n\r\n[**Sebastián Ramírez**](https://twitter.com/tiangolo/status/1591912354882764802), creator\r\nof [FastAPI](https://github.com/tiangolo/fastapi):\r\n\r\n> Ruff is so fast that sometimes I add an intentional bug in the code just to confirm it's actually\r\n> running and checking the code.\r\n\r\n[**Nick Schrock**](https://twitter.com/schrockn/status/1612615862904827904), founder of [Elementl](https://www.elementl.com/),\r\nco-creator of [GraphQL](https://graphql.org/):\r\n\r\n> Why is Ruff a gamechanger? Primarily because it is nearly 1000x faster. Literally. Not a typo. On\r\n> our largest module (dagster itself, 250k LOC) pylint takes about 2.5 minutes, parallelized across 4\r\n> cores on my M1. Running ruff against our _entire_ codebase takes .4 seconds.\r\n\r\n[**Bryan Van de Ven**](https://github.com/bokeh/bokeh/pull/12605), co-creator\r\nof [Bokeh](https://github.com/bokeh/bokeh/), original author\r\nof [Conda](https://docs.conda.io/en/latest/):\r\n\r\n> Ruff is ~150-200x faster than flake8 on my machine, scanning the whole repo takes ~0.2s instead of\r\n> ~20s. This is an enormous quality of life improvement for local dev. It's fast enough that I added\r\n> it as an actual commit hook, which is terrific.\r\n\r\n[**Timothy Crosley**](https://twitter.com/timothycrosley/status/1606420868514877440),\r\ncreator of [isort](https://github.com/PyCQA/isort):\r\n\r\n> Just switched my first project to Ruff. Only one downside so far: it's so fast I couldn't believe\r\n> it was working till I intentionally introduced some errors.\r\n\r\n[**Tim Abbott**](https://github.com/zulip/zulip/pull/23431#issuecomment-1302557034), lead developer of [Zulip](https://github.com/zulip/zulip) (also [here](https://github.com/astral-sh/ruff/issues/465#issuecomment-1317400028)):\r\n\r\n> This is just ridiculously fast... `ruff` is amazing.\r\n\r\n<!-- End section: Overview -->\r\n\r\n## Table of Contents\r\n\r\nFor more, see the [documentation](https://docs.astral.sh/ruff/).\r\n\r\n1. [Getting Started](#getting-started)\r\n1. [Configuration](#configuration)\r\n1. [Rules](#rules)\r\n1. [Contributing](#contributing)\r\n1. [Support](#support)\r\n1. [Acknowledgements](#acknowledgements)\r\n1. [Show Your Support](#show-your-support)\r\n1. [License](#license)\r\n\r\n## Getting Started<a id=\"getting-started\"></a>\r\n\r\nFor more, see the [documentation](https://docs.astral.sh/ruff/).\r\n\r\n### Installation\r\n\r\nRuff is available as [`ruff`](https://pypi.org/project/ruff/) on PyPI.\r\n\r\nInvoke Ruff directly with [`uvx`](https://docs.astral.sh/uv/):\r\n\r\n```shell\r\nuvx ruff@0.17.6 check   # Lint all files in the current directory.\r\nuvx ruff@0.17.6 format  # Format all files in the current directory.\r\n```\r\n\r\nOr install Ruff with `uv` (recommended), `pip`, or `pipx`:\r\n\r\n```shell\r\n# With uv.\r\nuv tool install ruff@latest  # Install Ruff globally.\r\nuv add --dev ruff            # Or add Ruff to your project.\r\n\r\n# With pip.\r\npip install ruff\r\n\r\n# With pipx.\r\npipx install ruff\r\n```\r\n\r\nStarting with version `0.5.0`, Ruff can be installed with our standalone installers:\r\n\r\n```shell\r\n# On macOS and Linux.\r\ncurl -LsSf https://astral.sh/ruff/install.sh | sh\r\n\r\n# On Windows.\r\npowershell -c \"irm https://astral.sh/ruff/install.ps1 | iex\"\r\n\r\n# For a specific version.\r\ncurl -LsSf https://astral.sh/ruff/0.17.6/install.sh | sh\r\npowershell -c \"irm https://astral.sh/ruff/0.17.6/install.ps1 | iex\"\r\n```\r\n\r\nYou can also install Ruff via [Homebrew](https://formulae.brew.sh/formula/ruff), [Conda](https://anaconda.org/conda-forge/ruff),\r\nand with [a variety of other package managers](https://docs.astral.sh/ruff/installation/).\r\n\r\n### Usage\r\n\r\nTo run Ruff as a linter, try any of the following:\r\n\r\n```shell\r\nruff check                          # Lint all files in the current directory (and any subdirectories).\r\nruff check path/to/code/            # Lint all files in `/path/to/code` (and any subdirectories).\r\nruff check path/to/code/*.py        # Lint all `.py` files in `/path/to/code`.\r\nruff check path/to/code/to/file.py  # Lint `file.py`.\r\nruff check @arguments.txt           # Lint using an input file, treating its contents as newline-delimited command-line arguments.\r\n```\r\n\r\nOr, to run Ruff as a formatter:\r\n\r\n```shell\r\nruff format                          # Format all files in the current directory (and any subdirectories).\r\nruff format path/to/code/            # Format all files in `/path/to/code` (and any subdirectories).\r\nruff format path/to/code/*.py        # Format all `.py` files in `/path/to/code`.\r\nruff format path/to/code/to/file.py  # Format `file.py`.\r\nruff format @arguments.txt           # Format using an input file, treating its contents as newline-delimited command-line arguments.\r\n```\r\n\r\nRuff can also be used as a [pre-commit](https://pre-commit.com/) hook via [`ruff-pre-commit`](https://github.com/astral-sh/ruff-pre-commit):\r\n\r\n```yaml\r\n- repo: https://github.com/astral-sh/ruff-pre-commit\r\n  # Ruff version.\r\n  rev: v0.17.6\r\n  hooks:\r\n    # Run the linter.\r\n    - id: ruff-check\r\n      args: [ --fix ]\r\n    # Run the formatter.\r\n    - id: ruff-format\r\n```\r\n\r\nRuff can also be used as a [VS Code extension](https://github.com/astral-sh/ruff-vscode) or with [various other editors](https://docs.astral.sh/ruff/editors/setup).\r\n\r\nRuff can also be used as a [GitHub Action](https://github.com/features/actions) via\r\n[`ruff-action`](https://github.com/astral-sh/ruff-action):\r\n\r\n```yaml\r\nname: Ruff\r\non: [ push, pull_request ]\r\njobs:\r\n  ruff:\r\n    runs-on: ubuntu-latest\r\n    steps:\r\n      - uses: actions/checkout@v4\r\n      - uses: astral-sh/ruff-action@v3\r\n```\r\n\r\n### Configuration<a id=\"configuration\"></a>\r\n\r\nRuff can be configured through a `pyproject.toml`, `ruff.toml`, or `.ruff.toml` file (see:\r\n[_Configuration_](https://docs.astral.sh/ruff/configuration/), or [_Settings_](https://docs.astral.sh/ruff/settings/)\r\nfor a complete list of all configuration options).\r\n\r\nFor the complete list of enabled rules, see [_Default Rules_](https://docs.astral.sh/ruff/default-rules/).\r\n\r\nIf left unspecified, Ruff's default configuration is equivalent to the following `ruff.toml` file:\r\n\r\n```toml\r\n# Exclude a variety of commonly ignored directories.\r\nexclude = [\r\n    \".bzr\",\r\n    \".direnv\",\r\n    \".eggs\",\r\n    \".git\",\r\n    \".git-rewrite\",\r\n    \".hg\",\r\n    \".ipynb_checkpoints\",\r\n    \".mypy_cache\",\r\n    \".nox\",\r\n    \".pants.d\",\r\n    \".pyenv\",\r\n    \".pytest_cache\",\r\n    \".pytype\",\r\n    \".ruff_cache\",\r\n    \".svn\",\r\n    \".tox\",\r\n    \".venv\",\r\n    \".vscode\",\r\n    \"__pypackages__\",\r\n    \"_build\",\r\n    \"buck-out\",\r\n    \"build\",\r\n    \"dist\",\r\n    \"node_modules\",\r\n    \"site-packages\",\r\n    \"venv\",\r\n]\r\n\r\n# Same as Black.\r\nline-length = 88\r\nindent-width = 4\r\n\r\n# Assume Python 3.11\r\ntarget-version = \"py311\"\r\n\r\n[lint]\r\n# select = [...]  # See the Default Rules page for the full listing.\r\nignore = []\r\n\r\n# Allow fix for all enabled rules (when `--fix`) is provided.\r\nfixable = [\"ALL\"]\r\nunfixable = []\r\n\r\n# Allow unused variables when underscore-prefixed.\r\ndummy-variable-rgx = \"^(_+|(_+[\\\\p{XID_Continue}]*[\\\\p{XID_Continue}--_]+?))$\"\r\n\r\n[format]\r\n# Like Black, use double quotes for strings.\r\nquote-style = \"double\"\r\n\r\n# Like Black, indent with spaces, rather than tabs.\r\nindent-style = \"space\"\r\n\r\n# Like Black, respect magic trailing commas.\r\nskip-magic-trailing-comma = false\r\n\r\n# Like Black, automatically detect the appropriate line ending.\r\nline-ending = \"auto\"\r\n```\r\n\r\nNote that, in a `pyproject.toml`, each section header should be prefixed with `tool.ruff`. For\r\nexample, `[lint]` should be replaced with `[tool.ruff.lint]`.\r\n\r\nSome configuration options can be provided via dedicated command-line arguments, such as those\r\nrelated to rule enablement and disablement, file discovery, and logging level:\r\n\r\n```shell\r\nruff check --select F401 --select F403 --quiet\r\n```\r\n\r\nThe remaining configuration options can be provided through a catch-all `--config` argument:\r\n\r\n```shell\r\nruff check --config \"lint.per-file-ignores = {'some_file.py' = ['F841']}\"\r\n```\r\n\r\nTo opt in to the latest lint rules, formatter style changes, interface updates, and more, enable\r\n[preview mode](https://docs.astral.sh/ruff/preview/) by setting `preview = true` in your configuration\r\nfile or passing `--preview` on the command line. Preview mode enables a collection of unstable\r\nfeatures that may change prior to stabilization.\r\n\r\nSee `ruff help` for more on Ruff's top-level commands, or `ruff help check` and `ruff help format`\r\nfor more on the linting and formatting commands, respectively.\r\n\r\n## Rules<a id=\"rules\"></a>\r\n\r\n<!-- Begin section: Rules -->\r\n\r\n**Ruff supports over 900 lint rules**, many of which are inspired by popular tools like Flake8,\r\nisort, pyupgrade, and others. Regardless of the rule's origin, Ruff re-implements every rule in\r\nRust as a first-party feature.\r\n\r\nBy default, Ruff enables rules from the `F`, `E`, `B`, `UP`, and `RUF` categories,\r\nas well as many more, omitting any stylistic rules that overlap with the use of a formatter, like\r\n`ruff format` or [Black](https://github.com/psf/black).\r\n\r\nIf you're just getting started with Ruff, **the default rule set is a great place to start**: it\r\ncatches a wide variety of common errors (like unused imports) with zero configuration. See\r\n[_Default Rules_](https://docs.astral.sh/ruff/default-rules/) for the complete list.\r\n\r\n<!-- End section: Rules -->\r\n\r\nBeyond the defaults, Ruff re-implements some of the most popular Flake8 plugins and related code\r\nquality tools, including:\r\n\r\n- [autoflake](https://pypi.org/project/autoflake/)\r\n- [eradicate](https://pypi.org/project/eradicate/)\r\n- [flake8-2020](https://pypi.org/project/flake8-2020/)\r\n- [flake8-annotations](https://pypi.org/project/flake8-annotations/)\r\n- [flake8-async](https://pypi.org/project/flake8-async)\r\n- [flake8-bandit](https://pypi.org/project/flake8-bandit/) ([#1646](https://github.com/astral-sh/ruff/issues/1646))\r\n- [flake8-blind-except](https://pypi.org/project/flake8-blind-except/)\r\n- [flake8-boolean-trap](https://pypi.org/project/flake8-boolean-trap/)\r\n- [flake8-bugbear](https://pypi.org/project/flake8-bugbear/)\r\n- [flake8-builtins](https://pypi.org/project/flake8-builtins/)\r\n- [flake8-commas](https://pypi.org/project/flake8-commas/)\r\n- [flake8-comprehensions](https://pypi.org/project/flake8-comprehensions/)\r\n- [flake8-copyright](https://pypi.org/project/flake8-copyright/)\r\n- [flake8-datetimez](https://pypi.org/project/flake8-datetimez/)\r\n- [flake8-debugger](https://pypi.org/project/flake8-debugger/)\r\n- [flake8-django](https://pypi.org/project/flake8-django/)\r\n- [flake8-docstrings](https://pypi.org/project/flake8-docstrings/)\r\n- [flake8-eradicate](https://pypi.org/project/flake8-eradicate/)\r\n- [flake8-errmsg](https://pypi.org/project/flake8-errmsg/)\r\n- [flake8-executable](https://pypi.org/project/flake8-executable/)\r\n- [flake8-future-annotations](https://pypi.org/project/flake8-future-annotations/)\r\n- [flake8-gettext](https://pypi.org/project/flake8-gettext/)\r\n- [flake8-implicit-str-concat](https://pypi.org/project/flake8-implicit-str-concat/)\r\n- [flake8-import-conventions](https://github.com/joaopalmeiro/flake8-import-conventions)\r\n- [flake8-logging](https://pypi.org/project/flake8-logging/)\r\n- [flake8-logging-format](https://pypi.org/project/flake8-logging-format/)\r\n- [flake8-no-pep420](https://pypi.org/project/flake8-no-pep420)\r\n- [flake8-pie](https://pypi.org/project/flake8-pie/)\r\n- [flake8-print](https://pypi.org/project/flake8-print/)\r\n- [flake8-pyi](https://pypi.org/project/flake8-pyi/)\r\n- [flake8-pytest-style](https://pypi.org/project/flake8-pytest-style/)\r\n- [flake8-quotes](https://pypi.org/project/flake8-quotes/)\r\n- [flake8-raise](https://pypi.org/project/flake8-raise/)\r\n- [flake8-return](https://pypi.org/project/flake8-return/)\r\n- [flake8-self](https://pypi.org/project/flake8-self/)\r\n- [flake8-simplify](https://pypi.org/project/flake8-simplify/)\r\n- [flake8-slots](https://pypi.org/project/flake8-slots/)\r\n- [flake8-super](https://pypi.org/project/flake8-super/)\r\n- [flake8-tidy-imports](https://pypi.org/project/flake8-tidy-imports/)\r\n- [flake8-todos](https://pypi.org/project/flake8-todos/)\r\n- [flake8-type-checking](https://pypi.org/project/flake8-type-checking/)\r\n- [flake8-use-pathlib](https://pypi.org/project/flake8-use-pathlib/)\r\n- [flynt](https://pypi.org/project/flynt/) ([#2102](https://github.com/astral-sh/ruff/issues/2102))\r\n- [isort](https://pypi.org/project/isort/)\r\n- [mccabe](https://pypi.org/project/mccabe/)\r\n- [pandas-vet](https://pypi.org/project/pandas-vet/)\r\n- [pep8-naming](https://pypi.org/project/pep8-naming/)\r\n- [pydocstyle](https://pypi.org/project/pydocstyle/)\r\n- [pygrep-hooks](https://github.com/pre-commit/pygrep-hooks)\r\n- [pylint-airflow](https://pypi.org/project/pylint-airflow/)\r\n- [pyupgrade](https://pypi.org/project/pyupgrade/)\r\n- [tryceratops](https://pypi.org/project/tryceratops/)\r\n- [yesqa](https://pypi.org/project/yesqa/)\r\n\r\nFor the complete list of supported rules, see [_Rules_](https://docs.astral.sh/ruff/rules/).\r\n\r\n## Contributing<a id=\"contributing\"></a>\r\n\r\nContributions are welcome and highly appreciated. To get started, check out the\r\n[**contributing guidelines**](https://docs.astral.sh/ruff/contributing/).\r\n\r\nYou can also join us on [**Discord**](https://discord.com/invite/astral-sh).\r\n\r\n## Support<a id=\"support\"></a>\r\n\r\nHaving trouble? Check out the existing issues on [**GitHub**](https://github.com/astral-sh/ruff/issues),\r\nor feel free to [**open a new one**](https://github.com/astral-sh/ruff/issues/new).\r\n\r\nYou can also ask for help on [**Discord**](https://discord.com/invite/astral-sh).\r\n\r\n## Acknowledgements<a id=\"acknowledgements\"></a>\r\n\r\nRuff's linter draws on both the APIs and implementation details of many other\r\ntools in the Python ecosystem, especially [Flake8](https://github.com/PyCQA/flake8), [Pyflakes](https://github.com/PyCQA/pyflakes),\r\n[pycodestyle](https://github.com/PyCQA/pycodestyle), [pydocstyle](https://github.com/PyCQA/pydocstyle),\r\n[pyupgrade](https://github.com/asottile/pyupgrade), and [isort](https://github.com/PyCQA/isort).\r\n\r\nIn some cases, Ruff includes a \"direct\" Rust port of the corresponding tool.\r\nWe're grateful to the maintainers of these tools for their work, and for all\r\nthe value they've provided to the Python community.\r\n\r\nRuff's formatter is built on a fork of Rome's [`rome_formatter`](https://github.com/rome/tools/tree/main/crates/rome_formatter),\r\nand again draws on both API and implementation details from [Rome](https://github.com/rome/tools),\r\n[Prettier](https://github.com/prettier/prettier), and [Black](https://github.com/psf/black).\r\n\r\nRuff's import resolver is based on the import resolution algorithm from [Pyright](https://github.com/microsoft/pyright).\r\n\r\nRuff is also influenced by a number of tools outside the Python ecosystem, like\r\n[Clippy](https://github.com/rust-lang/rust-clippy) and [ESLint](https://github.com/eslint/eslint).\r\n\r\nRuff is the beneficiary of a large number of [contributors](https://github.com/astral-sh/ruff/graphs/contributors).\r\n\r\nRuff is released under the MIT license.\r\n\r\n## Show Your Support\r\n\r\nIf you're using Ruff, consider adding the Ruff badge to your project's `README.md`:\r\n\r\n```md\r\n[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)\r\n```\r\n\r\n...or `README.rst`:\r\n\r\n```rst\r\n.. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json\r\n    :target: https://github.com/astral-sh/ruff\r\n    :alt: Ruff\r\n```\r\n\r\n...or, as HTML:\r\n\r\n```html\r\n<a href=\"https://github.com/astral-sh/ruff\"><img src=\"https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json\" alt=\"Ruff\" style=\"max-width:100%;\"></a>\r\n```\r\n\r\n## License<a id=\"license\"></a>\r\n\r\nThis repository is licensed under the [MIT License](https://github.com/astral-sh/ruff/blob/main/LICENSE)\r\n\r\n<div align=\"center\">\r\n  <a target=\"_blank\" href=\"https://astral.sh\" style=\"background:none\">\r\n    <img src=\"https://raw.githubusercontent.com/astral-sh/ruff/main/assets/svg/Astral.svg\" alt=\"Made by Astral\">\r\n  </a>\r\n</div>\r\n\n",
+        "description_content_type": "text/markdown; charset=UTF-8; variant=GFM",
+        "keywords": [
+          "automation",
+          "flake8",
+          "pycodestyle",
+          "pyflakes",
+          "pylint",
+          "clippy"
+        ],
+        "home_page": "https://docs.astral.sh/ruff",
+        "author_email": "\"Astral Software Inc.\" <hey@astral.sh>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3.7",
+          "Programming Language :: Python :: 3.8",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Programming Language :: Python :: 3 :: Only",
+          "Programming Language :: Rust",
+          "Topic :: Software Development :: Libraries :: Python Modules",
+          "Topic :: Software Development :: Quality Assurance"
+        ],
+        "requires_python": ">=3.7",
+        "project_url": [
+          "Changelog, https://github.com/astral-sh/ruff/blob/main/CHANGELOG.md",
+          "Documentation, https://docs.astral.sh/ruff/",
+          "Repository, https://github.com/astral-sh/ruff"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+          "hashes": {
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "typing_extensions",
+        "version": "4.16.0",
+        "summary": "Backported and Experimental Type Hints for Python 3.9+",
+        "description": "# Typing Extensions\n\n[![Chat at https://gitter.im/python/typing](https://badges.gitter.im/python/typing.svg)](https://gitter.im/python/typing)\n\n[Documentation](https://typing-extensions.readthedocs.io/en/latest/#) –\n[PyPI](https://pypi.org/project/typing-extensions/)\n\n## Overview\n\nThe `typing_extensions` module serves two related purposes:\n\n- Enable use of new type system features on older Python versions. For example,\n  `typing.TypeGuard` is new in Python 3.10, but `typing_extensions` allows\n  users on previous Python versions to use it too.\n- Enable experimentation with new type system PEPs before they are accepted and\n  added to the `typing` module.\n\n`typing_extensions` is treated specially by static type checkers such as\nmypy and pyright. Objects defined in `typing_extensions` are treated the same\nway as equivalent forms in `typing`.\n\n`typing_extensions` uses\n[Semantic Versioning](https://semver.org/). The\nmajor version will be incremented only for backwards-incompatible changes.\nTherefore, it's safe to depend\non `typing_extensions` like this: `typing_extensions ~=x.y`,\nwhere `x.y` is the first version that includes all features you need.\n[This](https://packaging.python.org/en/latest/specifications/version-specifiers/#compatible-release)\nis equivalent to `typing_extensions >=x.y, <(x+1)`. Do not depend on `~= x.y.z`\nunless you really know what you're doing; that defeats the purpose of\nsemantic versioning.\n\n## Included items\n\nSee [the documentation](https://typing-extensions.readthedocs.io/en/latest/#) for a\ncomplete listing of module contents.\n\n## Contributing\n\nSee [CONTRIBUTING.md](https://github.com/python/typing_extensions/blob/main/CONTRIBUTING.md)\nfor how to contribute to `typing_extensions`.\n\n",
+        "description_content_type": "text/markdown",
+        "keywords": [
+          "annotations",
+          "backport",
+          "checker",
+          "checking",
+          "function",
+          "hinting",
+          "hints",
+          "type",
+          "typechecking",
+          "typehinting",
+          "typehints",
+          "typing"
+        ],
+        "author_email": "\"Guido van Rossum, Jukka Lehtosalo, Łukasz Langa, Michael Lee\" <levkivskyi@gmail.com>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3 :: Only",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Topic :: Software Development"
+        ],
+        "requires_python": ">=3.9",
+        "project_url": [
+          "Bug Tracker, https://github.com/python/typing_extensions/issues",
+          "Changes, https://github.com/python/typing_extensions/blob/main/CHANGELOG.md",
+          "Documentation, https://typing-extensions.readthedocs.io/",
+          "Home, https://github.com/python/typing_extensions",
+          "Q & A, https://github.com/python/typing/discussions",
+          "Repository, https://github.com/python/typing_extensions"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+          "hashes": {
+            "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": false,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "colorama",
+        "version": "0.4.6",
+        "summary": "Cross-platform colored terminal text.",
+        "description": ".. image:: https://img.shields.io/pypi/v/colorama.svg\n    :target: https://pypi.org/project/colorama/\n    :alt: Latest Version\n\n.. image:: https://img.shields.io/pypi/pyversions/colorama.svg\n    :target: https://pypi.org/project/colorama/\n    :alt: Supported Python versions\n\n.. image:: https://github.com/tartley/colorama/actions/workflows/test.yml/badge.svg\n    :target: https://github.com/tartley/colorama/actions/workflows/test.yml\n    :alt: Build Status\n\nColorama\n========\n\nMakes ANSI escape character sequences (for producing colored terminal text and\ncursor positioning) work under MS Windows.\n\n.. |donate| image:: https://www.paypalobjects.com/en_US/i/btn/btn_donate_SM.gif\n  :target: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=2MZ9D2GMLYCUJ&item_name=Colorama&currency_code=USD\n  :alt: Donate with Paypal\n\n`PyPI for releases <https://pypi.org/project/colorama/>`_ |\n`Github for source <https://github.com/tartley/colorama>`_ |\n`Colorama for enterprise on Tidelift <https://github.com/tartley/colorama/blob/master/ENTERPRISE.md>`_\n\nIf you find Colorama useful, please |donate| to the authors. Thank you!\n\nInstallation\n------------\n\nTested on CPython 2.7, 3.7, 3.8, 3.9 and 3.10 and Pypy 2.7 and 3.8.\n\nNo requirements other than the standard library.\n\n.. code-block:: bash\n\n    pip install colorama\n    # or\n    conda install -c anaconda colorama\n\nDescription\n-----------\n\nANSI escape character sequences have long been used to produce colored terminal\ntext and cursor positioning on Unix and Macs. Colorama makes this work on\nWindows, too, by wrapping ``stdout``, stripping ANSI sequences it finds (which\nwould appear as gobbledygook in the output), and converting them into the\nappropriate win32 calls to modify the state of the terminal. On other platforms,\nColorama does nothing.\n\nThis has the upshot of providing a simple cross-platform API for printing\ncolored terminal text from Python, and has the happy side-effect that existing\napplications or libraries which use ANSI sequences to produce colored output on\nLinux or Macs can now also work on Windows, simply by calling\n``colorama.just_fix_windows_console()`` (since v0.4.6) or ``colorama.init()``\n(all versions, but may have other side-effects – see below).\n\nAn alternative approach is to install ``ansi.sys`` on Windows machines, which\nprovides the same behaviour for all applications running in terminals. Colorama\nis intended for situations where that isn't easy (e.g., maybe your app doesn't\nhave an installer.)\n\nDemo scripts in the source code repository print some colored text using\nANSI sequences. Compare their output under Gnome-terminal's built in ANSI\nhandling, versus on Windows Command-Prompt using Colorama:\n\n.. image:: https://github.com/tartley/colorama/raw/master/screenshots/ubuntu-demo.png\n    :width: 661\n    :height: 357\n    :alt: ANSI sequences on Ubuntu under gnome-terminal.\n\n.. image:: https://github.com/tartley/colorama/raw/master/screenshots/windows-demo.png\n    :width: 668\n    :height: 325\n    :alt: Same ANSI sequences on Windows, using Colorama.\n\nThese screenshots show that, on Windows, Colorama does not support ANSI 'dim\ntext'; it looks the same as 'normal text'.\n\nUsage\n-----\n\nInitialisation\n..............\n\nIf the only thing you want from Colorama is to get ANSI escapes to work on\nWindows, then run:\n\n.. code-block:: python\n\n    from colorama import just_fix_windows_console\n    just_fix_windows_console()\n\nIf you're on a recent version of Windows 10 or better, and your stdout/stderr\nare pointing to a Windows console, then this will flip the magic configuration\nswitch to enable Windows' built-in ANSI support.\n\nIf you're on an older version of Windows, and your stdout/stderr are pointing to\na Windows console, then this will wrap ``sys.stdout`` and/or ``sys.stderr`` in a\nmagic file object that intercepts ANSI escape sequences and issues the\nappropriate Win32 calls to emulate them.\n\nIn all other circumstances, it does nothing whatsoever. Basically the idea is\nthat this makes Windows act like Unix with respect to ANSI escape handling.\n\nIt's safe to call this function multiple times. It's safe to call this function\non non-Windows platforms, but it won't do anything. It's safe to call this\nfunction when one or both of your stdout/stderr are redirected to a file – it\nwon't do anything to those streams.\n\nAlternatively, you can use the older interface with more features (but also more\npotential footguns):\n\n.. code-block:: python\n\n    from colorama import init\n    init()\n\nThis does the same thing as ``just_fix_windows_console``, except for the\nfollowing differences:\n\n- It's not safe to call ``init`` multiple times; you can end up with multiple\n  layers of wrapping and broken ANSI support.\n\n- Colorama will apply a heuristic to guess whether stdout/stderr support ANSI,\n  and if it thinks they don't, then it will wrap ``sys.stdout`` and\n  ``sys.stderr`` in a magic file object that strips out ANSI escape sequences\n  before printing them. This happens on all platforms, and can be convenient if\n  you want to write your code to emit ANSI escape sequences unconditionally, and\n  let Colorama decide whether they should actually be output. But note that\n  Colorama's heuristic is not particularly clever.\n\n- ``init`` also accepts explicit keyword args to enable/disable various\n  functionality – see below.\n\nTo stop using Colorama before your program exits, simply call ``deinit()``.\nThis will restore ``stdout`` and ``stderr`` to their original values, so that\nColorama is disabled. To resume using Colorama again, call ``reinit()``; it is\ncheaper than calling ``init()`` again (but does the same thing).\n\nMost users should depend on ``colorama >= 0.4.6``, and use\n``just_fix_windows_console``. The old ``init`` interface will be supported\nindefinitely for backwards compatibility, but we don't plan to fix any issues\nwith it, also for backwards compatibility.\n\nColored Output\n..............\n\nCross-platform printing of colored text can then be done using Colorama's\nconstant shorthand for ANSI escape sequences. These are deliberately\nrudimentary, see below.\n\n.. code-block:: python\n\n    from colorama import Fore, Back, Style\n    print(Fore.RED + 'some red text')\n    print(Back.GREEN + 'and with a green background')\n    print(Style.DIM + 'and in dim text')\n    print(Style.RESET_ALL)\n    print('back to normal now')\n\n...or simply by manually printing ANSI sequences from your own code:\n\n.. code-block:: python\n\n    print('\\033[31m' + 'some red text')\n    print('\\033[39m') # and reset to default color\n\n...or, Colorama can be used in conjunction with existing ANSI libraries\nsuch as the venerable `Termcolor <https://pypi.org/project/termcolor/>`_\nthe fabulous `Blessings <https://pypi.org/project/blessings/>`_,\nor the incredible `_Rich <https://pypi.org/project/rich/>`_.\n\nIf you wish Colorama's Fore, Back and Style constants were more capable,\nthen consider using one of the above highly capable libraries to generate\ncolors, etc, and use Colorama just for its primary purpose: to convert\nthose ANSI sequences to also work on Windows:\n\nSIMILARLY, do not send PRs adding the generation of new ANSI types to Colorama.\nWe are only interested in converting ANSI codes to win32 API calls, not\nshortcuts like the above to generate ANSI characters.\n\n.. code-block:: python\n\n    from colorama import just_fix_windows_console\n    from termcolor import colored\n\n    # use Colorama to make Termcolor work on Windows too\n    just_fix_windows_console()\n\n    # then use Termcolor for all colored text output\n    print(colored('Hello, World!', 'green', 'on_red'))\n\nAvailable formatting constants are::\n\n    Fore: BLACK, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE, RESET.\n    Back: BLACK, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE, RESET.\n    Style: DIM, NORMAL, BRIGHT, RESET_ALL\n\n``Style.RESET_ALL`` resets foreground, background, and brightness. Colorama will\nperform this reset automatically on program exit.\n\nThese are fairly well supported, but not part of the standard::\n\n    Fore: LIGHTBLACK_EX, LIGHTRED_EX, LIGHTGREEN_EX, LIGHTYELLOW_EX, LIGHTBLUE_EX, LIGHTMAGENTA_EX, LIGHTCYAN_EX, LIGHTWHITE_EX\n    Back: LIGHTBLACK_EX, LIGHTRED_EX, LIGHTGREEN_EX, LIGHTYELLOW_EX, LIGHTBLUE_EX, LIGHTMAGENTA_EX, LIGHTCYAN_EX, LIGHTWHITE_EX\n\nCursor Positioning\n..................\n\nANSI codes to reposition the cursor are supported. See ``demos/demo06.py`` for\nan example of how to generate them.\n\nInit Keyword Args\n.................\n\n``init()`` accepts some ``**kwargs`` to override default behaviour.\n\ninit(autoreset=False):\n    If you find yourself repeatedly sending reset sequences to turn off color\n    changes at the end of every print, then ``init(autoreset=True)`` will\n    automate that:\n\n    .. code-block:: python\n\n        from colorama import init\n        init(autoreset=True)\n        print(Fore.RED + 'some red text')\n        print('automatically back to default color again')\n\ninit(strip=None):\n    Pass ``True`` or ``False`` to override whether ANSI codes should be\n    stripped from the output. The default behaviour is to strip if on Windows\n    or if output is redirected (not a tty).\n\ninit(convert=None):\n    Pass ``True`` or ``False`` to override whether to convert ANSI codes in the\n    output into win32 calls. The default behaviour is to convert if on Windows\n    and output is to a tty (terminal).\n\ninit(wrap=True):\n    On Windows, Colorama works by replacing ``sys.stdout`` and ``sys.stderr``\n    with proxy objects, which override the ``.write()`` method to do their work.\n    If this wrapping causes you problems, then this can be disabled by passing\n    ``init(wrap=False)``. The default behaviour is to wrap if ``autoreset`` or\n    ``strip`` or ``convert`` are True.\n\n    When wrapping is disabled, colored printing on non-Windows platforms will\n    continue to work as normal. To do cross-platform colored output, you can\n    use Colorama's ``AnsiToWin32`` proxy directly:\n\n    .. code-block:: python\n\n        import sys\n        from colorama import init, AnsiToWin32\n        init(wrap=False)\n        stream = AnsiToWin32(sys.stderr).stream\n\n        # Python 2\n        print >>stream, Fore.BLUE + 'blue text on stderr'\n\n        # Python 3\n        print(Fore.BLUE + 'blue text on stderr', file=stream)\n\nRecognised ANSI Sequences\n.........................\n\nANSI sequences generally take the form::\n\n    ESC [ <param> ; <param> ... <command>\n\nWhere ``<param>`` is an integer, and ``<command>`` is a single letter. Zero or\nmore params are passed to a ``<command>``. If no params are passed, it is\ngenerally synonymous with passing a single zero. No spaces exist in the\nsequence; they have been inserted here simply to read more easily.\n\nThe only ANSI sequences that Colorama converts into win32 calls are::\n\n    ESC [ 0 m       # reset all (colors and brightness)\n    ESC [ 1 m       # bright\n    ESC [ 2 m       # dim (looks same as normal brightness)\n    ESC [ 22 m      # normal brightness\n\n    # FOREGROUND:\n    ESC [ 30 m      # black\n    ESC [ 31 m      # red\n    ESC [ 32 m      # green\n    ESC [ 33 m      # yellow\n    ESC [ 34 m      # blue\n    ESC [ 35 m      # magenta\n    ESC [ 36 m      # cyan\n    ESC [ 37 m      # white\n    ESC [ 39 m      # reset\n\n    # BACKGROUND\n    ESC [ 40 m      # black\n    ESC [ 41 m      # red\n    ESC [ 42 m      # green\n    ESC [ 43 m      # yellow\n    ESC [ 44 m      # blue\n    ESC [ 45 m      # magenta\n    ESC [ 46 m      # cyan\n    ESC [ 47 m      # white\n    ESC [ 49 m      # reset\n\n    # cursor positioning\n    ESC [ y;x H     # position cursor at x across, y down\n    ESC [ y;x f     # position cursor at x across, y down\n    ESC [ n A       # move cursor n lines up\n    ESC [ n B       # move cursor n lines down\n    ESC [ n C       # move cursor n characters forward\n    ESC [ n D       # move cursor n characters backward\n\n    # clear the screen\n    ESC [ mode J    # clear the screen\n\n    # clear the line\n    ESC [ mode K    # clear the line\n\nMultiple numeric params to the ``'m'`` command can be combined into a single\nsequence::\n\n    ESC [ 36 ; 45 ; 1 m     # bright cyan text on magenta background\n\nAll other ANSI sequences of the form ``ESC [ <param> ; <param> ... <command>``\nare silently stripped from the output on Windows.\n\nAny other form of ANSI sequence, such as single-character codes or alternative\ninitial characters, are not recognised or stripped. It would be cool to add\nthem though. Let me know if it would be useful for you, via the Issues on\nGitHub.\n\nStatus & Known Problems\n-----------------------\n\nI've personally only tested it on Windows XP (CMD, Console2), Ubuntu\n(gnome-terminal, xterm), and OS X.\n\nSome valid ANSI sequences aren't recognised.\n\nIf you're hacking on the code, see `README-hacking.md`_. ESPECIALLY, see the\nexplanation there of why we do not want PRs that allow Colorama to generate new\ntypes of ANSI codes.\n\nSee outstanding issues and wish-list:\nhttps://github.com/tartley/colorama/issues\n\nIf anything doesn't work for you, or doesn't do what you expected or hoped for,\nI'd love to hear about it on that issues list, would be delighted by patches,\nand would be happy to grant commit access to anyone who submits a working patch\nor two.\n\n.. _README-hacking.md: README-hacking.md\n\nLicense\n-------\n\nCopyright Jonathan Hartley & Arnon Yaari, 2013-2020. BSD 3-Clause license; see\nLICENSE file.\n\nProfessional support\n--------------------\n\n.. |tideliftlogo| image:: https://cdn2.hubspot.net/hubfs/4008838/website/logos/logos_for_download/Tidelift_primary-shorthand-logo.png\n   :alt: Tidelift\n   :target: https://tidelift.com/subscription/pkg/pypi-colorama?utm_source=pypi-colorama&utm_medium=referral&utm_campaign=readme\n\n.. list-table::\n   :widths: 10 100\n\n   * - |tideliftlogo|\n     - Professional support for colorama is available as part of the\n       `Tidelift Subscription`_.\n       Tidelift gives software development teams a single source for purchasing\n       and maintaining their software, with professional grade assurances from\n       the experts who know it best, while seamlessly integrating with existing\n       tools.\n\n.. _Tidelift Subscription: https://tidelift.com/subscription/pkg/pypi-colorama?utm_source=pypi-colorama&utm_medium=referral&utm_campaign=readme\n\nThanks\n------\n\nSee the CHANGELOG for more thanks!\n\n* Marc Schlaich (schlamar) for a ``setup.py`` fix for Python2.5.\n* Marc Abramowitz, reported & fixed a crash on exit with closed ``stdout``,\n  providing a solution to issue #7's setuptools/distutils debate,\n  and other fixes.\n* User 'eryksun', for guidance on correctly instantiating ``ctypes.windll``.\n* Matthew McCormick for politely pointing out a longstanding crash on non-Win.\n* Ben Hoyt, for a magnificent fix under 64-bit Windows.\n* Jesse at Empty Square for submitting a fix for examples in the README.\n* User 'jamessp', an observant documentation fix for cursor positioning.\n* User 'vaal1239', Dave Mckee & Lackner Kristof for a tiny but much-needed Win7\n  fix.\n* Julien Stuyck, for wisely suggesting Python3 compatible updates to README.\n* Daniel Griffith for multiple fabulous patches.\n* Oscar Lesta for a valuable fix to stop ANSI chars being sent to non-tty\n  output.\n* Roger Binns, for many suggestions, valuable feedback, & bug reports.\n* Tim Golden for thought and much appreciated feedback on the initial idea.\n* User 'Zearin' for updates to the README file.\n* John Szakmeister for adding support for light colors\n* Charles Merriam for adding documentation to demos\n* Jurko for a fix on 64-bit Windows CPython2.5 w/o ctypes\n* Florian Bruhin for a fix when stdout or stderr are None\n* Thomas Weininger for fixing ValueError on Windows\n* Remi Rampin for better Github integration and fixes to the README file\n* Simeon Visser for closing a file handle using 'with' and updating classifiers\n  to include Python 3.3 and 3.4\n* Andy Neff for fixing RESET of LIGHT_EX colors.\n* Jonathan Hartley for the initial idea and implementation.\n",
+        "description_content_type": "text/x-rst",
+        "keywords": [
+          "ansi",
+          "color",
+          "colour",
+          "crossplatform",
+          "terminal",
+          "text",
+          "windows",
+          "xplatform"
+        ],
+        "author_email": "Jonathan Hartley <tartley@tartley.com>",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: BSD License",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 2",
+          "Programming Language :: Python :: 2.7",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.7",
+          "Programming Language :: Python :: 3.8",
+          "Programming Language :: Python :: 3.9",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Terminals"
+        ],
+        "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7",
+        "project_url": [
+          "Homepage, https://github.com/tartley/colorama"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/d2/f0/834e479e47e499b6478e807fb57b31cc2db696c4db30557bb6f5aea4a90b/mando-0.7.1-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=26ef1d70928b6057ee3ca12583d73c63e05c49de8972d620c278a7b206581a8a",
+          "hashes": {
+            "sha256": "26ef1d70928b6057ee3ca12583d73c63e05c49de8972d620c278a7b206581a8a"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": false,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "mando",
+        "version": "0.7.1",
+        "platform": [
+          "any"
+        ],
+        "summary": "Create Python CLI apps with little to no effort at all!",
+        "description": "mando: CLI interfaces for Humans!\n=================================\n\n.. image:: https://img.shields.io/travis/rubik/mando\n    :alt: Travis-CI badge\n    :target: https://travis-ci.org/rubik/mando\n\n.. image:: https://img.shields.io/coveralls/rubik/mando\n    :alt: Coveralls badge\n    :target: https://coveralls.io/r/rubik/mando\n\n.. image:: https://img.shields.io/pypi/implementation/mando?label=%20&logo=python&logoColor=white\n    :alt: PyPI - Implementation\n\n.. image:: https://img.shields.io/pypi/v/mando\n    :alt: Latest release\n    :target: https://pypi.python.org/pypi/mando\n\n.. image:: https://img.shields.io/pypi/l/mando\n    :alt: PyPI - License\n    :target: https://pypi.org/project/mando/\n\n.. image:: https://img.shields.io/pypi/pyversions/mando\n    :alt: PyPI - Python Version\n    :target: https://pypi.org/project/mando/\n\n.. image:: https://img.shields.io/pypi/format/mando\n    :alt: Download format\n    :target: http://pythonwheels.com/\n\n\nmando is a wrapper around ``argparse``, and allows you to write complete CLI\napplications in seconds while maintaining all the flexibility.\n\nInstallation\n------------\n\n.. code-block:: console\n\n    $ pip install mando\n\nThe problem\n-----------\n\nWhile ``argparse`` is great for simple command line applications with only\none, default command, when you have to add multiple commands and manage them\nthings get really messy and long. But don't worry, mando comes to help!\n\nQuickstart\n----------\n\n.. code-block:: python\n\n    from mando import command, main\n\n    @command\n    def echo(text, capitalize=False):\n        '''Echo the given text.'''\n        if capitalize:\n            text = text.upper()\n        print(text)\n\n    if __name__ == '__main__':\n        main()\n\nGenerated help:\n\n.. code-block:: console\n\n    $ python example.py -h\n    usage: example.py [-h] {echo} ...\n\n    positional arguments:\n      {echo}\n        echo      Echo the given text.\n\n    optional arguments:\n      -h, --help  show this help message and exit\n\n    $ python example.py echo -h\n    usage: example.py echo [-h] [--capitalize] text\n\n    Echo the given text.\n\n    positional arguments:\n      text\n\n    optional arguments:\n      -h, --help    show this help message and exit\n      --capitalize\n\nActual usage:\n\n.. code-block:: console\n\n    $ python example.py echo spam\n    spam\n    $ python example.py echo --capitalize spam\n    SPAM\n\n\nA *real* example\n----------------\n\nSomething more complex and real-world-*ish*. The code:\n\n.. code-block:: python\n\n    from mando import command, main\n\n\n    @command\n    def push(repository, all=False, dry_run=False, force=False, thin=False):\n        '''Update remote refs along with associated objects.\n\n        :param repository: Repository to push to.\n        :param --all: Push all refs.\n        :param -n, --dry-run: Dry run.\n        :param -f, --force: Force updates.\n        :param --thin: Use thin pack.'''\n\n        print ('Pushing to {0}. All: {1}, dry run: {2}, force: {3}, thin: {4}'\n               .format(repository, all, dry_run, force, thin))\n\n\n    if __name__ == '__main__':\n        main()\n\nmando understands Sphinx-style ``:param:``'s in the docstring, so it creates\nshort options and their help for you.\n\n.. code-block:: console\n\n    $ python git.py push -h\n    usage: git.py push [-h] [--all] [-n] [-f] [--thin] repository\n\n    Update remote refs along with associated objects.\n\n    positional arguments:\n      repository     Repository to push to.\n\n    optional arguments:\n      -h, --help     show this help message and exit\n      --all          Push all refs.\n      -n, --dry-run  Dry run.\n      -f, --force    Force updates.\n      --thin         Use thin pack.\n\nLet's try it!\n\n.. code-block:: console\n\n    $ python git.py push --all myrepo\n    Pushing to myrepo. All: True, dry run: False, force: False, thin: False\n    $ python git.py push --all -f myrepo\n    Pushing to myrepo. All: True, dry run: False, force: True, thin: False\n    $ python git.py push --all -fn myrepo\n    Pushing to myrepo. All: True, dry run: True, force: True, thin: False\n    $ python git.py push --thin -fn myrepo\n    Pushing to myrepo. All: False, dry run: True, force: True, thin: True\n    $ python git.py push --thin\n    usage: git.py push [-h] [--all] [-n] [-f] [--thin] repository\n    git.py push: error: too few arguments\n\nAmazed uh? Yes, mando got the short options and the help from the docstring!\nYou can put much more in the docstring, and if that isn't enough, there's an\n``@arg`` decorator to customize the arguments that get passed to argparse.\n\n\nType annotations\n----------------\n\nmando understands Python 3-style type annotations and will warn the user if the\narguments given to a command are of the wrong type.\n\n.. code-block:: python\n\n    from mando import command, main\n\n\n    @command\n    def duplicate(string, times: int):\n        '''Duplicate text.\n\n        :param string: The text to duplicate.\n        :param times: How many times to duplicate.'''\n\n        print(string * times)\n\n\n    if __name__ == '__main__':\n        main()\n\n.. code-block:: console\n\n    $ python3 test.py duplicate \"test \" 5\n    test test test test test\n    $ python3 test.py duplicate \"test \" foo\n    usage: test.py duplicate [-h] string times\n    test.py duplicate: error: argument times: invalid int value: 'foo'\n\n\nMando has lots of other options. For example, it supports different docstring\nstyles (Sphinx, Google and NumPy), supports shell autocompletion via the\n``argcomplete`` package and supports custom format classes. For a complete\ndocumentation, visit https://mando.readthedocs.org/.\n\n\n",
+        "keywords": [
+          "argparse",
+          "argument parser",
+          "arguments",
+          "cli",
+          "command line",
+          "commands",
+          "decorator",
+          "dispatch",
+          "flags",
+          "getopt",
+          "options",
+          "optparse",
+          "parser",
+          "subcommands"
+        ],
+        "home_page": "https://mando.readthedocs.org/",
+        "download_url": "https://pypi.python.org/mando/",
+        "author": "Michele Lacchia",
+        "author_email": "michelelacchia@gmail.com",
+        "license": "MIT",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: MIT License",
+          "Natural Language :: English",
+          "Operating System :: OS Independent",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 2",
+          "Programming Language :: Python :: 2.7",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.1",
+          "Programming Language :: Python :: 3.2",
+          "Programming Language :: Python :: 3.3",
+          "Programming Language :: Python :: 3.4",
+          "Programming Language :: Python :: 3.5",
+          "Programming Language :: Python :: 3.6",
+          "Programming Language :: Python :: 3.7",
+          "Programming Language :: Python :: 3.8",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy",
+          "Topic :: Software Development",
+          "Topic :: Software Development :: Libraries :: Python Modules",
+          "Topic :: Utilities"
+        ],
+        "requires_dist": [
+          "six",
+          "argparse ; python_version <= \"2.6\"",
+          "funcsigs ; python_version <= \"3.2\"",
+          "rst2ansi ; extra == 'restructuredtext'"
+        ],
+        "provides_extra": [
+          "restructuredtext"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+          "hashes": {
+            "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": false,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "sortedcontainers",
+        "version": "2.4.0",
+        "platform": [
+          "UNKNOWN"
+        ],
+        "summary": "Sorted Containers -- Sorted List, Sorted Dict, Sorted Set",
+        "description": "Python Sorted Containers\n========================\n\n`Sorted Containers`_ is an Apache2 licensed `sorted collections library`_,\nwritten in pure-Python, and fast as C-extensions.\n\nPython's standard library is great until you need a sorted collections\ntype. Many will attest that you can get really far without one, but the moment\nyou **really need** a sorted list, sorted dict, or sorted set, you're faced\nwith a dozen different implementations, most using C-extensions without great\ndocumentation and benchmarking.\n\nIn Python, we can do better. And we can do it in pure-Python!\n\n.. code-block:: python\n\n    >>> from sortedcontainers import SortedList\n    >>> sl = SortedList(['e', 'a', 'c', 'd', 'b'])\n    >>> sl\n    SortedList(['a', 'b', 'c', 'd', 'e'])\n    >>> sl *= 10_000_000\n    >>> sl.count('c')\n    10000000\n    >>> sl[-3:]\n    ['e', 'e', 'e']\n    >>> from sortedcontainers import SortedDict\n    >>> sd = SortedDict({'c': 3, 'a': 1, 'b': 2})\n    >>> sd\n    SortedDict({'a': 1, 'b': 2, 'c': 3})\n    >>> sd.popitem(index=-1)\n    ('c', 3)\n    >>> from sortedcontainers import SortedSet\n    >>> ss = SortedSet('abracadabra')\n    >>> ss\n    SortedSet(['a', 'b', 'c', 'd', 'r'])\n    >>> ss.bisect_left('c')\n    2\n\nAll of the operations shown above run in faster than linear time. The above\ndemo also takes nearly a gigabyte of memory to run. When the sorted list is\nmultiplied by ten million, it stores ten million references to each of \"a\"\nthrough \"e\". Each reference requires eight bytes in the sorted\ncontainer. That's pretty hard to beat as it's the cost of a pointer to each\nobject. It's also 66% less overhead than a typical binary tree implementation\n(e.g. Red-Black Tree, AVL-Tree, AA-Tree, Splay-Tree, Treap, etc.) for which\nevery node must also store two pointers to children nodes.\n\n`Sorted Containers`_ takes all of the work out of Python sorted collections -\nmaking your deployment and use of Python easy. There's no need to install a C\ncompiler or pre-build and distribute custom extensions. Performance is a\nfeature and testing has 100% coverage with unit tests and hours of stress.\n\n.. _`Sorted Containers`: http://www.grantjenks.com/docs/sortedcontainers/\n.. _`sorted collections library`: http://www.grantjenks.com/docs/sortedcontainers/\n\nTestimonials\n------------\n\n**Alex Martelli**, `Fellow of the Python Software Foundation`_\n\n\"Good stuff! ... I like the `simple, effective implementation`_ idea of\nsplitting the sorted containers into smaller \"fragments\" to avoid the O(N)\ninsertion costs.\"\n\n**Jeff Knupp**, `author of Writing Idiomatic Python and Python Trainer`_\n\n\"That last part, \"fast as C-extensions,\" was difficult to believe. I would need\nsome sort of `Performance Comparison`_ to be convinced this is true. The author\nincludes this in the docs. It is.\"\n\n**Kevin Samuel**, `Python and Django Trainer`_\n\nI'm quite amazed, not just by the code quality (it's incredibly readable and\nhas more comment than code, wow), but the actual amount of work you put at\nstuff that is *not* code: documentation, benchmarking, implementation\nexplanations. Even the git log is clean and the unit tests run out of the box\non Python 2 and 3.\n\n**Mark Summerfield**, a short plea for `Python Sorted Collections`_\n\nPython's \"batteries included\" standard library seems to have a battery\nmissing. And the argument that \"we never had it before\" has worn thin. It is\ntime that Python offered a full range of collection classes out of the box,\nincluding sorted ones.\n\n`Sorted Containers`_ is used in popular open source projects such as:\n`Zipline`_, an algorithmic trading library from Quantopian; `Angr`_, a binary\nanalysis platform from UC Santa Barbara; `Trio`_, an async I/O library; and\n`Dask Distributed`_, a distributed computation library supported by Continuum\nAnalytics.\n\n.. _`Fellow of the Python Software Foundation`: https://en.wikipedia.org/wiki/Alex_Martelli\n.. _`simple, effective implementation`: http://www.grantjenks.com/docs/sortedcontainers/implementation.html\n.. _`author of Writing Idiomatic Python and Python Trainer`: https://jeffknupp.com/\n.. _`Python and Django Trainer`: https://www.elephorm.com/formateur/kevin-samuel\n.. _`Python Sorted Collections`: http://www.qtrac.eu/pysorted.html\n.. _`Zipline`: https://github.com/quantopian/zipline\n.. _`Angr`: https://github.com/angr/angr\n.. _`Trio`: https://github.com/python-trio/trio\n.. _`Dask Distributed`: https://github.com/dask/distributed\n\nFeatures\n--------\n\n- Pure-Python\n- Fully documented\n- Benchmark comparison (alternatives, runtimes, load-factors)\n- 100% test coverage\n- Hours of stress testing\n- Performance matters (often faster than C implementations)\n- Compatible API (nearly identical to older blist and bintrees modules)\n- Feature-rich (e.g. get the five largest keys in a sorted dict: d.keys()[-5:])\n- Pragmatic design (e.g. SortedSet is a Python set with a SortedList index)\n- Developed on Python 3.7\n- Tested on CPython 2.7, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7 and PyPy, PyPy3\n\n.. image:: https://api.travis-ci.org/grantjenks/python-sortedcontainers.svg?branch=master\n   :target: http://www.grantjenks.com/docs/sortedcontainers/\n\n.. image:: https://ci.appveyor.com/api/projects/status/github/grantjenks/python-sortedcontainers?branch=master&svg=true\n   :target: http://www.grantjenks.com/docs/sortedcontainers/\n\nQuickstart\n----------\n\nInstalling `Sorted Containers`_ is simple with `pip\n<https://pypi.org/project/pip/>`_::\n\n    $ pip install sortedcontainers\n\nYou can access documentation in the interpreter with Python's built-in `help`\nfunction. The `help` works on modules, classes and methods in `Sorted\nContainers`_.\n\n.. code-block:: python\n\n    >>> import sortedcontainers\n    >>> help(sortedcontainers)\n    >>> from sortedcontainers import SortedDict\n    >>> help(SortedDict)\n    >>> help(SortedDict.popitem)\n\nDocumentation\n-------------\n\nComplete documentation for `Sorted Containers`_ is available at\nhttp://www.grantjenks.com/docs/sortedcontainers/\n\nUser Guide\n..........\n\nThe user guide provides an introduction to `Sorted Containers`_ and extensive\nperformance comparisons and analysis.\n\n- `Introduction`_\n- `Performance Comparison`_\n- `Load Factor Performance Comparison`_\n- `Runtime Performance Comparison`_\n- `Simulated Workload Performance Comparison`_\n- `Performance at Scale`_\n\n.. _`Introduction`: http://www.grantjenks.com/docs/sortedcontainers/introduction.html\n.. _`Performance Comparison`: http://www.grantjenks.com/docs/sortedcontainers/performance.html\n.. _`Load Factor Performance Comparison`: http://www.grantjenks.com/docs/sortedcontainers/performance-load.html\n.. _`Runtime Performance Comparison`: http://www.grantjenks.com/docs/sortedcontainers/performance-runtime.html\n.. _`Simulated Workload Performance Comparison`: http://www.grantjenks.com/docs/sortedcontainers/performance-workload.html\n.. _`Performance at Scale`: http://www.grantjenks.com/docs/sortedcontainers/performance-scale.html\n\nCommunity Guide\n...............\n\nThe community guide provides information on the development of `Sorted\nContainers`_ along with support, implementation, and history details.\n\n- `Development and Support`_\n- `Implementation Details`_\n- `Release History`_\n\n.. _`Development and Support`: http://www.grantjenks.com/docs/sortedcontainers/development.html\n.. _`Implementation Details`: http://www.grantjenks.com/docs/sortedcontainers/implementation.html\n.. _`Release History`: http://www.grantjenks.com/docs/sortedcontainers/history.html\n\nAPI Documentation\n.................\n\nThe API documentation provides information on specific functions, classes, and\nmodules in the `Sorted Containers`_ package.\n\n- `Sorted List`_\n- `Sorted Dict`_\n- `Sorted Set`_\n\n.. _`Sorted List`: http://www.grantjenks.com/docs/sortedcontainers/sortedlist.html\n.. _`Sorted Dict`: http://www.grantjenks.com/docs/sortedcontainers/sorteddict.html\n.. _`Sorted Set`: http://www.grantjenks.com/docs/sortedcontainers/sortedset.html\n\nTalks\n-----\n\n- `Python Sorted Collections | PyCon 2016 Talk`_\n- `SF Python Holiday Party 2015 Lightning Talk`_\n- `DjangoCon 2015 Lightning Talk`_\n\n.. _`Python Sorted Collections | PyCon 2016 Talk`: http://www.grantjenks.com/docs/sortedcontainers/pycon-2016-talk.html\n.. _`SF Python Holiday Party 2015 Lightning Talk`: http://www.grantjenks.com/docs/sortedcontainers/sf-python-2015-lightning-talk.html\n.. _`DjangoCon 2015 Lightning Talk`: http://www.grantjenks.com/docs/sortedcontainers/djangocon-2015-lightning-talk.html\n\nResources\n---------\n\n- `Sorted Containers Documentation`_\n- `Sorted Containers at PyPI`_\n- `Sorted Containers at Github`_\n- `Sorted Containers Issue Tracker`_\n\n.. _`Sorted Containers Documentation`: http://www.grantjenks.com/docs/sortedcontainers/\n.. _`Sorted Containers at PyPI`: https://pypi.org/project/sortedcontainers/\n.. _`Sorted Containers at Github`: https://github.com/grantjenks/python-sortedcontainers\n.. _`Sorted Containers Issue Tracker`: https://github.com/grantjenks/python-sortedcontainers/issues\n\nSorted Containers License\n-------------------------\n\nCopyright 2014-2019 Grant Jenks\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n\n\n",
+        "home_page": "http://www.grantjenks.com/docs/sortedcontainers/",
+        "author": "Grant Jenks",
+        "author_email": "contact@grantjenks.com",
+        "license": "Apache 2.0",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: Apache Software License",
+          "Natural Language :: English",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 2",
+          "Programming Language :: Python :: 2.7",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.2",
+          "Programming Language :: Python :: 3.3",
+          "Programming Language :: Python :: 3.4",
+          "Programming Language :: Python :: 3.5",
+          "Programming Language :: Python :: 3.6",
+          "Programming Language :: Python :: 3.7",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Programming Language :: Python :: Implementation :: PyPy"
+        ]
+      }
+    },
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+        "archive_info": {
+          "hash": "sha256=4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+          "hashes": {
+            "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+          }
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": false,
+      "metadata": {
+        "metadata_version": "2.1",
+        "name": "six",
+        "version": "1.17.0",
+        "summary": "Python 2 and 3 compatibility utilities",
+        "description": ".. image:: https://img.shields.io/pypi/v/six.svg\n   :target: https://pypi.org/project/six/\n   :alt: six on PyPI\n\n.. image:: https://readthedocs.org/projects/six/badge/?version=latest\n   :target: https://six.readthedocs.io/\n   :alt: six's documentation on Read the Docs\n\n.. image:: https://img.shields.io/badge/license-MIT-green.svg\n   :target: https://github.com/benjaminp/six/blob/master/LICENSE\n   :alt: MIT License badge\n\nSix is a Python 2 and 3 compatibility library.  It provides utility functions\nfor smoothing over the differences between the Python versions with the goal of\nwriting Python code that is compatible on both Python versions.  See the\ndocumentation for more information on what is provided.\n\nSix supports Python 2.7 and 3.3+.  It is contained in only one Python\nfile, so it can be easily copied into your project. (The copyright and license\nnotice must be retained.)\n\nOnline documentation is at https://six.readthedocs.io/.\n\nBugs can be reported to https://github.com/benjaminp/six.  The code can also\nbe found there.\n",
+        "home_page": "https://github.com/benjaminp/six",
+        "author": "Benjamin Peterson",
+        "author_email": "benjamin@python.org",
+        "license": "MIT",
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Programming Language :: Python :: 2",
+          "Programming Language :: Python :: 3",
+          "Intended Audience :: Developers",
+          "License :: OSI Approved :: MIT License",
+          "Topic :: Software Development :: Libraries",
+          "Topic :: Utilities"
+        ],
+        "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+      }
+    }
+  ],
+  "environment": {
+    "implementation_name": "cpython",
+    "implementation_version": "3.11.9",
+    "os_name": "nt",
+    "platform_machine": "AMD64",
+    "platform_release": "10",
+    "platform_system": "Windows",
+    "platform_version": "10.0.26300",
+    "python_full_version": "3.11.9",
+    "platform_python_implementation": "CPython",
+    "python_version": "3.11",
+    "sys_platform": "win32"
+  }
+}
