@@ -13,7 +13,9 @@ import json
 import struct
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 BOUNDARY = "relay_received_before_fault_forwarding"
 REVIEWED_CODE = {
@@ -22,25 +24,25 @@ REVIEWED_CODE = {
 }
 
 
-def sha(data):
+def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def write(path, value):
+def write(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf8")
 
 
-def checksum(data):
+def checksum(data: bytes) -> int:
     if len(data) % 2:
         data += b"\0"
     # Preserve the reference formatter and its exact byte representation.
-    total = sum(struct.unpack("!%dH" % (len(data) // 2), data))  # noqa: UP031
+    total: int = sum(struct.unpack("!%dH" % (len(data) // 2), data))  # noqa: UP031
     while total >> 16:
         total = (total & 65535) + (total >> 16)
     return (~total) & 65535
 
 
-def derived_pcap(client, server):
+def derived_pcap(client: bytes, server: bytes) -> bytes:
     """Synthetic raw-IP classic pcap; retain exact bytes separately by direction."""
     out = bytearray(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 101))
     counter = 0
@@ -73,7 +75,7 @@ def derived_pcap(client, server):
     return bytes(out)
 
 
-def recover_derived_pcap(raw):
+def recover_derived_pcap(raw: bytes) -> tuple[bytes, ...]:
     """Separate decoder used to verify lossless encapsulation before execution."""
     if len(raw) < 24 or struct.unpack("<IHHIIII", raw[:24]) != (0xA1B2C3D4, 2, 4, 0, 0, 65535, 101):
         raise ValueError("unexpected derived pcap header")
@@ -102,9 +104,11 @@ def recover_derived_pcap(raw):
     return tuple(bytes(item) for item in directions)
 
 
-def execute(reference, inputs, output):
+def execute(
+    reference: Path | str, inputs: Iterable[Path | str], output: Path | str
+) -> dict[str, Any]:
     """Invoke only the previously reviewed upstream passive parser, offline."""
-    import jsonschema
+    import jsonschema  # type: ignore[import-untyped]  # Optional reviewed adapter dependency has no stubs.
 
     reference = Path(reference).resolve()
     output = Path(output).resolve()
@@ -132,13 +136,13 @@ def execute(reference, inputs, output):
         check=True,
     )
     schema = json.loads((reference / "schema/observation.schema.json").read_text())
-    rows = []
+    rows: list[dict[str, Any]] = []
     for source_index, source in enumerate(inputs):
         source = Path(source).resolve()
         evidence_bytes = source.read_bytes()
         envelope = json.loads(evidence_bytes)
         for connection_index, connection in enumerate(envelope["wire"]["observations"]):
-            row = dict(
+            row: dict[str, Any] = dict(
                 evidence_path=str(source),
                 evidence_sha256=sha(evidence_bytes),
                 connection_id=connection["connection_id"],
@@ -237,7 +241,7 @@ def execute(reference, inputs, output):
     return report
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--input-root", type=Path, required=True)
