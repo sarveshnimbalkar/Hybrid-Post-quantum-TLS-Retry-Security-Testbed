@@ -12,10 +12,17 @@ import socket
 import ssl
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 
-def collect_fingerprints(required_paths, library_directories, *, windows):
+def collect_fingerprints(
+    required_paths: Iterable[str | Path],
+    library_directories: Iterable[str | Path],
+    *,
+    windows: bool,
+) -> dict[str, str]:
     """Pure filesystem collector; absent required inputs fail closed.
 
     Library membership is rediscovered each time so additions/deletions, as well
@@ -44,7 +51,7 @@ def collect_fingerprints(required_paths, library_directories, *, windows):
     return result
 
 
-def _actual_paths():
+def _actual_paths() -> dict[str, Path]:
     # Use the exact symbol selected by the runtime, including its imported value.
     from .runtime_v3 import OPENSSL
 
@@ -54,7 +61,7 @@ def _actual_paths():
         # this process's loaded image, never infer a replacement from PATH.
         import ctypes
 
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]  # Windows-only API, guarded above.
         function = kernel.GetModuleFileNameW
         function.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint]
         function.restype = ctypes.c_uint
@@ -73,7 +80,7 @@ def _actual_paths():
     )
 
 
-def fixture_fingerprints():
+def fixture_fingerprints() -> dict[str, str]:
     """No injectable production paths: inspect this interpreter and runtime tool."""
     paths = _actual_paths()
     directories = {
@@ -82,7 +89,7 @@ def fixture_fingerprints():
     return collect_fingerprints(paths.values(), directories, windows=os.name == "nt")
 
 
-def fixture_versions():
+def fixture_versions() -> dict[str, Any]:
     paths = _actual_paths()
     command = [str(paths["openssl"].resolve(strict=True)), "version", "-a"]
     # Run the strictly resolved local OpenSSL path with fixed arguments and no shell.
@@ -97,7 +104,7 @@ def fixture_versions():
     )
 
 
-def server_runtime():
+def server_runtime() -> dict[str, Any]:
     """Serializable preregistration field; compare complete mapping before runs."""
     before = fixture_fingerprints()
     versions = fixture_versions()
