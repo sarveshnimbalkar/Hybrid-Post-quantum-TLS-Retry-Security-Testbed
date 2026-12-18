@@ -12,7 +12,9 @@ import os
 import re
 import subprocess
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from .demo import runtime_source_paths
 from .demo import write_json as _write_json_once
@@ -22,10 +24,12 @@ from .operation import Operation
 from .policy import canonical_hash
 from .runtime_v3 import event_for, run_case
 
+_Record = dict[str, Any]
+
 _WINDOWS = os.name == "nt"
 
 
-def write_json(path, value):
+def write_json(path: Path, value: object) -> None:
     """Keep atomic writes while tolerating short Windows reader sharing locks.
 
     Retry only access/sharing errors on Windows; never hide permanent failures
@@ -53,7 +57,7 @@ CASES = [
 ]
 
 
-def hypothesis(case, client):
+def hypothesis(case: Mapping[str, Any], client: Mapping[str, Any]) -> _Record:
     """A falsifiable hypothesis about each named configuration, not observation."""
     profile = client["profile"]
     curl = client["stack"] == "curl"
@@ -113,7 +117,7 @@ PROFILES = {
 }
 
 
-def _validate_clients(clients):
+def _validate_clients(clients: object) -> list[_Record]:
     if (
         type(clients) is not list
         or len(clients) != 11
@@ -153,15 +157,15 @@ def _validate_clients(clients):
     return clients
 
 
-def registry(path):
+def registry(path: Path | str) -> list[_Record]:
     return _validate_clients(json.loads(Path(path).read_text(encoding="utf8")))
 
 
-def _file_hash(path):
+def _file_hash(path: Path | str) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def runtime_fingerprints(client):
+def runtime_fingerprints(client: Mapping[str, Any]) -> dict[str, str]:
     """Bind selected runtime files, including colocated Windows curl DLLs.
 
     This is not a dynamic-loader dependency resolver: DLLs outside the selected
@@ -202,7 +206,7 @@ def runtime_fingerprints(client):
     return {str(p): _file_hash(p) for p in sorted({p.resolve() for p in paths})}
 
 
-def source_fingerprints(clients):
+def source_fingerprints(clients: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     root = Path(__file__).resolve().parents[1]
     sources = runtime_source_paths()
     sources += list((root / "scripts").glob("*.py"))
@@ -218,11 +222,11 @@ def source_fingerprints(clients):
     return fingerprints
 
 
-def capabilities(clients, output):
+def capabilities(clients: Sequence[_Record], output: Path | str) -> list[_Record]:
     _validate_clients(clients)
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    records = []
+    records: list[_Record] = []
     for stack in dict.fromkeys(c["stack"] for c in clients):
         c = next(
             c
@@ -230,8 +234,8 @@ def capabilities(clients, output):
             if c["stack"] == stack and c["profile"] in ("default", "curl-default-retries")
         )
         paths = []
-        envelopes = []
-        probes = []
+        envelopes: list[_Record] = []
+        probes: list[_Record] = []
         runtimes = runtime_fingerprints(c)
         for group in ("H", "C"):
             r = run_case(
@@ -269,10 +273,10 @@ def capabilities(clients, output):
     return records
 
 
-def _checked_capabilities(clients, records):
+def _checked_capabilities(clients: Sequence[_Record], records: object) -> dict[str, _Record]:
     if type(records) is not list or len(records) != 3 or any(type(r) is not dict for r in records):
         raise ValueError("three bound stack capability records are required")
-    checked = {}
+    checked: dict[str, _Record] = {}
     for record in records:
         stack = record.get("stack")
         if type(stack) is not str or stack not in PROFILES or stack in checked:
@@ -287,7 +291,7 @@ def _checked_capabilities(clients, records):
             or [p.get("group") for p in probes if type(p) is dict] != ["H", "C"]
         ):
             raise ValueError("both ordered and bound group probes are required")
-        envelopes = []
+        envelopes: list[_Record] = []
         for probe in probes:
             try:
                 evidence = Path(probe["evidence_path"])
@@ -331,7 +335,7 @@ def _checked_capabilities(clients, records):
     return checked
 
 
-def freeze(clients, capability_path, output):
+def freeze(clients: list[_Record], capability_path: Path | str, output: Path | str) -> str:
     _validate_clients(clients)
     records = json.loads(Path(capability_path).read_text())
     checked = _checked_capabilities(clients, records)
@@ -363,7 +367,7 @@ def freeze(clients, capability_path, output):
     return canonical_hash(manifest)
 
 
-def _validate_manifest(manifest):
+def _validate_manifest(manifest: object) -> None:
     if type(manifest) is not dict or manifest.get("schema") != "campaign/v3":
         raise ValueError("unknown preregistration")
     clients = _validate_clients(manifest.get("clients"))
@@ -410,7 +414,7 @@ def _validate_manifest(manifest):
         ids.add(binding["operation_id"])
 
 
-def evaluate(manifest_path, output):
+def evaluate(manifest_path: Path | str, output: Path | str) -> _Record:
     path = Path(manifest_path).resolve()
     raw = path.read_bytes()
     manifest = json.loads(raw)
@@ -436,11 +440,11 @@ def evaluate(manifest_path, output):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "manifest.json", manifest)
-    rows = []
+    rows: list[_Record] = []
     for index, item in enumerate(manifest["rows"]):
         binding = manifest["operations"][item["case"]["case_id"]]
         operation = Operation(binding["operation_id"], binding["payload"].encode())
-        row = dict(
+        row: _Record = dict(
             case_id=item["case"]["case_id"],
             configuration=item["client"]["name"],
             stack=item["client"]["stack"],
@@ -519,7 +523,7 @@ def evaluate(manifest_path, output):
     return summary
 
 
-def main():
+def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--capabilities", action="store_true")
@@ -533,7 +537,7 @@ def main():
     if a.run:
         if not a.manifest:
             p.error("--run requires --manifest")
-        result = evaluate(a.manifest, a.output)
+        result: object = evaluate(a.manifest, a.output)
     else:
         if not a.registry:
             p.error("--registry is required")
