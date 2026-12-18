@@ -4,7 +4,9 @@ import argparse
 import json
 import time
 import uuid
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from .demo import write_json
 from .generator_v2 import enumerate_cases, enumeration_counts
@@ -50,7 +52,12 @@ SMOKE = (
 )
 
 
-def select_rows(bound=2, *, smoke=False, all_cases=False, after_connections=1):
+_Record = dict[str, Any]
+
+
+def select_rows(
+    bound: int = 2, *, smoke: bool = False, all_cases: bool = False, after_connections: int = 1
+) -> list[_Record]:
     if type(smoke) is not bool or type(all_cases) is not bool or smoke == all_cases:
         raise ValueError("select exactly one explicit scope: smoke or all_cases")
     cases = enumerate_cases(bound, after_connections)
@@ -75,7 +82,9 @@ def select_rows(bound=2, *, smoke=False, all_cases=False, after_connections=1):
     ]
 
 
-def _index_attempts(rows, differences, field, reason):
+def _index_attempts(
+    rows: Sequence[_Record], differences: list[_Record], field: str, reason: str
+) -> dict[int, _Record]:
     actual = {}
     for row in rows:
         ordinal = row.get("ordinal")
@@ -92,7 +101,7 @@ def _index_attempts(rows, differences, field, reason):
     return actual
 
 
-def _fault_trigger_matches(fault, expected):
+def _fault_trigger_matches(fault: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
     return (
         type(fault.get("trigger_index")) is int
         and fault["trigger_index"] == 1
@@ -106,7 +115,7 @@ def _fault_trigger_matches(fault, expected):
     )
 
 
-def _accepted_connections(attempt):
+def _accepted_connections(attempt: Mapping[str, Any]) -> list[_Record]:
     return [
         event
         for event in attempt.get("server", {}).get("events", [])
@@ -114,7 +123,12 @@ def _accepted_connections(attempt):
     ]
 
 
-def _compare_fault(expected, attempt, ordinal, differences):
+def _compare_fault(
+    expected: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+    ordinal: int,
+    differences: list[_Record],
+) -> None:
     fault = attempt.get("fault")
     accepts = _accepted_connections(attempt)
     valid = (
@@ -136,11 +150,13 @@ def _compare_fault(expected, attempt, ordinal, differences):
         differences.append(dict(ordinal=ordinal, field="fault_execution_evidence", observed=fault))
 
 
-def compare_execution(prediction, observed, envelope):
+def compare_execution(
+    prediction: Mapping[str, Any], observed: Mapping[str, Any], envelope: Mapping[str, Any]
+) -> _Record:
     """Compare all execution fields and applied-fault journal integrity."""
-    differences = []
+    differences: list[_Record] = []
 
-    def check(field, want, got, ordinal=None):
+    def check(field: str, want: object, got: object, ordinal: int | None = None) -> None:
         if type(want) is not type(got) or want != got:
             differences.append(
                 dict(
@@ -200,7 +216,14 @@ def compare_execution(prediction, observed, envelope):
     )
 
 
-def evaluate(output, bound=2, *, smoke=False, all_cases=False, after_connections=1):
+def evaluate(
+    output: Path | str,
+    bound: int = 2,
+    *,
+    smoke: bool = False,
+    all_cases: bool = False,
+    after_connections: int = 1,
+) -> _Record:
     selected = select_rows(
         bound, smoke=smoke, all_cases=all_cases, after_connections=after_connections
     )
@@ -229,14 +252,14 @@ def evaluate(output, bound=2, *, smoke=False, all_cases=False, after_connections
     )
     manifest_hash = canonical_hash(manifest)
     write_json(output / "manifest.json", manifest)
-    rows = []
+    rows: list[_Record] = []
     try:
         for index, item in enumerate(selected):
             case = item["case"]
             arm = item["arm"]
             policy = item["policy_name"]
             target = output / f"{index:04d}-{case['case_id']}-{policy}-{arm}"
-            row = dict(
+            row: _Record = dict(
                 case_id=case["case_id"],
                 arm=arm,
                 policy_name=policy,
@@ -301,7 +324,7 @@ def evaluate(output, bound=2, *, smoke=False, all_cases=False, after_connections
         write_json(output / "results.json", rows)
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--smoke", action="store_true")
