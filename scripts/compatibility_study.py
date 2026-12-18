@@ -11,11 +11,13 @@ import re
 import shutil
 import subprocess
 import tarfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any, TypedDict
 
 from pqc_model.capture_v4 import TraceSequenceRelay
 from pqc_model.evaluate_v3 import source_fingerprints, write_json
-from pqc_model.evidence_v3 import capability_admission
+from pqc_model.evidence_v3 import Admission, capability_admission
 from pqc_model.execution_v3 import validate_execution
 from pqc_model.operation import Operation
 from pqc_model.runtime_v3 import run_case
@@ -24,8 +26,25 @@ from scripts.diagnose_java import invocation_summary
 from scripts.freeze_linux_repeat import require_runtime
 from scripts.guard_control import measure as measure_guard_control
 
+_Record = dict[str, Any]
+_Identity = tuple[str, int, str]
+
+
+class OperationBinding(TypedDict):
+    operation_id: str
+    payload: str
+
+
+class StudyTask(TypedDict):
+    cell_id: str
+    repeat: int
+    pair_id: str
+    mode: str
+    operation: OperationBinding
+
+
 SEED = 20261217
-CELLS = [
+CELLS: list[_Record] = [
     dict(
         cell_id=name,
         script=script,
@@ -54,10 +73,10 @@ CELLS = [
 ]
 
 
-def schedule(repeats):
+def schedule(repeats: int) -> list[StudyTask]:
     if type(repeats) is not int or repeats not in (1, 30):
         raise ValueError("only smoke N=1 or declared N=30 is supported")
-    pairs = []
+    pairs: list[list[StudyTask]] = []
     for cell in CELLS:
         for repeat in range(repeats):
             operation = Operation.create()
@@ -82,7 +101,7 @@ def schedule(repeats):
     return [task for pair in pairs for task in pair]
 
 
-def client_for(cell, mode, classes):
+def client_for(cell: Mapping[str, Any], mode: str, classes: Path) -> _Record:
     command = [str(JAVA), "-cp", str(classes)]
     if mode == "guarded":
         command += [
@@ -97,8 +116,8 @@ def client_for(cell, mode, classes):
     return dict(stack="java", profile="retry", command=command, groups=list(cell["groups"]))
 
 
-def fingerprints(classes=None):
-    values = source_fingerprints([dict(stack="java", command=[str(JAVA)])])
+def fingerprints(classes: Path | None = None) -> dict[str, str]:
+    values: dict[str, str] = source_fingerprints([dict(stack="java", command=[str(JAVA)])])
     if classes is not None:
         values.update(
             {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in classes.glob("*.class")}
@@ -106,7 +125,7 @@ def fingerprints(classes=None):
     return values
 
 
-def case_for(cell):
+def case_for(cell: Mapping[str, Any]) -> _Record:
     return dict(
         case_id=cell["cell_id"],
         script=list(cell["script"]),
@@ -115,8 +134,8 @@ def case_for(cell):
     )
 
 
-def admission(output, classes):
-    records = {}
+def admission(output: Path, classes: Path) -> dict[str, Admission]:
+    records: dict[str, Admission] = {}
     for mode in ("baseline", "guarded"):
         envelopes = []
         for group in ("H", "C"):
@@ -135,7 +154,7 @@ def admission(output, classes):
     return records
 
 
-def prepare(output, *, smoke=False):
+def prepare(output: Path, *, smoke: bool = False) -> _Record:
     require_runtime()
     output = output.resolve()
     if not output.is_relative_to(ROOT):
@@ -161,7 +180,7 @@ def prepare(output, *, smoke=False):
     controls = admission(output, classes)
     if fingerprints() != before:
         raise RuntimeError("source or tool inputs drifted during preparation")
-    manifest = dict(
+    manifest: _Record = dict(
         schema="compatibility-study/v1",
         kind="smoke" if smoke else "declared-N30",
         repeats=1 if smoke else 30,
@@ -178,7 +197,7 @@ def prepare(output, *, smoke=False):
     return dict(prepared=True, tasks=len(manifest["tasks"]), output=str(output))
 
 
-def verify_tagged_sources(git, tag, hashes):
+def verify_tagged_sources(git: str, tag: str, hashes: Mapping[str, str]) -> None:
     expected = {
         Path(path).relative_to(ROOT).as_posix(): digest
         for path, digest in hashes.items()
@@ -202,7 +221,7 @@ def verify_tagged_sources(git, tag, hashes):
                 raise ValueError("tagged source differs from declared hash: " + name)
 
 
-def verify_tag(output, raw, tag, hashes):
+def verify_tag(output: Path, raw: bytes, tag: str | None, hashes: Mapping[str, str]) -> None:
     if not tag or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", tag):
         raise ValueError("declared N30 requires a local annotated tag")
     git = shutil.which("git")
@@ -219,7 +238,7 @@ def verify_tag(output, raw, tag, hashes):
     verify_tagged_sources(git, tag, hashes)
 
 
-def task_identity(task, repeats):
+def task_identity(task: StudyTask, repeats: int) -> _Identity:
     repeat = task["repeat"]
     if type(repeat) is not int or not 0 <= repeat < repeats:
         raise ValueError("invalid repeat identity")
@@ -234,7 +253,7 @@ def task_identity(task, repeats):
     return task["cell_id"], repeat, task["mode"]
 
 
-def validate_pairs(tasks, repeats):
+def validate_pairs(tasks: Sequence[StudyTask], repeats: int) -> None:
     pairs = list(zip(tasks[::2], tasks[1::2], strict=True))
     for first, second in pairs:
         expected_first = "baseline" if first["repeat"] % 2 == 0 else "guarded"
@@ -252,7 +271,7 @@ def validate_pairs(tasks, repeats):
         raise ValueError("declared pair order differs from fixed schedule")
 
 
-def validate_manifest(manifest, output):
+def validate_manifest(manifest: Mapping[str, Any], output: Path) -> None:
     repeats = manifest["repeats"]
     kind = "smoke" if repeats == 1 else "declared-N30"
     if (
@@ -274,7 +293,7 @@ def validate_manifest(manifest, output):
     validate_pairs(manifest["tasks"], repeats)
 
 
-def measurement_issues(row, cell):
+def measurement_issues(row: Mapping[str, Any], cell: Mapping[str, Any]) -> list[str]:
     if row["status"] != "observed":
         return ["execution_error"]
     issues = []
@@ -304,7 +323,9 @@ def measurement_issues(row, cell):
     return issues
 
 
-def measurement_findings(rows, cells):
+def measurement_findings(
+    rows: Sequence[_Record], cells: Mapping[str, Mapping[str, Any]]
+) -> list[_Record]:
     findings = [
         dict(index=index, reasons=measurement_issues(row, cells[row["cell_id"]]))
         for index, row in enumerate(rows)
@@ -312,7 +333,7 @@ def measurement_findings(rows, cells):
     return [finding for finding in findings if finding["reasons"]]
 
 
-def outcome_deviations(row, cell):
+def outcome_deviations(row: Mapping[str, Any], cell: Mapping[str, Any]) -> _Record:
     if row["status"] != "observed":
         return dict(observation="missing")
     if not cell["authorized"] and row["mode"] == "guarded":
@@ -349,7 +370,9 @@ def outcome_deviations(row, cell):
     }
 
 
-def outcome_findings(rows, cells):
+def outcome_findings(
+    rows: Sequence[_Record], cells: Mapping[str, Mapping[str, Any]]
+) -> list[_Record]:
     findings = [
         dict(index=index, differences=outcome_deviations(row, cells[row["cell_id"]]))
         for index, row in enumerate(rows)
@@ -357,10 +380,13 @@ def outcome_findings(rows, cells):
     return [finding for finding in findings if finding["differences"]]
 
 
-def perform_measurement(task, cell, classes, operation, target):
+def perform_measurement(
+    task: StudyTask, cell: Mapping[str, Any], classes: Path, operation: Operation, target: Path
+) -> _Record:
     client = client_for(cell, task["mode"], classes)
     if not cell["authorized"] and task["mode"] == "guarded":
-        return measure_guard_control(client, operation, target)
+        control: _Record = measure_guard_control(client, operation, target)
+        return control
     result = run_case(
         case_for(cell),
         client,
@@ -376,10 +402,12 @@ def perform_measurement(task, cell, classes, operation, target):
     )
 
 
-def measure(index, task, cell, classes, output):
+def measure(
+    index: int, task: StudyTask, cell: Mapping[str, Any], classes: Path, output: Path
+) -> _Record:
     write_json(output / "started" / f"{index:04d}.json", task)
     target = output / "runs" / f"{index:04d}"
-    row = {key: value for key, value in task.items() if key != "operation"}
+    row: _Record = {key: value for key, value in task.items() if key != "operation"}
     row["evidence_path"] = (target / "evidence.json").relative_to(output).as_posix()
     operation = Operation(
         task["operation"]["operation_id"], task["operation"]["payload"].encode("utf-8")
@@ -395,7 +423,7 @@ def measure(index, task, cell, classes, output):
     return row
 
 
-def run(output, *, tag):
+def run(output: Path, *, tag: str | None) -> _Record:
     require_runtime()
     output = output.resolve()
     acquisition = output / "acquisition"
@@ -446,7 +474,7 @@ def run(output, *, tag):
     return dict(recorded=len(rows), source_unchanged=unchanged)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--prepare", action="store_true")
