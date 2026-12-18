@@ -1,11 +1,21 @@
 """Bounded operation execution; request receipt, never mere error, gates resend."""
 
+from __future__ import annotations
+
 import argparse
 import copy
 import hashlib
 import json
 import time
 import uuid
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Protocol, cast
+
+if TYPE_CHECKING:
+    from .fault_proxy import FaultRelay
+    from .fixtures_v1 import OperationServices
+    from .recovery import RecoveryManager
+    from .tls_server import LocalTLSServer
 
 from .client import transfer_attempt, transfer_seeded_attempt
 from .demo import write_json
@@ -13,8 +23,14 @@ from .evidence_v1 import assess
 from .fixtures_v1 import collect_bundle
 from .policy import validate_attempt
 
+_Record = dict[str, Any]
 
-def _event(events, aid, kind, **details):
+
+class _ApprovalProvider(Protocol):
+    def request(self, challenge: Mapping[str, Any], deadline: int) -> object: ...
+
+
+def _event(events: list[_Record], aid: str, kind: str, **details: Any) -> None:
     events.append(
         dict(
             seq=len(events),
@@ -27,7 +43,7 @@ def _event(events, aid, kind, **details):
     )
 
 
-def _blocked(services, ordinal, groups):
+def _blocked(services: OperationServices, ordinal: int, groups: Sequence[str]) -> _Record:
     aid = f"{services.operation.operation_id}:{ordinal}"
     return {
         "attempt_id": aid,
@@ -56,7 +72,11 @@ def _blocked(services, ordinal, groups):
     }
 
 
-def run_operation(spec, services, approval_provider=None):
+def run_operation(
+    spec: Mapping[str, Any],
+    services: OperationServices,
+    approval_provider: _ApprovalProvider | None = None,
+) -> _Record:
     """The caller transfers ownership even when its operation spec is invalid."""
     try:
         return _run_operation(spec, services, approval_provider)
@@ -64,7 +84,16 @@ def run_operation(spec, services, approval_provider=None):
         services.close()
 
 
-def _execute_attempt(services, ordinal, endpoint_id, token, groups, arm, aid, endpoint):
+def _execute_attempt(
+    services: OperationServices,
+    ordinal: int,
+    endpoint_id: str,
+    token: str,
+    groups: Sequence[str],
+    arm: str,
+    aid: str,
+    endpoint: Mapping[str, Any],
+) -> tuple[_Record, _Record, _Record | None]:
     services.begin(ordinal, endpoint_id, token[1] if token[1] != "S" else None)
     config = services.config(groups)
     planned_ns = time.monotonic_ns()
@@ -76,7 +105,7 @@ def _execute_attempt(services, ordinal, endpoint_id, token, groups, arm, aid, en
     write_json(services.output / f"client-{ordinal}.json", raw)
     current = collect_bundle(services, raw, groups, planned_ns)
     attempt = current["attempts"][0]
-    fault = copy.deepcopy(services.relay.fault_journal)
+    fault = copy.deepcopy(cast("FaultRelay", services.relay).fault_journal)
     if fault is not None:
         fault["monotonic_ns"] = fault["monotonic_ns"] or planned_ns
         if fault["connection_id"] is not None:
@@ -86,7 +115,9 @@ def _execute_attempt(services, ordinal, endpoint_id, token, groups, arm, aid, en
     return current, attempt, fault
 
 
-def _append_attempt_events(current, journal, aid, fault):
+def _append_attempt_events(
+    current: Mapping[str, Any], journal: list[_Record], aid: str, fault: _Record | None
+) -> None:
     for event in current["controller_events"]:
         if event["kind"] == "operation_stopped":
             continue
@@ -102,7 +133,12 @@ def _append_attempt_events(current, journal, aid, fault):
         journal.append(event)
 
 
-def _ensure_bundle(bundle, services, attempts, journal):
+def _ensure_bundle(
+    bundle: _Record | None,
+    services: OperationServices,
+    attempts: list[_Record],
+    journal: list[_Record],
+) -> _Record:
     if bundle is None:
         # Pre-invocation policy refusal has no invented network evidence.
         # Runtime attribution still exists even when no transfer starts.
@@ -134,11 +170,13 @@ def _ensure_bundle(bundle, services, attempts, journal):
     return bundle
 
 
-def _write_controller_error(exc, services, attempts, journal):
-    error = {"error": repr(exc), "attempts": attempts, "controller_events": journal}
+def _write_controller_error(
+    exc: Exception, services: OperationServices, attempts: list[_Record], journal: list[_Record]
+) -> None:
+    error: _Record = {"error": repr(exc), "attempts": attempts, "controller_events": journal}
     for name, capture in (
-        ("server", services.server.capture_snapshot),
-        ("wire", lambda: copy.deepcopy(services.relay.observations)),
+        ("server", cast("LocalTLSServer", services.server).capture_snapshot),
+        ("wire", lambda: copy.deepcopy(cast("FaultRelay", services.relay).observations)),
     ):
         try:
             error[name] = capture()
@@ -148,7 +186,15 @@ def _write_controller_error(exc, services, attempts, journal):
     write_json(services.output / "controller-error.json", error)
 
 
-def _plan_recovery(services, tokens, approval_provider, journal, attempts, endpoint_id, approval):
+def _plan_recovery(
+    services: OperationServices,
+    tokens: Sequence[str],
+    approval_provider: _ApprovalProvider | None,
+    journal: list[_Record],
+    attempts: list[_Record],
+    endpoint_id: str,
+    approval: _Record | None,
+) -> tuple[RecoveryManager, _Record | None, str, bool]:
     from .recovery import RecoveryManager
 
     recovery_manager = RecoveryManager(
@@ -199,8 +245,16 @@ def _plan_recovery(services, tokens, approval_provider, journal, attempts, endpo
 
 
 def _validate_or_block(
-    services, ordinal, groups, arm, endpoint, endpoint_id, aid, journal, attempts
-):
+    services: OperationServices,
+    ordinal: int,
+    groups: Sequence[str],
+    arm: str,
+    endpoint: Mapping[str, Any],
+    endpoint_id: str,
+    aid: str,
+    journal: list[_Record],
+    attempts: list[_Record],
+) -> bool:
     try:
         validate_attempt(
             services.policy,
@@ -223,7 +277,9 @@ def _validate_or_block(
     return True
 
 
-def _validate_operation_spec(spec, services):
+def _validate_operation_spec(
+    spec: Mapping[str, Any], services: OperationServices
+) -> tuple[Sequence[str], str, bool]:
     tokens = spec["tokens"]
     arm = spec.get("arm", "guarded-v1")
     if arm not in ("guarded-v1", "seeded-unguarded-v1", "fail-stop-v1"):
@@ -240,7 +296,7 @@ def _validate_operation_spec(spec, services):
     return tokens, arm, recovering
 
 
-def _must_stop(verdict, services):
+def _must_stop(verdict: Mapping[str, Any], services: OperationServices) -> bool:
     return (
         verdict["completion"] == "completed"
         or verdict["delivery"] != "zero"
@@ -249,16 +305,23 @@ def _must_stop(verdict, services):
     )
 
 
-def _run_operation(spec, services, approval_provider=None):
+def _run_operation(
+    spec: Mapping[str, Any],
+    services: OperationServices,
+    approval_provider: _ApprovalProvider | None = None,
+) -> _Record:
     """Execute a frozen token script against caller-owned local services.
 
     seeded-unguarded-v1 is deliberately unsafe experimental code, not evidence
     of a defect in curl. Recovery always uses the guarded transport path.
     """
     tokens, arm, recovering = _validate_operation_spec(spec, services)
-    attempts, journal, bundle, approval = [], [], None, None
+    attempts: list[_Record] = []
+    journal: list[_Record] = []
+    bundle: _Record | None = None
+    approval: _Record | None = None
     endpoint_id = "primary"
-    recovery_manager = None
+    recovery_manager: RecoveryManager | None = None
     try:
         for ordinal, token in enumerate(tokens, 1):
             aid = f"{services.operation.operation_id}:{ordinal}"
@@ -316,7 +379,7 @@ def _run_operation(spec, services, approval_provider=None):
     }
 
 
-def main():
+def main() -> int:
     from .demo import ROOT
     from .fixtures_v1 import OperationServices
     from .recovery import CLIApprovalProvider
