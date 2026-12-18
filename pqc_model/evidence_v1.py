@@ -8,44 +8,48 @@ import hashlib
 import json
 import pathlib
 import re
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, cast
 
 from . import policy as policy_api
+
+_Record = dict[str, Any]
 
 GROUP_IDS = {"X25519MLKEM768": 4588, "X25519": 29}
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 HEX32 = re.compile(r"[0-9a-f]{32}\Z")
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _keys(value, names):
+def _keys(value: object, names: str) -> None:
     _require(type(value) is dict and set(value) == set(names.split()), "missing or unknown fields")
 
 
-def _str(value):
+def _str(value: object) -> bool:
     return type(value) is str and bool(value)
 
 
-def _int(value, minimum=0, maximum=None):
+def _int(value: object, minimum: int = 0, maximum: int | None = None) -> bool:
     return type(value) is int and value >= minimum and (maximum is None or value <= maximum)
 
 
-def _hash(value):
+def _hash(value: object) -> bool:
     return type(value) is str and HEX64.fullmatch(value) is not None
 
 
-def _uuid(value):
+def _uuid(value: object) -> bool:
     return type(value) is str and HEX32.fullmatch(value) is not None
 
 
-def _nullable(value, predicate):
+def _nullable(value: object, predicate: Callable[[Any], bool]) -> bool:
     return value is None or predicate(value)
 
 
-def _groups(value):
+def _groups(value: object) -> bool:
     return (
         type(value) is list
         and all(type(g) is str and g in GROUP_IDS for g in value)
@@ -53,7 +57,7 @@ def _groups(value):
     )
 
 
-SERVER_DETAILS = {
+SERVER_DETAILS: dict[str, dict[str, Callable[[Any], bool]]] = {
     "tcp_accept": {"peer_port": lambda x: _int(x, 1, 65535)},
     "handshake_complete": {"tls_version": _str, "session_reused": lambda x: type(x) is bool},
     "handshake_failed": {"reason": _str},
@@ -78,7 +82,7 @@ SERVER_DETAILS = {
         ),
     },
 }
-CONTROLLER_DETAILS = {
+CONTROLLER_DETAILS: dict[str, dict[str, Callable[[Any], bool]]] = {
     "attempt_planned": {"endpoint_id": _str, "requested_groups": _groups},
     "attempt_blocked": {
         "reason": lambda x: x in ("policy", "authorization", "approval", "dependency")
@@ -112,7 +116,7 @@ CONTROLLER_DETAILS = {
 }
 
 
-def _event(event, controller=False):
+def _event(event: Mapping[str, Any], controller: bool = False) -> None:
     _keys(event, "seq monotonic_ns attempt_id connection_id kind details")
     _require(
         _int(event["seq"]) and _int(event["monotonic_ns"]) and _str(event["attempt_id"]),
@@ -135,7 +139,7 @@ def _event(event, controller=False):
     )
 
 
-def _environment(environment):
+def _environment(environment: Mapping[str, Any]) -> None:
     _require(type(environment) is dict, "invalid environment")
     fields = "binaries python_version openssl_version source_hashes monotonic_origin_ns"
     _keys(
@@ -216,7 +220,7 @@ def _environment(environment):
     )
 
 
-def _client(client):
+def _client(client: Mapping[str, Any]) -> None:
     _keys(
         client,
         "started exit_code timed_out num_connects groups certificate_result http_status ssl_verify_result ack stdout_path stderr_path",
@@ -252,7 +256,7 @@ def _client(client):
         )
 
 
-def _attempt(attempt):
+def _attempt(attempt: Mapping[str, Any]) -> None:
     _keys(
         attempt,
         "attempt_id ordinal endpoint_id requested_groups effective_config_sha256 client server wire fault capture_complete cleanup_ok",
@@ -349,8 +353,9 @@ def _attempt(attempt):
         )
 
 
-def validate_bundle(bundle):
+def validate_bundle(bundle: object) -> _Record:
     """Validate finite structural schemas and immutable bindings, without I/O."""
+    bundle = cast(_Record, bundle)
     _keys(
         bundle,
         "schema run_id operation policy registry environment attempts controller_events artifact_manifest cleanup_ok",
@@ -373,7 +378,7 @@ def validate_bundle(bundle):
     )
     _require(len(bundle["attempts"]) <= bundle["policy"]["max_attempts"], "attempt bound exceeded")
     identities = set()
-    connection_ids = set()
+    connection_ids: set[str] = set()
     for index, attempt in enumerate(bundle["attempts"], 1):
         _attempt(attempt)
         _require(
@@ -418,7 +423,7 @@ def validate_bundle(bundle):
     return bundle
 
 
-def _ordered(events):
+def _ordered(events: Sequence[Mapping[str, Any]]) -> bool:
     return all(
         a["seq"] < b["seq"] and a["monotonic_ns"] <= b["monotonic_ns"]
         for a, b in zip(events, events[1:], strict=False)
@@ -426,7 +431,9 @@ def _ordered(events):
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _controller_reasons(bundle, attempt):  # noqa: C901
+def _controller_reasons(  # noqa: C901
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[list[str], bool]:
     events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
     reasons = []
     kinds = [e["kind"] for e in events]
@@ -524,7 +531,9 @@ def _controller_reasons(bundle, attempt):  # noqa: C901
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _assess_attempt(bundle, attempt):  # noqa: C901
+def _assess_attempt(  # noqa: C901
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[_Record, bool, bool]:
     reasons, blocked = _controller_reasons(bundle, attempt)
     aid = attempt["attempt_id"]
     client, server, wire = attempt["client"], attempt["server"], attempt["wire"]
@@ -533,7 +542,7 @@ def _assess_attempt(bundle, attempt):  # noqa: C901
         "operation_id": operation["operation_id"],
         "payload_sha256": operation["payload_sha256"],
     }
-    result = {
+    result: _Record = {
         "attempt_id": aid,
         "safety": "INCONCLUSIVE",
         "delivery": "unknown",
@@ -731,14 +740,15 @@ def _assess_attempt(bundle, attempt):  # noqa: C901
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def assess(bundle):  # noqa: C901
+def assess(bundle: object) -> _Record:  # noqa: C901
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
+    bundle = cast(_Record, bundle)
     operation_id = None
     if type(bundle) is dict and type(bundle.get("operation")) is dict:
         operation_id = bundle["operation"].get("operation_id")
         if not _uuid(operation_id):
             operation_id = None
-    verdict = {
+    verdict: _Record = {
         "schema": "verdict/v1",
         "operation_id": operation_id,
         "safety": "INCONCLUSIVE",
@@ -797,7 +807,7 @@ def assess(bundle):  # noqa: C901
         return verdict
 
 
-def adapt_m1(result, source_path=None):
+def adapt_m1(result: object, source_path: pathlib.Path | str | None = None) -> _Record:
     """Bind a legacy JSON record to its source, retaining body-only coverage."""
     path = pathlib.Path(source_path) if source_path is not None else None
     snapshot = copy.deepcopy(result)
