@@ -5,7 +5,9 @@ import csv
 import hashlib
 import json
 import re
+from collections.abc import Mapping, Sequence, Set
 from pathlib import Path
+from typing import Any
 
 CLAIM = re.compile(r"\[claim:(C[0-9]{3,8})\]")
 EVIDENCE = re.compile(r"\[evidence:((?:E[0-9]{3,8})(?:\s*,\s*E[0-9]{3,8})*)\]")
@@ -22,12 +24,12 @@ FIELDS = (
 )
 
 
-def normalized_claim(text):
+def normalized_claim(text: str) -> str:
     """Match the scientific-writing skill's marker removal and whitespace rule."""
     return " ".join(CITATION.sub("", EVIDENCE.sub("", CLAIM.sub("", text))).split())
 
 
-def bind_text(text, start=1):
+def bind_text(text: str, start: int = 1) -> tuple[str, list[dict[str, str]]]:
     existing = CLAIM.findall(text)
     if len(existing) != len(set(existing)):
         raise ValueError("duplicate claim ID")
@@ -71,7 +73,7 @@ def bind_text(text, start=1):
     return "\n".join(lines) + "\n", rows
 
 
-def check_records(text, rows, source_ids):
+def check_records(text: str, rows: Sequence[Mapping[Any, Any]], source_ids: Set[str]) -> None:
     """Check exact bindings only: matching hashes do not prove scientific truth."""
     actual = {}
     for line in text.splitlines():
@@ -96,7 +98,7 @@ def check_records(text, rows, source_ids):
             raise ValueError("claim evidence binding mismatch")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("document", type=Path)
     parser.add_argument("registry", type=Path)
@@ -110,6 +112,7 @@ def main():
     ids = {
         row["evidence_id"] for row in json.loads(args.sources.read_text(encoding="utf8"))["sources"]
     }
+    rows: Sequence[Mapping[Any, Any]]
     if args.bind:
         if args.registry.exists():
             raise ValueError("registry exists; refusing to overwrite verification history")
