@@ -5,7 +5,9 @@ import json
 import time
 import uuid
 from collections import Counter
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from .controller import run_operation
 from .demo import ROOT, write_json
@@ -17,9 +19,11 @@ from .operation import Operation
 from .policy import canonical_hash, make_policy
 from .report_v1 import compare_expected, compare_observers, render_report
 
+_Record = dict[str, Any]
+
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def compare_execution(prediction, bundle):  # noqa: C901
+def compare_execution(prediction: Mapping[str, Any], bundle: Mapping[str, Any]) -> _Record:  # noqa: C901
     """A matching safety label cannot hide a missed trigger or wrong path."""
     # Coverage cannot be established by structurally inconsistent evidence,
     # even when its controller labels and final group match the prediction.
@@ -32,7 +36,8 @@ def compare_execution(prediction, bundle):  # noqa: C901
             "observed_attempts": [],
         }
     actual = {a["ordinal"]: a for a in bundle["attempts"]}
-    observations, mismatches = [], []
+    observations: list[_Record] = []
+    mismatches: list[_Record] = []
     for expected in prediction["attempts"]:
         ordinal = expected["ordinal"]
         attempt = actual.get(ordinal)
@@ -152,13 +157,13 @@ def compare_execution(prediction, bundle):  # noqa: C901
 
 
 def evaluate(
-    output,
-    bound=1,
-    arms=("guarded-v1", "seeded-unguarded-v1"),
-    repeats=1,
-    allow_classical=False,
-    case_ids=None,
-):
+    output: Path | str,
+    bound: int = 1,
+    arms: Sequence[str] = ("guarded-v1", "seeded-unguarded-v1"),
+    repeats: int = 1,
+    allow_classical: bool = False,
+    case_ids: Sequence[str] | None = None,
+) -> _Record:
     if type(repeats) is not int or not 1 <= repeats <= 3:
         raise ValueError("repeats must be 1..3")
     if (
@@ -176,7 +181,7 @@ def evaluate(
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     policy = make_policy(allow_classical, bound)
-    frozen = [
+    frozen: list[_Record] = [
         {"case": case, "arm": arm, "prediction": predict(case, policy, arm)}
         for case in cases
         for arm in arms
@@ -203,14 +208,14 @@ def evaluate(
     manifest_hash = canonical_hash(manifest)
     # Predictions are immutable inputs written before any TLS execution.
     write_json(output / "manifest.json", manifest)
-    rows = []
+    rows: list[_Record] = []
     try:
         for repeat in range(1, repeats + 1):
             for index, item in enumerate(frozen):
                 case, arm = item["case"], item["arm"]
                 target = output / f"repeat-{repeat}" / f"{index:04d}-{case['case_id']}-{arm}"
                 started = time.monotonic()
-                row = {
+                row: _Record = {
                     "case_id": case["case_id"],
                     "arm": arm,
                     "repeat": repeat,
@@ -287,7 +292,7 @@ def evaluate(
         write_json(output / "results.json", rows)
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bound", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--arms", nargs="+", default=["guarded-v1", "seeded-unguarded-v1"])
