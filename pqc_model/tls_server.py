@@ -9,35 +9,54 @@ import socketserver
 import ssl
 import threading
 import time
+from pathlib import Path
+from typing import Any, Protocol, Self, TypedDict, cast
+
+from .operation import Operation
+
+_Record = dict[str, Any]
+
+
+class _Hasher(Protocol):
+    def update(self, data: bytes, /) -> None: ...
+    def hexdigest(self) -> str: ...
+
+
+class _CaptureStats(TypedDict):
+    total: int
+    hash: _Hasher
+    complete: bool
+    closed: bool
+    reason: str
 
 
 class LocalTLSServer(http.server.HTTPServer):
     def __init__(
         self,
-        cert,
-        key,
-        operation,
-        classical_only=False,
+        cert: Path | str,
+        key: Path | str,
+        operation: Operation,
+        classical_only: bool = False,
         *,
-        capture_plaintext=False,
-        attempt_id=None,
-        run_id=None,
-        response_status=200,
-    ):
+        capture_plaintext: bool = False,
+        attempt_id: str | None = None,
+        run_id: str | None = None,
+        response_status: int = 200,
+    ) -> None:
         if type(response_status) is not int or response_status not in (200, 503):
             raise ValueError("only synthetic HTTP 200/503 responses are supported")
         self.response_status = response_status
         self.operation = operation
-        self.events = []
+        self.events: list[_Record] = []
         self.event_lock = threading.Lock()
         self.stop_requested = threading.Event()
-        self.active = None
+        self.active: socket.socket | None = None
         self.connection_count = 0
         self.capture_plaintext = capture_plaintext
         self.attempt_id = attempt_id or f"{operation.operation_id}:1"
         self.run_id = run_id or operation.operation_id
-        self.capture_events = []
-        self.capture_stats = {}
+        self.capture_events: list[_Record] = []
+        self.capture_stats: dict[str, _CaptureStats] = {}
         self.capture_finished = threading.Event()
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -56,15 +75,15 @@ class LocalTLSServer(http.server.HTTPServer):
         self.timeout = 0.1
         self.worker = threading.Thread(target=self._loop, daemon=True)
 
-    def event(self, kind, **fields):
+    def event(self, kind: str, **fields: Any) -> None:
         with self.event_lock:
             self.events.append({"event": kind, **fields})
 
-    def snapshot(self):
+    def snapshot(self) -> list[_Record]:
         with self.event_lock:
             return copy.deepcopy(self.events)
 
-    def capture_event(self, kind, connection_id, **details):
+    def capture_event(self, kind: str, connection_id: str, **details: Any) -> None:
         with self.event_lock:
             self.capture_events.append(
                 {
@@ -77,7 +96,7 @@ class LocalTLSServer(http.server.HTTPServer):
                 }
             )
 
-    def capture_snapshot(self):
+    def capture_snapshot(self) -> _Record:
         """Only a stopped worker can establish a finalized observation stream."""
         with self.event_lock:
             complete = (
@@ -87,7 +106,7 @@ class LocalTLSServer(http.server.HTTPServer):
             )
             return {"events": copy.deepcopy(self.capture_events), "complete": complete}
 
-    def _capture_closed(self, cid):
+    def _capture_closed(self, cid: str) -> None:
         stats = self.capture_stats[cid]
         if not stats["closed"]:
             stats["closed"] = True
@@ -101,15 +120,15 @@ class LocalTLSServer(http.server.HTTPServer):
             )
             self.capture_finished.set()
 
-    def start(self):
+    def start(self) -> Self:
         self.worker.start()
         return self
 
-    def _loop(self):
+    def _loop(self) -> None:
         while not self.stop_requested.is_set():
             self.handle_request()
 
-    def get_request(self):
+    def get_request(self) -> tuple[ssl.SSLSocket, tuple[str, int]]:
         raw, address = self.socket.accept()
         raw.settimeout(2)
         self.active = raw
@@ -132,7 +151,7 @@ class LocalTLSServer(http.server.HTTPServer):
             # detach the raw socket, making raw.close() insufficient on failure.
             conn = self.context.wrap_socket(raw, server_side=True, do_handshake_on_connect=False)
             self.active = conn
-            conn.capture_connection_id = cid
+            cast(Any, conn).capture_connection_id = cid
             conn.do_handshake()
         except OSError as exc:
             self.event("handshake_failed", reason=str(exc))
@@ -154,19 +173,21 @@ class LocalTLSServer(http.server.HTTPServer):
             )
         return conn, address
 
-    def close_request(self, request):
+    def close_request(self, request: socket.socket | tuple[bytes, socket.socket]) -> None:
         try:
             super().close_request(request)
         finally:
             if self.capture_plaintext and hasattr(request, "capture_connection_id"):
-                self._capture_closed(request.capture_connection_id)
+                self._capture_closed(cast(Any, request).capture_connection_id)
 
-    def handle_error(self, request, client_address):
+    def handle_error(
+        self, request: socket.socket | tuple[bytes, socket.socket], client_address: tuple[str, int]
+    ) -> None:
         self.event("handler_error")
         if self.capture_plaintext and hasattr(request, "capture_connection_id"):
-            self.capture_stats[request.capture_connection_id]["complete"] = False
+            self.capture_stats[cast(Any, request).capture_connection_id]["complete"] = False
 
-    def pause_attempt(self):
+    def pause_attempt(self) -> bool:
         """Stop one accepted-session worker while retaining the bound listener."""
         self.stop_requested.set()
         if self.active is not None:
@@ -180,7 +201,7 @@ class LocalTLSServer(http.server.HTTPServer):
             self.worker.join(3)
         return not self.worker.is_alive()
 
-    def begin_attempt(self, attempt_id):
+    def begin_attempt(self, attempt_id: str) -> None:
         if self.worker.is_alive():
             raise RuntimeError("previous attempt worker is still active")
         self.attempt_id = attempt_id
@@ -195,7 +216,7 @@ class LocalTLSServer(http.server.HTTPServer):
         self.worker = threading.Thread(target=self._loop, daemon=True)
         self.worker.start()
 
-    def close(self):
+    def close(self) -> bool:
         stopped = self.pause_attempt()
         self.server_close()
         return stopped
@@ -209,9 +230,12 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
     from the original body-only observer.
     """
 
-    def handle(self):
+    server: LocalTLSServer
+    request: ssl.SSLSocket
+
+    def handle(self) -> None:
         server, conn = self.server, self.request
-        cid = conn.capture_connection_id
+        cid = cast(str, cast(Any, conn).capture_connection_id)
         stats = server.capture_stats[cid]
         received = bytearray()
         header_end = None
@@ -249,10 +273,10 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
                     if body_length is None:
                         stats["reason"] = "error"
                         return
-                if len(received) - header_end < body_length:
+                if len(received) - header_end < cast(int, body_length):
                     continue
                 body = bytes(received[header_end:])
-                self._respond(body, body_length, cid)
+                self._respond(body, cast(int, body_length), cid)
                 stats["reason"] = "request_complete"
                 return
         # On supported Python 3.11 socket.timeout aliases TimeoutError; preserve capture source.
@@ -270,7 +294,7 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
             stats["complete"] = False
             raise
 
-    def _parse_headers(self, received, marker):
+    def _parse_headers(self, received: bytearray, marker: int) -> int | None:
         server = self.server
         lines = bytes(received[:marker]).decode("ascii").split("\r\n")
         expected = f"POST /operations/{server.operation.operation_id} HTTP/1.1"
@@ -293,7 +317,7 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
             raise ValueError("body exceeds fixture limit")
         return body_length
 
-    def _respond(self, body, body_length, cid):
+    def _respond(self, body: bytes, body_length: int, cid: str) -> None:
         server, conn = self.server, self.request
         server.capture_event(
             "body_received",
@@ -321,9 +345,10 @@ class PlaintextRequestHandler(socketserver.BaseRequestHandler):
 
 
 class RequestHandler(http.server.BaseHTTPRequestHandler):
+    server: LocalTLSServer
     protocol_version = "HTTP/1.1"
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         operation = self.server.operation
         # This fixture accepts exactly one fixed-length synthetic request format.
         # Reject ambiguous framing before reading a body.
@@ -374,5 +399,5 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
         self.server.event("response_written")
         self.close_connection = True
 
-    def log_message(self, *_):
+    def log_message(self, *_: object) -> None:
         pass
