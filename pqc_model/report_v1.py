@@ -10,14 +10,18 @@ experimental reproduction or an implementation-diversity claim.
 import copy
 import html
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import quote
 
 from .evidence_v1 import GROUP_IDS, _ordered, _uuid, validate_bundle
 from .policy import canonical_hash
 
+_Record = dict[str, Any]
 
-def compare_expected(observed, expected):
+
+def compare_expected(observed: Mapping[str, Any], expected: Mapping[str, Any]) -> _Record:
     """Compare separate labels after assessment; never mutate either input."""
     fields = ("safety", "completion", "delivery")
     differences = {
@@ -28,7 +32,7 @@ def compare_expected(observed, expected):
     return {"matches": not differences, "mismatches": differences}
 
 
-def compare_observers(bundle, expected=None):
+def compare_observers(bundle: object, expected: Mapping[str, Any] | None = None) -> _Record:
     """Give both observers defensive copies of exactly the same hashed value."""
     from .evidence_v1 import assess
 
@@ -36,7 +40,7 @@ def compare_observers(bundle, expected=None):
     digest = canonical_hash(snapshot)
     operation = assess(copy.deepcopy(snapshot))
     connection = per_connection_assess(copy.deepcopy(snapshot))
-    result = {
+    result: _Record = {
         "bundle_sha256": digest,
         "observer_input_sha256": {"operation-v1": digest, "per-connection-v1": digest},
         "operation-v1": operation,
@@ -54,7 +58,7 @@ def compare_observers(bundle, expected=None):
     return result
 
 
-def render_report(results, output):
+def render_report(results: list[_Record] | _Record, output: Path | str) -> dict[str, str]:
     """Write reviewable records; links target existing local evidence only.
 
     Arbitrary record keys are retained as escaped JSON. Artifact paths may be
@@ -130,7 +134,9 @@ def render_report(results, output):
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _assess_attempt(bundle, attempt):  # noqa: C901
+def _assess_attempt(  # noqa: C901
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[_Record, bool, bool]:
     # Ordinary connection observer uses only explicit block evidence; it does
     # not infer or repair controller ordering for started connections.
     blocks = [
@@ -154,7 +160,7 @@ def _assess_attempt(bundle, attempt):  # noqa: C901
         "operation_id": operation["operation_id"],
         "payload_sha256": operation["payload_sha256"],
     }
-    result = {
+    result: _Record = {
         "attempt_id": aid,
         "safety": "INCONCLUSIVE",
         "delivery": "unknown",
@@ -353,14 +359,15 @@ def _assess_attempt(bundle, attempt):  # noqa: C901
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def per_connection_assess(bundle):  # noqa: C901
+def per_connection_assess(bundle: object) -> _Record:  # noqa: C901
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
+    bundle = cast(_Record, bundle)
     operation_id = None
     if type(bundle) is dict and type(bundle.get("operation")) is dict:
         operation_id = bundle["operation"].get("operation_id")
         if not _uuid(operation_id):
             operation_id = None
-    verdict = {
+    verdict: _Record = {
         "schema": "verdict/v1",
         "operation_id": operation_id,
         "safety": "INCONCLUSIVE",
