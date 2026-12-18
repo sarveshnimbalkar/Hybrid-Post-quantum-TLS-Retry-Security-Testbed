@@ -4,25 +4,39 @@ No predictions are imported. Faults attach to actual accepted relay sessions,
 not to wrapper loop iterations or client-reported attempt numbers.
 """
 
+from __future__ import annotations
+
 import base64
 import copy
 import hashlib
 import json
+import socket
+import ssl
 import subprocess
 import time
 import uuid
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any, Protocol, cast
 
 from .clients_v3 import curl_command
 from .demo import make_certificates, write_json
 from .fixtures_v1 import _environment
 from .operation import Operation
 from .runtime_v2 import Phase2TLSServer
-from .toolchain import CURL, OPENSSL
+from .toolchain import CURL as CURL
+from .toolchain import OPENSSL as OPENSSL
 from .wire_v2 import V2Relay
 
+_Record = dict[str, Any]
 
-def event_for(script, ordinal):
+
+class _ClientRelay(Protocol):
+    @property
+    def port(self) -> int | None: ...
+
+
+def event_for(script: object, ordinal: object) -> str:
     if (
         type(script) is not list
         or not 1 <= len(script) <= 3
@@ -31,29 +45,29 @@ def event_for(script, ordinal):
         or ordinal < 1
     ):
         raise ValueError("invalid connection script or ordinal")
-    return script[ordinal - 1] if ordinal <= len(script) else "S"
+    return cast(str, script[ordinal - 1]) if ordinal <= len(script) else "S"
 
 
 class SequenceServer(Phase2TLSServer):
-    def __init__(self, *args, script, **kwargs):
+    def __init__(self, *args: Any, script: list[str], **kwargs: Any) -> None:
         event_for(script, 1)
         self.script = list(script)
         super().__init__(*args, **kwargs)
 
-    def get_request(self):
+    def get_request(self) -> tuple[ssl.SSLSocket, tuple[str, int]]:
         self.response_status = 503 if event_for(self.script, self.total_accepts + 1) == "5" else 200
         return super().get_request()
 
 
 class SequenceRelay(V2Relay):
-    worker_factory = None
+    worker_factory: Callable[..., V2Relay] | None = None
 
-    def __init__(self, upstream_port, script, attempt_id):
+    def __init__(self, upstream_port: int, script: list[str], attempt_id: str) -> None:
         event_for(script, 1)
         self.script, self.attempt_id = list(script), attempt_id
         super().__init__(upstream_port, attempt_id=attempt_id)
 
-    def _forward(self, client, observation):
+    def _forward(self, client: socket.socket, observation: _Record) -> None:
         token = event_for(self.script, observation["connection_id"])
         # Each worker owns its gate and journal. Sharing a single FaultRelay
         # journal across automatic retries would overwrite the first session.
@@ -72,7 +86,7 @@ class SequenceRelay(V2Relay):
             observation["reset_outcomes"] = copy.deepcopy(worker.reset_outcomes)
 
 
-def curl_config(command):
+def curl_config(command: Sequence[str]) -> str:
     """Serialize controlled argv through stdin, avoiding Windows/MSYS quoting."""
     flags = {
         "silent",
@@ -123,7 +137,9 @@ def curl_config(command):
     return "\n".join(lines) + "\n"
 
 
-def _validate_case_client(case, client, allowed_group_ids):
+def _validate_case_client(
+    case: Mapping[str, Any], client: Mapping[str, Any], allowed_group_ids: Sequence[int]
+) -> None:
     event_for(case.get("script"), 1)
     if (
         case.get("cap_profile") not in ("stable-both", "hybrid-off", "hybrid-on")
@@ -140,7 +156,9 @@ def _validate_case_client(case, client, allowed_group_ids):
         raise ValueError("invalid client, case or original group policy")
 
 
-def _client_input(client, relay, ca, operation, output):
+def _client_input(
+    client: Mapping[str, Any], relay: _ClientRelay, ca: Path, operation: Operation, output: Path
+) -> tuple[list[str], bytes]:
     if client["stack"] == "curl":
         groups = tuple(
             {"H": "X25519MLKEM768", "C": "X25519"}[g] for g in client.get("groups", ["H"])
@@ -148,7 +166,7 @@ def _client_input(client, relay, ca, operation, output):
         argv = curl_command(
             curl=Path(client["command"][0]),
             profile=client["profile"],
-            port=relay.port,
+            port=cast(int, relay.port),
             ca=ca,
             operation_id=operation.operation_id,
             payload=operation.payload,
@@ -182,12 +200,12 @@ def _client_input(client, relay, ca, operation, output):
     return command, data
 
 
-def _invoke_client(command, data):
+def _invoke_client(command: Sequence[str], data: bytes) -> _Record:
     started = time.monotonic_ns()
     try:
         # The validated absolute executable and argument list run without a shell.
         p = subprocess.run(command, input=data, capture_output=True, timeout=30)  # noqa: S603
-        raw = dict(
+        raw: _Record = dict(
             returncode=p.returncode,
             stdout=p.stdout.decode("utf8", "replace"),
             stderr=p.stderr.decode("utf8", "replace"),
@@ -206,7 +224,7 @@ def _invoke_client(command, data):
     return raw
 
 
-def _close_resources(relay, server):
+def _close_resources(relay: SequenceRelay | None, server: SequenceServer | None) -> bool:
     cleanup = True
     for resource in (relay, server):
         if resource is not None:
@@ -218,16 +236,16 @@ def _close_resources(relay, server):
 
 
 def run_case(
-    case,
-    client,
-    output,
+    case: Mapping[str, Any],
+    client: Mapping[str, Any],
+    output: Path | str,
     *,
-    operation=None,
-    allowed_group_ids=(4588,),
-    curl=CURL,
-    openssl=OPENSSL,
-    relay_factory=None,
-):
+    operation: Operation | None = None,
+    allowed_group_ids: Sequence[int] = (4588,),
+    curl: Path = CURL,
+    openssl: Path = OPENSSL,
+    relay_factory: Callable[..., SequenceRelay] | None = None,
+) -> _Record:
     """Measure a local case; output is created once, never overwrites evidence."""
     _validate_case_client(case, client, allowed_group_ids)
     operation = Operation.create() if operation is None else operation
@@ -238,9 +256,10 @@ def run_case(
     origin = time.monotonic_ns()
     run_id = uuid.uuid4().hex
     aid = operation.operation_id + ":1"
-    server = relay = None
+    server: SequenceServer | None = None
+    relay: SequenceRelay | None = None
     cleanup = True
-    raw = {}
+    raw: _Record = {}
     try:
         measured_curl = Path(client["command"][0]) if client["stack"] == "curl" else Path(curl)
         environment = _environment(measured_curl, Path(openssl), origin)
