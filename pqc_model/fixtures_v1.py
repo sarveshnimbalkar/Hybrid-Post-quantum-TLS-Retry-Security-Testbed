@@ -1,18 +1,24 @@
 """Single-attempt P1 fixtures; no retry controller, faults or backup recovery."""
 
+from __future__ import annotations
+
 import argparse
 import copy
 import hashlib
 import json
 import os
 import re
+import socket
 import ssl
 import subprocess
 import sys
 import threading
 import time
 import uuid
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from types import ModuleType
+from typing import TYPE_CHECKING, Any, cast
 
 from .demo import ROOT, make_certificates, runtime_source_paths, write_json
 from .operation import Operation
@@ -29,14 +35,21 @@ from .policy import (
 from .tls_server import LocalTLSServer
 from .toolchain import CURL, OPENSSL
 
+if TYPE_CHECKING:
+    from .wire import WireRelay
+
+_Record = dict[str, Any]
+
 
 def _runtime_provenance(
-    *, marker_paths=(Path("/.dockerenv"), Path("/run/.containerenv")), metadata_output=None
-):
+    *,
+    marker_paths: Sequence[Path] = (Path("/.dockerenv"), Path("/run/.containerenv")),
+    metadata_output: Path | None = None,
+) -> _Record:
     """Measure runtime files; attribute optional host metadata without attesting it."""
     markers = [str(path) for path in marker_paths if path.is_file()]
     metadata_path = os.environ.get("PQC_CONTAINER_METADATA")
-    container = {
+    container: _Record = {
         "status": "container-detected"
         if markers
         else "container-declared"
@@ -87,7 +100,7 @@ def _runtime_provenance(
         "python": Path(sys.executable).resolve(),
         "python_ssl_module": Path(_ssl.__file__).resolve(),
     }
-    measured = {}
+    measured: dict[str, _Record] = {}
     for name, path in files.items():
         try:
             measured[name] = {
@@ -104,14 +117,16 @@ def _runtime_provenance(
     }
 
 
-def load_wire_module():
+def load_wire_module() -> ModuleType:
     """Return the active observer/relay; archived pilots retain their own copy."""
     from . import wire
 
     return wire
 
 
-def _environment(curl, openssl, origin, *, metadata_output=None):
+def _environment(
+    curl: Path, openssl: Path, origin: int, *, metadata_output: Path | None = None
+) -> _Record:
     binaries = {}
     for name, path, flag in (("curl", curl, "--version"), ("openssl", openssl, "version")):
         # Run the selected local TLS tool with explicit arguments and no shell.
@@ -145,15 +160,15 @@ class FixtureAllocation:
 
     def __init__(
         self,
-        output,
+        output: Path | str,
         *,
-        allow_classical=False,
-        classical_only=False,
-        curl=CURL,
-        openssl=OPENSSL,
-        operation=None,
-        server_factory=LocalTLSServer,
-    ):
+        allow_classical: bool = False,
+        classical_only: bool = False,
+        curl: Path = CURL,
+        openssl: Path = OPENSSL,
+        operation: Operation | None = None,
+        server_factory: Callable[..., LocalTLSServer] = LocalTLSServer,
+    ) -> None:
         self.output, self.curl, self.openssl = (
             Path(output).resolve(),
             Path(curl).resolve(),
@@ -169,9 +184,11 @@ class FixtureAllocation:
         self.instance_id = uuid.uuid4().hex
         self._used = False
         self._lock = threading.Lock()
-        self.server = self.relay = self.mapping = None
+        self.server: LocalTLSServer | None = None
+        self.relay: WireRelay | None = None
+        self.mapping: TransportMappingV1 | None = None
         self.cleanup_ok = True
-        self.errors = []
+        self.errors: list[str] = []
         try:
             self.environment = _environment(
                 self.curl,
@@ -192,7 +209,7 @@ class FixtureAllocation:
                 attempt_id=self.attempt_id,
                 run_id=self.run_id,
             )
-            self.endpoint = {
+            self.endpoint: _Record = {
                 "endpoint_id": "primary",
                 "priority": 0,
                 "role": "primary",
@@ -211,7 +228,7 @@ class FixtureAllocation:
             record = make_operation_record(self.operation, self.policy, self.registry, "primary")
             self.context = OperationContextV1(self.operation, record)
             self.server.start()
-            self.relay = load_wire_module().WireRelay(self.server.server_port)
+            self.relay = cast("WireRelay", load_wire_module().WireRelay(self.server.server_port))
             self.relay.start()
             self.mapping = TransportMappingV1(
                 self.run_id,
@@ -221,7 +238,7 @@ class FixtureAllocation:
                 "127.0.0.1",
                 self.server.server_port,
                 "127.0.0.1",
-                self.relay.port,
+                cast(int, self.relay.port),
                 self.instance_id,
                 _allocator_capability=self,
             )
@@ -230,7 +247,9 @@ class FixtureAllocation:
             self.close()
             raise
 
-    def _validate_locked(self, mapping, context, endpoint):
+    def _validate_locked(
+        self, mapping: TransportMappingV1, context: OperationContextV1, endpoint: Mapping[str, Any]
+    ) -> bool:
         if self._used or mapping is not self.mapping or context is not self.context:
             raise ValueError("mapping is not the live unconsumed allocation")
         if canonical_hash(self.registry) != self._registry_hash:
@@ -238,37 +257,48 @@ class FixtureAllocation:
         validate_operation(context.record, self.policy, self.registry)
         if canonical_hash(endpoint) != canonical_hash(self.registry["endpoints"][0]):
             raise ValueError("endpoint differs from frozen registry")
-        if not self.server.worker.is_alive() or not self.relay.thread.is_alive():
+        if (
+            not cast(LocalTLSServer, self.server).worker.is_alive()
+            or not cast(threading.Thread, cast("WireRelay", self.relay).thread).is_alive()
+        ):
             raise ValueError("fixture worker is not live")
-        if self.server.socket.getsockname() != (mapping.target_address, mapping.target_port):
+        if cast(LocalTLSServer, self.server).socket.getsockname() != (
+            mapping.target_address,
+            mapping.target_port,
+        ):
             raise ValueError("authorized target listener changed")
         if (
-            self.relay.listener.getsockname() != (mapping.relay_address, mapping.relay_port)
-            or self.relay.upstream_port != mapping.target_port
+            cast(socket.socket, cast("WireRelay", self.relay).listener).getsockname()
+            != (mapping.relay_address, mapping.relay_port)
+            or cast("WireRelay", self.relay).upstream_port != mapping.target_port
         ):
             raise ValueError("relay listener or upstream changed")
         return True
 
-    def validate(self, mapping, context, endpoint):
+    def validate(
+        self, mapping: TransportMappingV1, context: OperationContextV1, endpoint: Mapping[str, Any]
+    ) -> bool:
         with self._lock:
             return self._validate_locked(mapping, context, endpoint)
 
-    def consume(self, mapping, context, endpoint):
+    def consume(
+        self, mapping: TransportMappingV1, context: OperationContextV1, endpoint: Mapping[str, Any]
+    ) -> bool:
         with self._lock:
             self._validate_locked(mapping, context, endpoint)
             self._used = True
         return True
 
-    def config(self, groups=None):
+    def config(self, groups: Sequence[str] | None = None) -> AttemptConfigV1:
         return AttemptConfigV1(
             self.policy,
             tuple(groups or self.policy["allowed_groups"]),
             self.curl,
             self.output / "attempt-1",
-            self.mapping,
+            cast(TransportMappingV1, self.mapping),
         )
 
-    def close(self):
+    def close(self) -> bool:
         # This P1 fixture owns exactly one attempt. P2 will separate attempt
         # teardown from the operation-owned listener used across retries.
         for resource in (self.relay, self.server):
@@ -281,9 +311,9 @@ class FixtureAllocation:
         return self.cleanup_ok
 
 
-def _wire_snapshot(allocation):
+def _wire_snapshot(allocation: FixtureAllocation) -> _Record:
     observations = []
-    for raw in copy.deepcopy(allocation.relay.observations):
+    for raw in copy.deepcopy(cast("WireRelay", allocation.relay).observations):
         observations.append(
             {
                 "connection_id": f"{allocation.run_id}/{allocation.attempt_id}/wire:{raw['connection_id']}",
@@ -305,7 +335,12 @@ def _wire_snapshot(allocation):
     }
 
 
-def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
+def collect_bundle(
+    allocation: FixtureAllocation,
+    raw_client: Mapping[str, Any],
+    requested_groups: Sequence[str],
+    planned_ns: int,
+) -> _Record:
     metadata = raw_client["metadata"]
     ordinal = int(allocation.attempt_id.rsplit(":", 1)[1])
     attempt_dir = f"attempt-{ordinal}"
@@ -338,7 +373,10 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
         else None,
         "stderr_path": f"{attempt_dir}/client.stderr.log" if log.is_file() else None,
     }
-    server, wire = allocation.server.capture_snapshot(), _wire_snapshot(allocation)
+    server, wire = (
+        cast(LocalTLSServer, allocation.server).capture_snapshot(),
+        _wire_snapshot(allocation),
+    )
     # Normalized v1 intentionally has a fixed field set. Retain the producer's
     # extra diagnostics separately, after cleanup and before hashing artifacts.
     write_json(
@@ -346,12 +384,12 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
         {
             "run_id": allocation.run_id,
             "attempt_id": allocation.attempt_id,
-            "observations": copy.deepcopy(allocation.relay.observations),
+            "observations": copy.deepcopy(cast("WireRelay", allocation.relay).observations),
             "reset_outcomes": copy.deepcopy(getattr(allocation.relay, "reset_outcomes", [])),
         },
     )
     effective_hash = raw_client["effective_config_sha256"]
-    journal = []
+    journal: list[_Record] = []
     for kind, details, timestamp in (
         (
             "attempt_planned",
@@ -474,7 +512,9 @@ def collect_bundle(allocation, raw_client, requested_groups, planned_ns):
 class OperationServices(FixtureAllocation):
     """Stable authorized target listeners with fresh, one-use attempt relays."""
 
-    def __init__(self, output, *, max_attempts=3, recovery=False, **kwargs):
+    def __init__(
+        self, output: Path | str, *, max_attempts: int = 3, recovery: bool = False, **kwargs: Any
+    ) -> None:
         # Reject invalid policy bounds before allocating any socket or key.
         make_policy(
             max_attempts=2 if recovery else max_attempts, mode="recovery" if recovery else "core"
@@ -486,8 +526,11 @@ class OperationServices(FixtureAllocation):
             self.close()
             raise
 
-    def _initialize_operation(self, recovery, max_attempts):
-        for cleanup in (self.relay.close, self.server.pause_attempt):
+    def _initialize_operation(self, recovery: bool, max_attempts: int) -> None:
+        for cleanup in (
+            cast("WireRelay", self.relay).close,
+            cast(LocalTLSServer, self.server).pause_attempt,
+        ):
             try:
                 self.cleanup_ok = cleanup() and self.cleanup_ok
             except Exception as exc:
@@ -495,8 +538,8 @@ class OperationServices(FixtureAllocation):
                 self.errors.append(repr(exc))
         if not self.cleanup_ok:
             raise ValueError("initial fixture cleanup failed")
-        self.primary_server = self.server
-        self.servers = {"primary": self.server}
+        self.primary_server = cast(LocalTLSServer, self.server)
+        self.servers = {"primary": cast(LocalTLSServer, self.server)}
         allow = len(self.policy["allowed_groups"]) == 2
         self.policy = make_policy(
             allow_classical=allow,
@@ -536,7 +579,7 @@ class OperationServices(FixtureAllocation):
         self._verified_zero = False
         self._backup_authorized = False
 
-    def begin(self, ordinal, endpoint_id="primary", fault=None):
+    def begin(self, ordinal: int, endpoint_id: str = "primary", fault: str | None = None) -> None:
         from .fault_proxy import FaultRelay
 
         if not self.cleanup_ok:
@@ -569,26 +612,28 @@ class OperationServices(FixtureAllocation):
             "127.0.0.1",
             self.server.server_port,
             "127.0.0.1",
-            self.relay.port,
+            cast(int, self.relay.port),
             self.instance_id,
             _allocator_capability=self,
         )
 
-    def _can_resume(self):
+    def _can_resume(self) -> bool:
         """Production v1 permits continuation only after verified zero receipt."""
         return self._verified_zero
 
-    def config(self, groups=None):
+    def config(self, groups: Sequence[str] | None = None) -> AttemptConfigV1:
         ordinal = self.attempt_id.rsplit(":", 1)[1]
         return AttemptConfigV1(
             self.policy,
             tuple(groups or self.policy["allowed_groups"]),
             self.curl,
             self.output / f"attempt-{ordinal}",
-            self.mapping,
+            cast(TransportMappingV1, self.mapping),
         )
 
-    def _validate_locked(self, mapping, context, endpoint):
+    def _validate_locked(
+        self, mapping: TransportMappingV1, context: OperationContextV1, endpoint: Mapping[str, Any]
+    ) -> bool:
         if self._used or mapping is not self.mapping or context is not self.context:
             raise ValueError("foreign or consumed allocation")
         if canonical_hash(self.registry) != self._registry_hash:
@@ -599,19 +644,29 @@ class OperationServices(FixtureAllocation):
         )
         if canonical_hash(endpoint) != canonical_hash(frozen):
             raise ValueError("endpoint changed")
-        if not self.server.worker.is_alive() or not self.relay.thread.is_alive():
+        if (
+            not cast(LocalTLSServer, self.server).worker.is_alive()
+            or not cast(threading.Thread, cast("WireRelay", self.relay).thread).is_alive()
+        ):
             raise ValueError("attempt worker is not live")
-        if self.server.socket.getsockname() != (mapping.target_address, mapping.target_port):
+        if cast(LocalTLSServer, self.server).socket.getsockname() != (
+            mapping.target_address,
+            mapping.target_port,
+        ):
             raise ValueError("target listener changed")
         if (
-            self.relay.listener.getsockname() != (mapping.relay_address, mapping.relay_port)
-            or self.relay.upstream_port != mapping.target_port
+            cast(socket.socket, cast("WireRelay", self.relay).listener).getsockname()
+            != (mapping.relay_address, mapping.relay_port)
+            or cast("WireRelay", self.relay).upstream_port != mapping.target_port
         ):
             raise ValueError("relay route changed")
         return True
 
-    def end_attempt(self):
-        for cleanup in (self.relay.close, self.server.pause_attempt):
+    def end_attempt(self) -> bool:
+        for cleanup in (
+            cast("WireRelay", self.relay).close,
+            cast(LocalTLSServer, self.server).pause_attempt,
+        ):
             try:
                 self.cleanup_ok = cleanup() and self.cleanup_ok
             except Exception as exc:
@@ -619,7 +674,10 @@ class OperationServices(FixtureAllocation):
                 self.errors.append(repr(exc))
         self._verified_zero = False
         try:
-            snapshot, wire = self.server.capture_snapshot(), _wire_snapshot(self)
+            snapshot, wire = (
+                cast(LocalTLSServer, self.server).capture_snapshot(),
+                _wire_snapshot(self),
+            )
         except Exception as exc:
             self.cleanup_ok = False
             self.errors.append(repr(exc))
@@ -643,7 +701,7 @@ class OperationServices(FixtureAllocation):
         self._next_ordinal += 1
         return self.cleanup_ok
 
-    def authorize_backup(self, manager, approval):
+    def authorize_backup(self, manager: object, approval: _Record) -> None:
         from .recovery import RecoveryManager
 
         if (
@@ -665,7 +723,7 @@ class OperationServices(FixtureAllocation):
         self._consumed_approval = copy.deepcopy(approval)
         self._backup_authorized = True
 
-    def check_release(self, context, endpoint):
+    def check_release(self, context: OperationContextV1, endpoint: Mapping[str, Any]) -> None:
         context.validate_payload()
         if canonical_hash(self.registry) != self._registry_hash:
             raise ValueError("registry changed before release")
@@ -675,7 +733,7 @@ class OperationServices(FixtureAllocation):
             if time.monotonic_ns() >= self._consumed_approval["expires_monotonic_ns"]:
                 raise ValueError("approval expired before process spawn")
 
-    def close(self):
+    def close(self) -> bool:
         if not hasattr(self, "servers"):
             return super().close()
         for resource in (self.relay, *self.servers.values()):
@@ -688,7 +746,14 @@ class OperationServices(FixtureAllocation):
         return self.cleanup_ok
 
 
-def run_fixture(output, *, allow_classical=False, classical_only=False, curl=CURL, openssl=OPENSSL):
+def run_fixture(
+    output: Path | str,
+    *,
+    allow_classical: bool = False,
+    classical_only: bool = False,
+    curl: Path = CURL,
+    openssl: Path = OPENSSL,
+) -> _Record:
     """Persist an actual one-attempt bundle; an exception never becomes PASS."""
     from .client import transfer_attempt
     from .evidence_v1 import assess
@@ -728,16 +793,16 @@ def run_fixture(output, *, allow_classical=False, classical_only=False, curl=CUR
             allocation.close()
         # Preserve available source snapshots even if bundle normalization fails.
         if output.is_dir():
-            error = {"status": "inconclusive", "error": repr(exc)}
+            error: _Record = {"status": "inconclusive", "error": repr(exc)}
             if allocation is not None:
                 for name, source in (("server", allocation.server), ("wire_raw", allocation.relay)):
                     try:
                         error[name] = (
                             None
                             if source is None
-                            else source.capture_snapshot()
+                            else cast(LocalTLSServer, source).capture_snapshot()
                             if name == "server"
-                            else copy.deepcopy(source.observations)
+                            else copy.deepcopy(cast("WireRelay", source).observations)
                         )
                     except Exception as snapshot_error:
                         error[name] = None
@@ -748,7 +813,7 @@ def run_fixture(output, *, allow_classical=False, classical_only=False, curl=CUR
         raise
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-classical", action="store_true")
     parser.add_argument("--classical-only-server", action="store_true")
