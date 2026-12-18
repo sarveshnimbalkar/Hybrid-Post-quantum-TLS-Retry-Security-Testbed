@@ -9,6 +9,10 @@ import select
 import socket
 import threading
 import time
+from collections.abc import Callable
+from typing import Any, Self, cast
+
+_Record = dict[str, Any]
 
 HRR_RANDOM = bytes.fromhex("cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c")
 GROUPS = {0x11EC: "X25519MLKEM768", 0x001D: "X25519"}
@@ -17,18 +21,18 @@ GROUPS = {0x11EC: "X25519MLKEM768", 0x001D: "X25519"}
 class ServerHelloObserver:
     """Incremental record + handshake parser with strict lengths and bounded buffers."""
 
-    def __init__(self, observation):
+    def __init__(self, observation: _Record) -> None:
         self.observation = observation
         self.records = bytearray()
         self.handshakes = bytearray()
         self.done = False
         self.failed = False
 
-    def error(self, message):
+    def error(self, message: str) -> None:
         self.observation["errors"].append(message)
         self.failed = True
 
-    def feed(self, data):
+    def feed(self, data: bytes) -> None:
         if self.done or self.failed:
             return
         self.records.extend(data)
@@ -53,7 +57,7 @@ class ServerHelloObserver:
             elif kind != 20:
                 self.error("unexpected TLS record type before ServerHello")
 
-    def _messages(self):
+    def _messages(self) -> None:
         while len(self.handshakes) >= 4 and not (self.done or self.failed):
             kind = self.handshakes[0]
             length = int.from_bytes(self.handshakes[1:4], "big")
@@ -72,8 +76,8 @@ class ServerHelloObserver:
             except ValueError as exc:
                 self.error(str(exc))
 
-    def _serverhello(self, body):
-        def require(condition, message):
+    def _serverhello(self, body: bytes) -> None:
+        def require(condition: bool, message: str) -> None:
             if not condition:
                 raise ValueError(message)
 
@@ -110,6 +114,7 @@ class ServerHelloObserver:
         require(
             key_share is not None and len(key_share) >= 4, "missing fresh ServerHello key_share"
         )
+        key_share = cast(bytes, key_share)
         group_id = int.from_bytes(key_share[:2], "big")
         share_len = int.from_bytes(key_share[2:4], "big")
         require(
@@ -123,7 +128,7 @@ class ServerHelloObserver:
         )
         self.done = True
 
-    def finish(self):
+    def finish(self) -> None:
         if not self.done and not self.failed:
             if self.records or self.handshakes:
                 self.error("truncated TLS record or handshake at EOF")
@@ -134,26 +139,28 @@ class ServerHelloObserver:
 
 
 class WireRelay:
-    def __init__(self, upstream_port, on_event=None):
+    def __init__(
+        self, upstream_port: int, on_event: Callable[[_Record], object] | None = None
+    ) -> None:
         self.upstream_port = upstream_port
         self.on_event = on_event
-        self.observations = []
+        self.observations: list[_Record] = []
         self.stop = threading.Event()
         self.lock = threading.Lock()
-        self.sockets = set()
-        self.workers = []
-        self.listener = None
-        self.thread = None
-        self.port = None
+        self.sockets: set[socket.socket] = set()
+        self.workers: list[threading.Thread] = []
+        self.listener: socket.socket | None = None
+        self.thread: threading.Thread | None = None
+        self.port: int | None = None
 
-    def _event(self, observation):
+    def _event(self, observation: _Record) -> None:
         if self.on_event:
             try:
                 self.on_event(dict(observation))
             except Exception as exc:
                 observation["errors"].append(f"event callback failed: {exc!r}")
 
-    def start(self):
+    def start(self) -> Self:
         if self.listener is not None:
             raise RuntimeError("relay already started")
         self.listener = socket.socket()
@@ -165,10 +172,10 @@ class WireRelay:
         self.thread.start()
         return self
 
-    def _accept(self):
+    def _accept(self) -> None:
         while not self.stop.is_set():
             try:
-                client, _ = self.listener.accept()
+                client, _ = cast(socket.socket, self.listener).accept()
             # On supported Python 3.11 socket.timeout aliases TimeoutError; preserve capture source.
             except socket.timeout:  # noqa: UP041
                 continue
@@ -176,7 +183,7 @@ class WireRelay:
                 break
             with self.lock:
                 self.sockets.add(client)
-                observation = {
+                observation: _Record = {
                     "connection_id": len(self.observations) + 1,
                     "group": None,
                     "group_id": None,
@@ -192,16 +199,16 @@ class WireRelay:
                 self.workers.append(worker)
             worker.start()
 
-    def _observe_client(self, data, observation):
+    def _observe_client(self, data: bytes, observation: _Record) -> None:
         """Optional diagnostic hook before forwarding client bytes."""
 
-    def _observe_server(self, data, observation):
+    def _observe_server(self, data: bytes, observation: _Record) -> None:
         """Optional diagnostic hook for relay-received server bytes."""
 
-    def _finish_client(self, observation):
+    def _finish_client(self, observation: _Record) -> None:
         """Optional diagnostic hook when a connection terminates."""
 
-    def _forward(self, client, observation):
+    def _forward(self, client: socket.socket, observation: _Record) -> None:
         upstream = socket.socket()
         observer = ServerHelloObserver(observation)
         with self.lock:
@@ -251,7 +258,7 @@ class WireRelay:
             observation["relay_closed"] = True
             self._event(observation)
 
-    def close(self, timeout=3):
+    def close(self, timeout: float = 3) -> bool:
         deadline = time.monotonic() + max(0, timeout)
         self.stop.set()
         if self.listener is not None:
