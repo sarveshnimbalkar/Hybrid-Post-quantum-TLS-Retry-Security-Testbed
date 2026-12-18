@@ -7,13 +7,24 @@ hello fields and extensions. This reports observations, never policy PASS.
 import struct
 import sys
 from pathlib import Path
+from typing import Any, TypedDict
 
 MAX_DIRECTION_BYTES = 2 * 1024 * 1024
 MAX_RECORD_BYTES = 18432
 HRR_RANDOM = bytes.fromhex("cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c")
 
 
-def _scapy():
+class ParsedConnection(TypedDict):
+    observer: str
+    status: str
+    client_hellos: list[dict[str, list[int]]]
+    server_hellos: list[dict[str, int | bool | None]]
+    hrr: bool
+    selected_group: int | None
+    errors: list[str]
+
+
+def _scapy() -> tuple[Any, Any, Any, Any, Any, Any]:
     # Prefer the repository-local pin unless Scapy is already imported. Always
     # check the loaded version; an arbitrary environment is not silently trusted.
     local = Path(__file__).resolve().parents[1] / "artifacts" / "python-v4"
@@ -42,7 +53,7 @@ def _scapy():
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _messages(data):  # noqa: C901
+def _messages(data: object) -> list[bytes]:  # noqa: C901
     if not isinstance(data, bytes) or len(data) > MAX_DIRECTION_BYTES:
         raise ValueError("invalid or oversized direction capture")
     pending = bytearray()
@@ -80,9 +91,9 @@ def _messages(data):  # noqa: C901
     return messages
 
 
-def _extensions(packet, message):
+def _extensions(packet: Any, message: bytes) -> list[Any]:
     """Reject Scapy's permissive partial decoding before reporting evidence."""
-    extensions = packet.ext
+    extensions: list[Any] = packet.ext
     if extensions is None or packet.extlen is None:
         raise ValueError("missing hello extensions")
     if packet.msglen != len(message) - 4 or packet.sidlen != len(packet.sid):
@@ -99,7 +110,7 @@ def _extensions(packet, message):
     return extensions
 
 
-def _valid_share(share):
+def _valid_share(share: Any) -> int:
     if (
         share is None
         or share.kxlen is None
@@ -111,13 +122,13 @@ def _valid_share(share):
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def parse_connection(client_bytes: bytes, server_bytes: bytes) -> dict:  # noqa: C901
+def parse_connection(client_bytes: bytes, server_bytes: bytes) -> ParsedConnection:  # noqa: C901
     """Observe two ordered, reassembled TCP direction byte streams.
 
     ``observed`` means complete parseable CH and final SH evidence, not TLS
     authentication, policy compliance, or successful application delivery.
     """
-    result = {
+    result: ParsedConnection = {
         "observer": "scapy-2.6.1",
         "status": "unknown",
         "client_hellos": [],
