@@ -8,37 +8,40 @@ import hashlib
 import json
 import math
 from collections import Counter
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from statistics import mean, median
+from typing import Any, cast
 
 from eligible_unlinked import classify
 
 LABELS = {"PASS", "VIOLATION", "INCONCLUSIVE"}
+_Record = dict[str, Any]
 
 
-def _obj(value):
+def _obj(value: object) -> _Record:
     return value if isinstance(value, dict) else {}
 
 
-def _counts(values):
+def _counts(values: Iterable[object]) -> dict[str, int]:
     return dict(sorted(Counter(json.dumps(v, sort_keys=True) for v in values).items()))
 
 
-def _label(value):
+def _label(value: object) -> bool:
     return type(value) is str and value in LABELS
 
 
-def _elapsed(value):
+def _elapsed(value: object) -> bool:
     # JSON integers can exceed float range; treat these like other invalid times.
-    if type(value) not in (int, float) or value < 0:
+    if type(value) not in (int, float) or cast(int | float, value) < 0:
         return False
     try:
-        return math.isfinite(value)
+        return math.isfinite(cast(int | float, value))
     except OverflowError:
         return False
 
 
-def _subset(rows):
+def _subset(rows: Sequence[_Record]) -> _Record:
     originals = [r["original"] for r in rows]
     observed = [r.get("observed") if isinstance(r.get("observed"), dict) else {} for r in originals]
     pairs = [
@@ -50,8 +53,8 @@ def _subset(rows):
     ]
     elapsed = [r.get("client_elapsed_seconds") for r in originals]
     times = sorted(t for t in elapsed if _elapsed(t))
-    fields = Counter()
-    categories = Counter()
+    fields: Counter[str] = Counter()
+    categories: Counter[str] = Counter()
     for r in originals:
         mismatches = r.get("model_mismatches")
         if isinstance(mismatches, dict):
@@ -114,7 +117,7 @@ def _subset(rows):
     )
 
 
-def summarize(rows):
+def summarize(rows: Sequence[_Record]) -> _Record:
     for row in rows:
         for field in ("case_id", "configuration"):
             value = row["original"].get(field)
@@ -153,15 +156,17 @@ def summarize(rows):
     )
 
 
-def analyze(results_path):
+def analyze(results_path: Path | str) -> _Record:
     path = Path(results_path).resolve()
     raw = path.read_bytes()
     originals = json.loads(raw)
     if not isinstance(originals, list) or not all(isinstance(r, dict) for r in originals):
         raise ValueError("results.json must contain a list of row objects")
-    rows = []
+    rows: list[_Record] = []
     for original in originals:
-        row = dict(original=original, posthoc=None, analysis_error=None, evidence_sha256=None)
+        row: _Record = dict(
+            original=original, posthoc=None, analysis_error=None, evidence_sha256=None
+        )
         try:
             relative = original.get("evidence_path")
             if not isinstance(relative, str):
@@ -192,7 +197,7 @@ def analyze(results_path):
     )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
