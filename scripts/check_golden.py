@@ -104,7 +104,7 @@ def reassess(root: Path, count: int, *, phase4: bool = False) -> dict[str, Any]:
 
 
 def collect(phase3: Path, phase4: Path) -> dict[str, Any]:
-    from analyze_completed import analyze  # type: ignore[import-not-found]
+    from analyze_completed import analyze
 
     report: dict[str, Any] = dict(
         schema="offline-golden-invariants/v1",
