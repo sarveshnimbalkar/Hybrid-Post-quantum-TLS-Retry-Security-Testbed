@@ -4,43 +4,47 @@ These bytes may subsequently be withheld by an R fault. They prove receipt by
 this relay, not forwarding to the server. V1 normalized observations omit them.
 """
 
+from typing import Any
+
 from .fault_proxy import FaultRelay
+
+_Record = dict[str, Any]
 
 
 class _Cursor:
-    def __init__(self, data):
+    def __init__(self, data: bytes) -> None:
         self.data, self.pos = data, 0
 
-    def take(self, count):
+    def take(self, count: int) -> bytes:
         if self.pos + count > len(self.data):
             raise ValueError("truncated ClientHello vector")
         value = self.data[self.pos : self.pos + count]
         self.pos += count
         return value
 
-    def vector(self, width=2):
+    def vector(self, width: int = 2) -> bytes:
         return self.take(int.from_bytes(self.take(width), "big"))
 
-    def end(self):
+    def end(self) -> None:
         if self.pos != len(self.data):
             raise ValueError("ClientHello vector has trailing bytes")
 
 
 class ClientHelloObserver:
-    def __init__(self, observation):
+    def __init__(self, observation: _Record) -> None:
         self.observation = observation
         observation.setdefault("client_hellos", [])
         observation.setdefault("clienthello_errors", [])
         self.records, self.handshakes = bytearray(), bytearray()
         self.failed = self.done = False
 
-    def error(self, reason):
+    def error(self, reason: str) -> None:
         self.observation["clienthello_errors"].append(reason)
         self.failed = True
         self.records.clear()
         self.handshakes.clear()
 
-    def feed(self, data):
+    def feed(self, data: bytes) -> None:
         # Bound transient storage even if a caller supplies arbitrarily large data.
         for offset in range(0, len(data), 4096):
             if self.failed or self.done:
@@ -70,7 +74,7 @@ class ClientHelloObserver:
                 if self.failed or self.done:
                     return
 
-    def _messages(self):
+    def _messages(self) -> None:
         while len(self.handshakes) >= 4:
             kind = self.handshakes[0]
             length = int.from_bytes(self.handshakes[1:4], "big")
@@ -94,7 +98,7 @@ class ClientHelloObserver:
             self.observation["client_hellos"].append(parsed)
 
     @staticmethod
-    def _hello(body):
+    def _hello(body: bytes) -> dict[str, list[int]]:
         c = _Cursor(body)
         if c.take(2) != b"\x03\x03":
             raise ValueError("unexpected ClientHello legacy version")
@@ -136,7 +140,7 @@ class ClientHelloObserver:
             raise ValueError("duplicate ClientHello supported group")
         return {"supported_groups": groups, "key_share_groups": ids}
 
-    def finish(self):
+    def finish(self) -> None:
         if not self.failed and not self.done and (self.records or self.handshakes):
             self.error("truncated client TLS record or handshake at EOF")
 
@@ -144,19 +148,19 @@ class ClientHelloObserver:
 class V2Relay(FaultRelay):
     """FaultRelay plus observational ClientHello capture; no byte rewriting."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self._client_observers = {}
+        self._client_observers: dict[int, ClientHelloObserver] = {}
 
-    def _client_observer(self, observation):
+    def _client_observer(self, observation: _Record) -> ClientHelloObserver:
         key = observation["connection_id"]
         if key not in self._client_observers:
             self._client_observers[key] = ClientHelloObserver(observation)
         return self._client_observers[key]
 
-    def _observe_client(self, data, observation):
+    def _observe_client(self, data: bytes, observation: _Record) -> None:
         self._client_observer(observation).feed(data)
 
-    def _finish_client(self, observation):
+    def _finish_client(self, observation: _Record) -> None:
         self._client_observer(observation).finish()
         self._client_observers.pop(observation["connection_id"], None)
