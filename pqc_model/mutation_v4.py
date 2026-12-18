@@ -11,12 +11,13 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any, cast
 
 OPERATORS = ("flip_membership", "ignore_plaintext", "weaken_pass")
 TEST_MODULES = ("pqc_model.test_evidence_v3",)
 
 
-def mutate_source(source, operator):
+def mutate_source(source: str, operator: str) -> str:
     """Change exactly one known AST gate, rejecting unexpected classifier drift."""
     if operator not in OPERATORS:
         raise ValueError("unknown operator")
@@ -35,7 +36,7 @@ def mutate_source(source, operator):
             ):
                 raise ValueError("unexpected violation gate")
             if operator == "flip_membership":
-                gate.values[-1].ops = [ast.In()]
+                cast(ast.Compare, gate.values[-1]).ops = [ast.In()]
                 changed += 1
             elif operator == "ignore_plaintext":
                 gate.values.pop(1)
@@ -56,7 +57,7 @@ def mutate_source(source, operator):
     return ast.unparse(tree) + "\n"
 
 
-def _execute(root, timeout):
+def _execute(root: Path, timeout: float) -> dict[str, Any]:
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -97,14 +98,18 @@ def _execute(root, timeout):
     return dict(status=status, returncode=run.returncode, stdout=run.stdout, stderr=run.stderr)
 
 
-def run_mutations(repository, output, timeout=20):
+def run_mutations(
+    repository: Path | str, output: Path | str, timeout: float = 20
+) -> dict[str, Any]:
     """Baseline must pass. Mutants touch only copied classifier code, never fixtures."""
     if not 0 < timeout <= 30:
         raise ValueError("timeout must be positive and at most 30 seconds")
     repository = Path(repository).resolve()
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    report = dict(schema="code-mutation/v4", test_modules=list(TEST_MODULES), mutants=[])
+    report: dict[str, Any] = dict(
+        schema="code-mutation/v4", test_modules=list(TEST_MODULES), mutants=[]
+    )
     source = (repository / "pqc_model/evidence_v3.py").read_text(encoding="utf-8")
     report["source_sha256"] = hashlib.sha256(source.encode()).hexdigest()
     with tempfile.TemporaryDirectory(prefix="pqc-phase4-mutants-") as temporary:
@@ -137,7 +142,7 @@ def run_mutations(repository, output, timeout=20):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
