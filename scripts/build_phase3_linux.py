@@ -10,7 +10,11 @@ import subprocess
 import tempfile
 import unittest
 import uuid
+from collections.abc import Iterable, Mapping, Sequence
+from importlib.abc import Loader
+from importlib.machinery import ModuleSpec
 from pathlib import Path
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 GO = Path("/opt/toolchains/go/bin/go")
@@ -22,8 +26,8 @@ PINS = {
 }
 
 
-def registry(binary, classes):
-    clients = [
+def registry(binary: Path, classes: Path) -> list[dict[str, Any]]:
+    clients: list[dict[str, Any]] = [
         dict(name=p, stack="curl", profile=p, command=["/opt/pqc/bin/curl"])
         for p in ("curl-default-retries", "curl-retry", "curl-retry-all-errors")
     ]
@@ -38,7 +42,7 @@ def registry(binary, classes):
     return clients
 
 
-def prepare(output):
+def prepare(output: Path) -> None:
     if platform.system() != "Linux" or platform.machine() not in ("aarch64", "arm64"):
         raise RuntimeError("Linux ARM64 is required")
     for tool in (GO, JAVA, JAVAC, Path("/opt/pqc/bin/curl")):
@@ -47,7 +51,14 @@ def prepare(output):
     output.mkdir(parents=True, exist_ok=False)
 
 
-def run_logged(command, output, name, *, cwd=ROOT, env=None):
+def run_logged(
+    command: Sequence[str],
+    output: Path,
+    name: str,
+    *,
+    cwd: Path = ROOT,
+    env: Mapping[str, str] | None = None,
+) -> subprocess.CompletedProcess[bytes]:
     try:
         # Explicit local executable argv; no shell or toolchain downloads.
         result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, timeout=180)  # noqa: S603
@@ -68,21 +79,26 @@ def run_logged(command, output, name, *, cwd=ROOT, env=None):
     return result
 
 
-def cli_tests(output, classes):
-    spec = importlib.util.spec_from_file_location(
-        "phase3_java_cli", ROOT / "clients/java/test_cli.py"
+def cli_tests(output: Path, classes: Path) -> None:
+    # The fixed source-controlled test module is loaded through importlib's dynamic API.
+    spec = cast(
+        ModuleSpec,
+        importlib.util.spec_from_file_location(
+            "phase3_java_cli", ROOT / "clients/java/test_cli.py"
+        ),
     )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module: Any = importlib.util.module_from_spec(spec)
+    cast(Loader, spec.loader).exec_module(module)
     module.JAVA = JAVA
     # The existing tests derive classes from ROOT; replace only their argv path.
     original = module.subprocess.run
 
-    def invoke(command, **kwargs):
+    def invoke(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[Any]:
         command = [
             str(classes) if x == str(ROOT / "artifacts/java-classes") else x for x in command
         ]
-        return original(command, **kwargs)
+        result: subprocess.CompletedProcess[Any] = original(command, **kwargs)
+        return result
 
     from unittest.mock import patch
 
@@ -96,7 +112,7 @@ def cli_tests(output, classes):
     check_cli_result(result)
 
 
-def check_cli_result(result):
+def check_cli_result(result: unittest.TestResult) -> None:
     if (
         not result.wasSuccessful()
         or result.testsRun == 0
@@ -107,7 +123,7 @@ def check_cli_result(result):
         raise RuntimeError("Java CLI checks failed or did not fully execute")
 
 
-def input_hashes():
+def input_hashes() -> dict[str, str]:
     sources = list((ROOT / "clients").rglob("*.go"))
     sources += list((ROOT / "clients").rglob("*.java"))
     sources += [ROOT / "clients/java/test_cli.py", ROOT / "clients/go/go.mod", Path(__file__)]
@@ -122,11 +138,17 @@ def input_hashes():
     }
 
 
-def digest_files(paths):
+def digest_files(paths: Iterable[Path]) -> dict[str, str]:
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(paths))}
 
 
-def finish_manifest(output, binary, classes, commands, before):
+def finish_manifest(
+    output: Path,
+    binary: Path,
+    classes: Path,
+    commands: Sequence[tuple[str, list[str], Path]],
+    before: Mapping[str, str],
+) -> None:
     after = input_hashes()
     manifest = dict(
         archive_sha256=PINS,
@@ -147,7 +169,7 @@ def finish_manifest(output, binary, classes, commands, before):
         raise RuntimeError("Build source or toolchain inputs changed during execution")
 
 
-def build(output):
+def build(output: Path) -> Path:
     output = output.resolve()
     prepare(output)
     before = input_hashes()
@@ -200,7 +222,7 @@ def build(output):
     return output
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
