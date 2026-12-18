@@ -7,8 +7,9 @@ import sys
 import unittest
 import uuid
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
-from scripts.audit_baseline import run_tool
+from scripts.audit_baseline import ToolResult, run_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,14 @@ CLASSIFIER_TESTS = (
 )
 
 
-def source_hashes(root):
+class AuditReport(TypedDict):
+    passed: bool
+    stages: dict[str, ToolResult]
+    source_sha256: dict[str, str]
+    source_unchanged: NotRequired[bool]
+
+
+def source_hashes(root: Path) -> dict[str, str]:
     """Hash bounded audit inputs, including controls not yet tracked by Git."""
     paths = set()
     excluded = {"runs", "artifacts", "__pycache__", ".pytest_cache", ".hypothesis"}
@@ -65,7 +73,7 @@ def source_hashes(root):
     }
 
 
-def strict_suite(suite):
+def strict_suite(suite: unittest.TestSuite) -> int:
     """Audit controls must execute; expected failures do not count as passing."""
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return int(
@@ -77,7 +85,7 @@ def strict_suite(suite):
     )
 
 
-def worker(mode):
+def worker(mode: str) -> int:
     loader = unittest.TestLoader()
     if mode == "audit":
         suite = loader.discover(str(ROOT / "tests"))
@@ -86,7 +94,7 @@ def worker(mode):
     return strict_suite(suite)
 
 
-def stages(output, golden=False):
+def stages(output: Path, golden: bool = False) -> list[tuple[str, list[str]]]:
     python = sys.executable
     commands = [
         ("audit", [python, "-m", "scripts.check_audit", "--worker", "audit"]),
@@ -133,20 +141,20 @@ def stages(output, golden=False):
     return commands
 
 
-def write_report(output, report):
+def write_report(output: Path, report: AuditReport) -> None:
     """Keep the last complete diagnostic snapshot if a write is interrupted."""
     temporary = output / "report.json.tmp"
     temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     temporary.replace(output / "report.json")
 
 
-def collect(output, *, golden=False, timeout=180):
+def collect(output: Path, *, golden: bool = False, timeout: float = 180) -> AuditReport:
     if not 0 < timeout <= 3600:
         raise ValueError("timeout must be positive and at most 3600 seconds")
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     before = source_hashes(ROOT)
-    report = dict(passed=False, stages={}, source_sha256=before)
+    report: AuditReport = dict(passed=False, stages={}, source_sha256=before)
     for name, command in stages(output, golden):
         result = run_tool(command, ROOT, timeout)
         (output / (name + ".stdout")).write_text(result.pop("stdout"), encoding="utf-8")
@@ -165,7 +173,7 @@ def collect(output, *, golden=False, timeout=180):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--golden", action="store_true")
