@@ -5,20 +5,26 @@ this is explicit code reuse, not independent experimental reproduction. Never
 rewrites a bundle or suppresses a v1 operation-classifier reason.
 """
 
+from collections.abc import Mapping
+from typing import Any, cast
+
 from .evidence_v1 import GROUP_IDS, _ordered, validate_bundle
 from .generator_v2 import ALPHABET, CAP_PROFILES, OFFER_PROFILES, server_mode
 from .report_v1 import _assess_attempt
+
+_Record = dict[str, Any]
 
 ARMS = ("guarded-v2", "seeded-unguarded-v2", "fail-stop-v2", "http503-reference-v2")
 LABELS = {"X25519MLKEM768": "H", "X25519": "C"}
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _validate(envelope):
+def _validate(envelope: object) -> tuple[_Record, _Record]:
+    envelope = cast(_Record, envelope)
     _require(
         type(envelope) is dict
         and set(envelope) == {"schema", "case", "arm", "policy_name", "bundle", "trace"},
@@ -58,10 +64,12 @@ def _validate(envelope):
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _trace_reasons(c, a, t, accepted_before):  # noqa: C901
+def _trace_reasons(  # noqa: C901
+    c: Mapping[str, Any], a: Mapping[str, Any], t: object, accepted_before: int
+) -> list[str]:
     reasons = []
 
-    def check(ok, message):
+    def check(ok: object, message: str) -> None:
         if not ok:
             reasons.append(message)
 
@@ -91,7 +99,7 @@ def _trace_reasons(c, a, t, accepted_before):  # noqa: C901
         type(t.get("tcp_accepts")) is int and t["tcp_accepts"] == len(accepts),
         "trace TCP count mismatch",
     )
-    offered = t.get("offered_groups")
+    offered = cast(list[str], t.get("offered_groups"))
     valid_offer = (
         type(offered) is list
         and bool(offered)
@@ -173,8 +181,9 @@ def _trace_reasons(c, a, t, accepted_before):  # noqa: C901
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def assess(envelope):  # noqa: C901
-    v = dict(
+def assess(envelope: object) -> _Record:  # noqa: C901
+    envelope = cast(_Record, envelope)
+    v: _Record = dict(
         schema="verdict/v2",
         case_id=None,
         safety="INCONCLUSIVE",
