@@ -1,5 +1,7 @@
 """Run one curl transfer with certificate checks and no application retries."""
 
+from __future__ import annotations
+
 import base64
 import hashlib
 import json
@@ -7,9 +9,16 @@ import pathlib
 import re
 import subprocess
 import time
+from collections.abc import Callable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .operation import Operation
+
+_Record = dict[str, Any]
 
 
-def _text(value):
+def _text(value: object) -> str:
     """TimeoutExpired may contain bytes even when a caller requested text."""
     if value is None:
         return ""
@@ -18,12 +27,19 @@ def _text(value):
     return str(value)
 
 
-def transfer(curl, port, ca_cert, operation, output, hostname="localhost"):
+def transfer(
+    curl: pathlib.Path | str,
+    port: int,
+    ca_cert: pathlib.Path | str,
+    operation: Operation,
+    output: pathlib.Path,
+    hostname: str = "localhost",
+) -> _Record:
     """Legacy M1 API stays strict; callers cannot add classical fallback flags."""
     return _transfer(curl, port, ca_cert, operation, output, hostname, "X25519MLKEM768")
 
 
-def _render_config(command):
+def _render_config(command: Sequence[str]) -> str:
     options = command[2:]
     flags = {
         "--silent",
@@ -55,8 +71,16 @@ def _render_config(command):
 
 
 def _transfer(
-    curl, port, ca_cert, operation, output, hostname, groups, connect_to=None, pre_spawn=None
-):
+    curl: pathlib.Path | str,
+    port: int,
+    ca_cert: pathlib.Path | str,
+    operation: Operation,
+    output: pathlib.Path,
+    hostname: str,
+    groups: str,
+    connect_to: str | None = None,
+    pre_spawn: Callable[[], object] | None = None,
+) -> _Record:
     # Curl's variable expansion is length-safe for non-NUL data. Reject its
     # unsupported NUL case before spawning rather than silently truncating it.
     if b"\0" in operation.payload:
@@ -159,14 +183,14 @@ def _transfer(
         response = json.loads(response_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         response = None
-    groups = re.findall(
+    observed_groups = re.findall(
         r"^\* SSL connection using TLSv1\.3 / [^/]+ / ([^/\s]+)", stderr, re.MULTILINE
     )
     record = {
         "command": command,
         "exit_code": exit_code,
         "metadata": metadata,
-        "groups": groups,
+        "groups": observed_groups,
         "response": response,
         "diagnostic_errors": diagnostic_errors,
         "started_monotonic_ns": started_ns,
@@ -179,7 +203,13 @@ def _transfer(
     return record
 
 
-def transfer_attempt(config, operation, endpoint, attempt_id, output):
+def transfer_attempt(
+    config: object,
+    operation: object,
+    endpoint: Mapping[str, Any],
+    attempt_id: str,
+    output: pathlib.Path | str,
+) -> _Record:
     """Validate the operation and consume a fixture-issued route before sending.
 
     No probe connection is created: curl performs its certificate and group
@@ -189,12 +219,26 @@ def transfer_attempt(config, operation, endpoint, attempt_id, output):
     return _attempt(config, operation, endpoint, attempt_id, output, seeded=False)
 
 
-def transfer_seeded_attempt(config, operation, endpoint, attempt_id, output):
+def transfer_seeded_attempt(
+    config: object,
+    operation: object,
+    endpoint: Mapping[str, Any],
+    attempt_id: str,
+    output: pathlib.Path | str,
+) -> _Record:
     """Explicit experimental unsafe-group control; never used for real recovery."""
     return _attempt(config, operation, endpoint, attempt_id, output, seeded=True)
 
 
-def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
+def _attempt(
+    config: object,
+    operation: object,
+    endpoint: Mapping[str, Any],
+    attempt_id: str,
+    output: pathlib.Path | str,
+    *,
+    seeded: bool,
+) -> _Record:
     from .policy import (
         AttemptConfigV1,
         OperationContextV1,
@@ -251,7 +295,7 @@ def _attempt(config, operation, endpoint, attempt_id, output, *, seeded):
     if release is None or tuple(map(int, release.groups())) < (8, 13, 0):
         raise ValueError("curl 8.13.0 or newer is required for owned payload expansion")
     mapping = config.mapping.as_record()
-    effective = {
+    effective: _Record = {
         "policy": policy,
         "groups": list(config.requested_groups),
         "endpoint": dict(endpoint),
