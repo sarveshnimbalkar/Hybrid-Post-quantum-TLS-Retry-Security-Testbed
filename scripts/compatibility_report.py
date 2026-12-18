@@ -7,18 +7,31 @@ import json
 import math
 import random
 import statistics
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any, TypedDict, cast
 
 from pqc_model.evaluate_v3 import write_json
 from pqc_model.statistics_v4 import wilson95
 from scripts.compatibility_study import SEED, measurement_issues, outcome_findings
 
+_Record = dict[str, Any]
+_Identity = tuple[str, int, str]
+_Pair = tuple[_Record | None, _Record | None]
 
-def latency_stats(values):
+
+class LatencyStats(TypedDict):
+    n: int
+    mean_seconds: float | None
+    median_seconds: float | None
+    bootstrap95_seconds: list[float] | None
+
+
+def latency_stats(values: Sequence[float]) -> LatencyStats:
     if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
         raise ValueError("latency differences must be finite numbers")
     n = len(values)
-    interval = None
+    interval: list[float] | None = None
     if n > 1:
         generator = random.Random(SEED)  # noqa: S311 -- deterministic bootstrap
         bootstrap = sorted(sum(generator.choices(values, k=n)) / n for _ in range(10000))
@@ -31,26 +44,31 @@ def latency_stats(values):
     )
 
 
-def java_report(row):
+def java_report(row: Mapping[str, Any] | None) -> _Record:
     report = row.get("invocation", {}).get("java_report") if row else None
-    return report if type(report) is dict else {}
+    return cast(_Record, report) if type(report) is dict else {}
 
 
-def refused(row):
+def refused(row: Mapping[str, Any] | None) -> bool:
     return java_report(row).get("guard_blocked") is True
 
 
-def completed(row):
-    return bool(row) and row.get("verdict", {}).get("completion") == "completed"
+def completed(row: Mapping[str, Any] | None) -> bool:
+    return (
+        bool(row)
+        and cast(Mapping[str, Any], row).get("verdict", {}).get("completion") == "completed"
+    )
 
 
-def row_identity(row):
+def row_identity(row: Mapping[str, Any]) -> _Identity:
     if type(row["repeat"]) is not int:
         raise ValueError("row repeat must be an integer")
     return row["cell_id"], row["repeat"], row["mode"]
 
 
-def index_rows(manifest, rows):
+def index_rows(
+    manifest: Mapping[str, Any], rows: Sequence[_Record]
+) -> tuple[dict[_Identity, _Record], int]:
     expected = {row_identity(task) for task in manifest["tasks"]}
     identities = [row_identity(row) for row in rows]
     if (
@@ -62,8 +80,8 @@ def index_rows(manifest, rows):
     return dict(zip(identities, rows, strict=True)), len(expected) - len(rows)
 
 
-def mode_counts(rows):
-    def categories(field):
+def mode_counts(rows: Sequence[_Record | None]) -> _Record:
+    def categories(field: str) -> dict[str, int]:
         return dict(
             sorted(
                 collections.Counter(
@@ -99,8 +117,9 @@ def mode_counts(rows):
     )
 
 
-def pair_differences(pairs, cell):
-    primary, successful = [], []
+def pair_differences(pairs: Sequence[_Pair], cell: _Record) -> tuple[LatencyStats, LatencyStats]:
+    primary: list[float] = []
+    successful: list[float] = []
     for baseline, guarded in pairs:
         if (
             not baseline
@@ -119,7 +138,7 @@ def pair_differences(pairs, cell):
     return latency_stats(primary), latency_stats(successful)
 
 
-def refusal_summary(guarded):
+def refusal_summary(guarded: Sequence[_Record | None]) -> _Record:
     observed_guarded = [
         row for row in guarded if type(java_report(row).get("guard_blocked")) is bool
     ]
@@ -142,7 +161,7 @@ def refusal_summary(guarded):
     )
 
 
-def cell_summary(cell, repeats, indexed):
+def cell_summary(cell: _Record, repeats: int, indexed: Mapping[_Identity, _Record]) -> _Record:
     pairs = [
         (
             indexed.get((cell["cell_id"], repeat, "baseline")),
@@ -168,7 +187,7 @@ def cell_summary(cell, repeats, indexed):
     )
 
 
-def summarize(manifest, rows):
+def summarize(manifest: Mapping[str, Any], rows: list[_Record]) -> _Record:
     indexed, missing = index_rows(manifest, rows)
     cells = {cell["cell_id"]: cell for cell in manifest["cells"]}
     issues = [
@@ -189,7 +208,7 @@ def summarize(manifest, rows):
     )
 
 
-def load_inputs(root):
+def load_inputs(root: Path) -> tuple[_Record, list[_Record], dict[str, str]]:
     manifest_raw = (root / "manifest.json").read_bytes()
     results_raw = (root / "acquisition/results.json").read_bytes()
     integrity = json.loads((root / "acquisition/integrity.json").read_bytes())
@@ -208,7 +227,7 @@ def load_inputs(root):
     )
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--study", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
