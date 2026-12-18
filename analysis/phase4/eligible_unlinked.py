@@ -5,21 +5,32 @@ Receipt attribution is withheld from policy inference. Connection handshake
 binding and complete zero-receipt lifecycle validation remain available.
 """
 
+from typing import Any, TypedDict, cast
 
-def _number(value, low=0, high=2**63 - 1):
+
+class PosthocVerdict(TypedDict):
+    safety: str
+    linkage: bool
+    analysis_version: str
+    reasons: list[str]
+
+
+def _number(value: object, low: int = 0, high: int = 2**63 - 1) -> bool:
     return type(value) is int and low <= value <= high
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def classify(envelope, parsed):  # noqa: C901
+def classify(envelope: object, parsed: object) -> PosthocVerdict:  # noqa: C901
     """Return the posthoc unlinked outcome under fresh TLS 1.3/no-0RTT scope."""
-    result = dict(
+    result: PosthocVerdict = dict(
         safety="INCONCLUSIVE",
         linkage=False,
         analysis_version="eligible-unlinked-posthoc-2026-12-07-hardened",
         reasons=[],
     )
     try:
+        # Retain the original caught exceptions for malformed non-object input.
+        envelope = cast(dict[str, Any], envelope)
         policy = envelope["allowed_group_ids"]
         events = envelope["server_capture"]["events"]
         wires = envelope["wire"]["observations"]
