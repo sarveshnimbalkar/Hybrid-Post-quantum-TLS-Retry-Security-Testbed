@@ -1,5 +1,17 @@
 # Code audit, 2026-12-12
 
+## Current typing checkpoint — 18 December 2026
+
+| Item | Verified result |
+| --- | --- |
+| Strict typing | All 60 inventoried production Python modules pass; 1,658 initial diagnostics reduced to zero |
+| Tests / frozen evidence | 405 pinned tests, 60 offline audit tests and 45 focused coverage tests pass, zero skips; golden hashes identical |
+| Full record | [Typing and audit checkpoint](hardening-2026-12-17/README.md), including retained complexity and platform limits |
+
+| ID | File:range | Severity | Reproduction | Fix commit | Test / record | Verdict impact |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01 proposal, not applied | scripts/audit_baseline.py:161 | Low, quality tooling | Resolving virtualenv Python loses installed tools | None, exact behavior retained | hardening-2026-12-17/proposals/baseline-cli.md; independently reproduced | None |
+
 ## Current working-model checkpoint — 16 December 2026
 
 The historical triage below is retained. Expanded Ruff and eight-module strict

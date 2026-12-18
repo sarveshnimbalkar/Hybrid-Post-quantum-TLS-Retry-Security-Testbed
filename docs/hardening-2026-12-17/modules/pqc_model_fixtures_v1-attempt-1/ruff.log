@@ -1,0 +1,57 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> pqc_model/fixtures_v1.py:3:1
+   |
+ 1 |   """Single-attempt P1 fixtures; no retry controller, faults or backup recovery."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import argparse
+ 6 | | import copy
+ 7 | | import hashlib
+ 8 | | import json
+ 9 | | import os
+10 | | import re
+11 | | import ssl
+12 | | import subprocess
+13 | | import sys
+14 | | import threading
+15 | | import socket
+16 | | import time
+17 | | import uuid
+18 | | from collections.abc import Callable, Mapping, Sequence
+19 | | from pathlib import Path
+20 | | from types import ModuleType
+21 | | from typing import TYPE_CHECKING, Any, cast
+22 | |
+23 | | from .demo import ROOT, make_certificates, runtime_source_paths, write_json
+24 | | from .operation import Operation
+25 | | from .policy import (
+26 | |     AttemptConfigV1,
+27 | |     OperationContextV1,
+28 | |     TransportMappingV1,
+29 | |     canonical_hash,
+30 | |     make_operation_record,
+31 | |     make_policy,
+32 | |     validate_operation,
+33 | |     validate_registry,
+34 | | )
+35 | | from .tls_server import LocalTLSServer
+36 | | from .toolchain import CURL, OPENSSL
+   | |____________________________________^
+37 |
+38 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+10 | import re
+11 + import socket
+12 | import ssl
+13 | import subprocess
+14 | import sys
+15 | import threading
+   - import socket
+16 | import time
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.

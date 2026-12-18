@@ -1,0 +1,145 @@
+test_added_java_class_changes_admitted_runtime (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_added_java_class_changes_admitted_runtime) ... ok
+test_campaign_summary_requires_final_unchanged_manifest_and_sources (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_campaign_summary_requires_final_unchanged_manifest_and_sources) ... ok
+test_capability_capture_requires_the_fixed_registry_before_allocation (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_capability_capture_requires_the_fixed_registry_before_allocation) ... ok
+test_changed_curl_library_cannot_reuse_capability_admission (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_changed_curl_library_cannot_reuse_capability_admission) ... ok
+test_changed_jdk_implementation_cannot_reuse_capability_admission (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_changed_jdk_implementation_cannot_reuse_capability_admission) ... ok
+test_curl_fingerprints_cover_colocated_tls_libraries (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_curl_fingerprints_cover_colocated_tls_libraries) ... ok
+test_hypotheses_distinguish_native_retry_options (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_hypotheses_distinguish_native_retry_options) ... ok
+test_java_fingerprints_cover_modules_security_and_native_runtime (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_java_fingerprints_cover_modules_security_and_native_runtime) ... ok
+test_manifest_mutations_are_rejected_before_output_or_process (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_manifest_mutations_are_rejected_before_output_or_process) ... ok
+test_narrowing_is_labelled_wrapper_positive_control (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_narrowing_is_labelled_wrapper_positive_control) ... ok
+test_no_exhaustive_or_independent_observer_claim (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_no_exhaustive_or_independent_observer_claim) ... ok
+test_probe_records_bind_runtime_case_and_raw_hashes (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_probe_records_bind_runtime_case_and_raw_hashes) ... ok
+test_raw_probe_hash_and_actual_case_binding_are_both_required (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_raw_probe_hash_and_actual_case_binding_are_both_required) ... ok
+test_registry_requires_exact_profiles_and_same_runtime_per_stack (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_registry_requires_exact_profiles_and_same_runtime_per_stack) ... ok
+test_relabelled_probe_and_mutated_runtime_are_rejected (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_relabelled_probe_and_mutated_runtime_are_rejected) ... ok
+test_transient_windows_replacement_error_is_bounded_and_visible (pqc_model.test_evaluate_v3.EvaluateV3Tests.test_transient_windows_replacement_error_is_bounded_and_visible) ... ok
+test_container_metadata_keeps_hash_and_unverified_host_attribution (pqc_model.test_provenance.ProvenanceTests.test_container_metadata_keeps_hash_and_unverified_host_attribution) ... ERROR
+test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced (pqc_model.test_provenance.ProvenanceTests.test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced) ... ERROR
+test_environment_extension_validated_and_legacy_fixture_preserved (pqc_model.test_provenance.ProvenanceTests.test_environment_extension_validated_and_legacy_fixture_preserved) ... ERROR
+test_explicit_metadata_path_missing_fails_before_evidence (pqc_model.test_provenance.ProvenanceTests.test_explicit_metadata_path_missing_fails_before_evidence) ... ok
+test_invalid_or_missing_metadata_cannot_be_an_image_identity (pqc_model.test_provenance.ProvenanceTests.test_invalid_or_missing_metadata_cannot_be_an_image_identity) ... ERROR
+test_m1_run_includes_runtime_attribution (pqc_model.test_provenance.ProvenanceTests.test_m1_run_includes_runtime_attribution) ... ERROR
+test_native_runtime_explicitly_records_detection_limits (pqc_model.test_provenance.ProvenanceTests.test_native_runtime_explicitly_records_detection_limits) ... ERROR
+test_policy_block_retains_image_metadata_in_artifact_manifest (pqc_model.test_provenance.ProvenanceTests.test_policy_block_retains_image_metadata_in_artifact_manifest) ... ERROR
+test_unreadable_python_executable_is_explicitly_unavailable (pqc_model.test_provenance.ProvenanceTests.test_unreadable_python_executable_is_explicitly_unavailable) ... ERROR
+
+======================================================================
+ERROR: test_container_metadata_keeps_hash_and_unverified_host_attribution (pqc_model.test_provenance.ProvenanceTests.test_container_metadata_keeps_hash_and_unverified_host_attribution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 82, in test_container_metadata_keeps_hash_and_unverified_host_attribution
+    value = fixtures_v1._runtime_provenance(marker_paths=(marker,))["container"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced (pqc_model.test_provenance.ProvenanceTests.test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 46, in test_each_run_preserves_metadata_when_shared_inspect_file_is_replaced
+    fixtures_v1.run_fixture(output, curl=CURL, openssl=OPENSSL)
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 764, in run_fixture
+    allocation = FixtureAllocation(
+                 ^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 193, in __init__
+    self.environment = _environment(
+                       ^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 150, in _environment
+    "runtime_provenance": _runtime_provenance(metadata_output=metadata_output),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_environment_extension_validated_and_legacy_fixture_preserved (pqc_model.test_provenance.ProvenanceTests.test_environment_extension_validated_and_legacy_fixture_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 114, in test_environment_extension_validated_and_legacy_fixture_preserved
+    bundle["environment"]["runtime_provenance"] = fixtures_v1._runtime_provenance(
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_invalid_or_missing_metadata_cannot_be_an_image_identity (pqc_model.test_provenance.ProvenanceTests.test_invalid_or_missing_metadata_cannot_be_an_image_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 101, in test_invalid_or_missing_metadata_cannot_be_an_image_identity
+    value = fixtures_v1._runtime_provenance(marker_paths=())["container"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_m1_run_includes_runtime_attribution (pqc_model.test_provenance.ProvenanceTests.test_m1_run_includes_runtime_attribution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 143, in test_m1_run_includes_runtime_attribution
+    self.assertIn("runtime_provenance", result["environment"])
+                                        ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'environment'
+
+======================================================================
+ERROR: test_native_runtime_explicitly_records_detection_limits (pqc_model.test_provenance.ProvenanceTests.test_native_runtime_explicitly_records_detection_limits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 64, in test_native_runtime_explicitly_records_detection_limits
+    value = fixtures_v1._runtime_provenance(marker_paths=())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_policy_block_retains_image_metadata_in_artifact_manifest (pqc_model.test_provenance.ProvenanceTests.test_policy_block_retains_image_metadata_in_artifact_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 23, in test_policy_block_retains_image_metadata_in_artifact_manifest
+    services = fixtures_v1.OperationServices(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 522, in __init__
+    super().__init__(output, **kwargs)
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 193, in __init__
+    self.environment = _environment(
+                       ^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 150, in _environment
+    "runtime_provenance": _runtime_provenance(metadata_output=metadata_output),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+======================================================================
+ERROR: test_unreadable_python_executable_is_explicitly_unavailable (pqc_model.test_provenance.ProvenanceTests.test_unreadable_python_executable_is_explicitly_unavailable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/test_provenance.py", line 124, in test_unreadable_python_executable_is_explicitly_unavailable
+    value = fixtures_v1._runtime_provenance(marker_paths=())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarveshnimbalkar/Documents/WINTER PROJECT 1./Hybrid-TLS-Mac-Transfer-2026-12-14-Updated/project/pqc_model/fixtures_v1.py", line 101, in _runtime_provenance
+    "python_ssl_module": Path(_ssl.__file__).resolve(),
+                              ^^^^^^^^^^^^^
+AttributeError: module '_ssl' has no attribute '__file__'
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.316s
+
+FAILED (errors=8)
+{
+  "status": "inconclusive",
+  "result": "/private/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpctf0oq0i/f4c36d78047f4ec3bd9b9631d7623101/result.json",
+  "failed_checks": [],
+  "error": "AttributeError(\"module '_ssl' has no attribute '__file__'\")"
+}
