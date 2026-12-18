@@ -1,5 +1,7 @@
 """Milestone 1 entry point: real local hybrid TLS, receipt, and acknowledgement."""
 
+from __future__ import annotations
+
 import argparse
 import copy
 import hashlib
@@ -9,21 +11,30 @@ import ssl
 import subprocess
 import sys
 import uuid
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any, cast
+
+if TYPE_CHECKING:
+    from .wire import WireRelay
 
 from .client import transfer
 from .operation import Operation
 from .tls_server import LocalTLSServer
 
+_Record = dict[str, Any]
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def write_json(path, value):
+def write_json(path: pathlib.Path, value: object) -> None:
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")
     temporary.replace(path)
 
 
-def make_certificates(openssl, output):
+def make_certificates(
+    openssl: pathlib.Path, output: pathlib.Path
+) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
     """Create an isolated local CA and a separate localhost leaf certificate.
 
     Trust is supplied per curl invocation. Nothing is installed in the OS store.
@@ -103,13 +114,13 @@ def make_certificates(openssl, output):
     return ca, cert, key
 
 
-def load_relay():
+def load_relay() -> type[WireRelay]:
     from .wire import WireRelay
 
     return WireRelay
 
 
-def runtime_source_paths():
+def runtime_source_paths() -> list[pathlib.Path]:
     """Measure active package code and the implementation behind recovery's shim."""
     return (
         list((ROOT / "pqc_model").glob("*.py"))
@@ -118,7 +129,13 @@ def runtime_source_paths():
     )
 
 
-def _assess(operation, client, events, wire, cleanup_ok):
+def _assess(
+    operation: Operation,
+    client: Mapping[str, Any],
+    events: Sequence[Mapping[str, Any]],
+    wire: Sequence[Mapping[str, Any]],
+    cleanup_ok: bool,
+) -> _Record:
     """Check the positive demonstration; a failed check is NOT a discovered attack."""
     accepts = [e for e in events if e["event"] == "tcp_accept"]
     handshakes = [e for e in events if e["event"] == "handshake_complete"]
@@ -167,21 +184,38 @@ def _assess(operation, client, events, wire, cleanup_ok):
     }
 
 
-def assess(operation, client, events, wire, cleanup_ok):
+def assess(
+    operation: Operation,
+    client: Mapping[str, Any] | None,
+    events: Sequence[Mapping[str, Any]] | None,
+    wire: Sequence[Mapping[str, Any]] | None,
+    cleanup_ok: bool,
+) -> _Record:
     """Malformed or absent evidence must never produce a successful assessment."""
     try:
-        return _assess(operation, client, events, wire, cleanup_ok)
+        return _assess(
+            operation,
+            cast(Mapping[str, Any], client),
+            cast(Sequence[Mapping[str, Any]], events),
+            cast(Sequence[Mapping[str, Any]], wire),
+            cleanup_ok,
+        )
     except (KeyError, TypeError, AttributeError, IndexError):
         return {"evidence_well_formed": False}
 
 
-def run(curl, openssl, output_root):
+def run(curl: pathlib.Path, openssl: pathlib.Path, output_root: pathlib.Path | str) -> int:
     output = pathlib.Path(output_root).resolve() / uuid.uuid4().hex
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "result.json", {"status": "running"})
-    server = relay = client = None
+    server: LocalTLSServer | None = None
+    relay: WireRelay | None = None
+    client: _Record | None = None
     cleanup_ok = True
-    result = {"status": "inconclusive", "scope": "one serial fresh localhost hybrid TLS request"}
+    result: _Record = {
+        "status": "inconclusive",
+        "scope": "one serial fresh localhost hybrid TLS request",
+    }
     try:
         from .fixtures_v1 import _runtime_provenance
 
@@ -225,7 +259,7 @@ def run(curl, openssl, output_root):
         server.start()
         relay = load_relay()(server.server_port)
         relay.start()
-        client = transfer(curl, relay.port, ca, operation, output)
+        client = transfer(curl, cast(int, relay.port), ca, operation, output)
         if client.get("error"):
             result["error"] = client["error"]
     except Exception as exc:
@@ -243,7 +277,8 @@ def run(curl, openssl, output_root):
     # Collect each available source AFTER cleanup, even when transfer or another
     # snapshot failed. None means unavailable; [] means an observed empty stream.
     # Neither is automatically evidence that no application byte was delivered.
-    events = wire = None
+    events: list[_Record] | None = None
+    wire: list[_Record] | None = None
     if server is not None:
         try:
             events = server.snapshot()
@@ -297,7 +332,7 @@ def run(curl, openssl, output_root):
     return 0 if result["status"] == "passed" else 1
 
 
-def main():
+def main() -> int:
     from .toolchain import CURL, OPENSSL
 
     parser = argparse.ArgumentParser(description=__doc__)
