@@ -1,20 +1,29 @@
 """Non-terminating, bounded TLS record fault relay for local experiments."""
 
+from __future__ import annotations
+
 import os
 import select
 import socket
 import struct
 import time
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, Any, cast
 
 from .fixtures_v1 import load_wire_module
 
-_wire = load_wire_module()
+if TYPE_CHECKING:
+    from . import wire as _wire
+else:
+    _wire = load_wire_module()
+
+_Record = dict[str, Any]
 
 
 class RecordGate:
     """Hold complete containing records until a handshake decision is possible."""
 
-    def __init__(self, token, observation):
+    def __init__(self, token: str, observation: _Record) -> None:
         self.token = token
         self.observation = observation
         self.records = bytearray()
@@ -24,7 +33,7 @@ class RecordGate:
         # Scenario tokens describe synthetic faults, not credentials.
         self.observer = _wire.ServerHelloObserver(observation) if token == "D" else None  # noqa: S105
 
-    def feed(self, data):
+    def feed(self, data: bytes) -> tuple[bytes, bool]:
         self.records.extend(data)
         output = bytearray()
         while len(self.records) >= 5:
@@ -67,18 +76,24 @@ class RecordGate:
         return bytes(output), False
 
     @property
-    def held_bytes(self):
+    def held_bytes(self) -> int:
         return len(self.span) + len(self.records)
 
 
 class FaultRelay(_wire.WireRelay):
-    def __init__(self, upstream_port, attempt_id=None, fault_spec=None, on_event=None):
+    def __init__(
+        self,
+        upstream_port: int,
+        attempt_id: str | None = None,
+        fault_spec: str | None = None,
+        on_event: Callable[[_Record], object] | None = None,
+    ) -> None:
         super().__init__(upstream_port, on_event)
         if fault_spec not in (None, "R", "D"):
             raise ValueError("fault_spec must be R, D or None")
         self.attempt_id = attempt_id
         self.fault_spec = fault_spec
-        self.fault_journal = (
+        self.fault_journal: _Record | None = (
             None
             if fault_spec is None
             else {
@@ -95,12 +110,12 @@ class FaultRelay(_wire.WireRelay):
                 "error": None,
             }
         )
-        self.reset_outcomes = []
+        self.reset_outcomes: list[_Record] = []
 
-    def _abort(self, connections):
+    def _abort(self, connections: Sequence[socket.socket]) -> bool:
         successful = True
         for conn in connections:
-            result = {
+            result: _Record = {
                 "side": "client" if conn is connections[0] else "upstream",
                 "linger_set": False,
                 "close_returned": False,
@@ -119,7 +134,14 @@ class FaultRelay(_wire.WireRelay):
             self.reset_outcomes.append(result)
         return successful
 
-    def _apply_fault(self, client, upstream, observation, gate, journal):
+    def _apply_fault(
+        self,
+        client: socket.socket,
+        upstream: socket.socket,
+        observation: _Record,
+        gate: RecordGate,
+        journal: _Record,
+    ) -> None:
         journal.update(
             connection_id=observation["connection_id"],
             trigger_seen=True,
@@ -136,8 +158,17 @@ class FaultRelay(_wire.WireRelay):
             self.stop.wait(3)
 
     def _forward_data(
-        self, source, target, data, client, upstream, observation, observer, gate, journal
-    ):
+        self,
+        source: socket.socket,
+        target: socket.socket,
+        data: bytes,
+        client: socket.socket,
+        upstream: socket.socket,
+        observation: _Record,
+        observer: _wire.ServerHelloObserver,
+        gate: RecordGate,
+        journal: _Record,
+    ) -> bool:
         if source is client:
             self._observe_client(data, observation)
         if source is upstream:
@@ -156,13 +187,13 @@ class FaultRelay(_wire.WireRelay):
         target.sendall(data)
         return False
 
-    def _forward(self, client, observation):
+    def _forward(self, client: socket.socket, observation: _Record) -> None:
         if self.fault_spec is None:
             return super()._forward(client, observation)
         upstream = socket.socket()
         observer = _wire.ServerHelloObserver(observation)
         gate = RecordGate(self.fault_spec, observation)
-        journal = self.fault_journal
+        journal = cast(_Record, self.fault_journal)
         with self.lock:
             self.sockets.add(upstream)
         try:
