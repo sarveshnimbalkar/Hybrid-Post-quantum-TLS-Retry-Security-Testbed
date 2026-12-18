@@ -9,13 +9,16 @@ import queue
 import secrets
 import threading
 import time
+from collections.abc import Callable, Mapping
+from typing import Any, cast
 
 from pqc_model import policy as policy_module
 
 TTL_NS = 60_000_000_000
+_Record = dict[str, Any]
 
 
-def _same(left, right):
+def _same(left: object, right: object) -> bool:
     # Python equality aliases bool/int and int/float; JSON binding must not.
     try:
         return policy_module.canonical_hash(left) == policy_module.canonical_hash(right)
@@ -25,8 +28,14 @@ def _same(left, right):
 
 class RecoveryManager:
     def __init__(
-        self, policy, registry, operation_record, clock=time.monotonic_ns, *, check_files=True
-    ):
+        self,
+        policy: object,
+        registry: object,
+        operation_record: object,
+        clock: Callable[[], int] = time.monotonic_ns,
+        *,
+        check_files: bool = True,
+    ) -> None:
         self._policy = policy_module.validate_policy(policy)
         self._registry = policy_module.validate_registry(registry, check_files=check_files)
         self._operation = policy_module.validate_operation(
@@ -36,14 +45,14 @@ class RecoveryManager:
             raise ValueError("recovery requires a recovery policy")
         self._clock = clock
         self._check_files = check_files
-        self._last_time = None
+        self._last_time: int | None = None
         self._lock = threading.Lock()
-        self._challenge = None
-        self._approval = None
+        self._challenge: _Record | None = None
+        self._approval: _Record | None = None
         self._used = False
-        self.last_decision = None
+        self.last_decision: str | None = None
 
-    def _now(self):
+    def _now(self) -> int:
         now = self._clock()
         if (
             type(now) is not int
@@ -55,7 +64,7 @@ class RecoveryManager:
         self._last_time = now
         return now
 
-    def select_backup(self):
+    def select_backup(self) -> _Record | None:
         """Return the first original-operation-authorized candidate, or None."""
         registry = policy_module.validate_registry(self._registry, check_files=self._check_files)
         candidates = [
@@ -66,13 +75,16 @@ class RecoveryManager:
             and self._policy["policy_id"] in e["policy_ids"]
             and self._policy["data_class"] in e["data_classes"]
         ]
-        return (
-            copy.deepcopy(min(candidates, key=lambda e: (e["priority"], e["endpoint_id"])))
-            if candidates
-            else None
+        return cast(
+            _Record | None,
+            (
+                copy.deepcopy(min(candidates, key=lambda e: (e["priority"], e["endpoint_id"])))
+                if candidates
+                else None
+            ),
         )
 
-    def challenge(self, endpoint):
+    def challenge(self, endpoint: object) -> _Record:
         with self._lock:
             if self._challenge is not None or self._used:
                 raise ValueError("only one recovery challenge is permitted")
@@ -94,7 +106,7 @@ class RecoveryManager:
             )
             return copy.deepcopy(self._challenge)
 
-    def approve(self, challenge, response):
+    def approve(self, challenge: object, response: object) -> _Record | None:
         with self._lock:
             if self._used or self._approval is not None or self.last_decision is not None:
                 self.last_decision = "invalid"
@@ -118,10 +130,10 @@ class RecoveryManager:
             if decision != "approved":
                 self._used = True
                 return None
-            self._approval = {**self._challenge, "decision": "approved"}
+            self._approval = {**cast(_Record, self._challenge), "decision": "approved"}
             return copy.deepcopy(self._approval)
 
-    def consume(self, approval, endpoint):
+    def consume(self, approval: object, endpoint: object) -> bool:
         """Atomically burn consent before transport; any mismatch cancels it."""
         with self._lock:
             if self._used:
@@ -141,11 +153,18 @@ class RecoveryManager:
 class CLIApprovalProvider:
     """One bounded prompt. A stalled input reader is a daemon, never a join gate."""
 
-    def __init__(self, input_fn=input, output_fn=print, clock=time.monotonic_ns, *, endpoint=None):
+    def __init__(
+        self,
+        input_fn: Callable[[], str | None] = input,
+        output_fn: Callable[[str], object] = print,
+        clock: Callable[[], int] = time.monotonic_ns,
+        *,
+        endpoint: _Record | None = None,
+    ) -> None:
         self.input_fn, self.output_fn, self.clock = input_fn, output_fn, clock
         self.endpoint = copy.deepcopy(endpoint)
 
-    def request(self, challenge, deadline):
+    def request(self, challenge: Mapping[str, Any], deadline: int) -> str | None:
         if self.endpoint is not None:
             if self.endpoint["endpoint_id"] != challenge["endpoint_id"]:
                 return None
@@ -162,9 +181,9 @@ class CLIApprovalProvider:
         remaining = min(TTL_NS, deadline - self.clock()) / 1_000_000_000
         if remaining <= 0:
             return None
-        result = queue.Queue(maxsize=1)
+        result: queue.Queue[str | None] = queue.Queue(maxsize=1)
 
-        def read():
+        def read() -> None:
             try:
                 value = self.input_fn()
             except (EOFError, OSError):
