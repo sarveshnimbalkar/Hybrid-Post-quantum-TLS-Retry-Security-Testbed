@@ -6,16 +6,20 @@ import hashlib
 import json
 import platform
 from collections import Counter, defaultdict
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any, cast
+
+_Record = dict[str, Any]
 
 LABELS = ("PASS", "VIOLATION", "INCONCLUSIVE")
 
 
-def sha256(path):
+def sha256(path: Path | str) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def canonical_hash(value):
+def canonical_hash(value: object) -> str:
     return hashlib.sha256(
         json.dumps(
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
@@ -23,21 +27,21 @@ def canonical_hash(value):
     ).hexdigest()
 
 
-def verify_hash(path, expected):
+def verify_hash(path: Path | str, expected: str) -> str:
     actual = sha256(path)
     if actual != expected:
         raise ValueError(f"hash mismatch: {path}")
     return actual
 
 
-def verdict(value):
+def verdict(value: object) -> str:
     if value not in LABELS:
         raise ValueError(f"missing or unsupported verdict: {value!r}")
     return value
 
 
-def aggregate_cells(rows):
-    groups = defaultdict(list)
+def aggregate_cells(rows: Sequence[_Record]) -> list[_Record]:
+    groups: defaultdict[tuple[Any, Any], list[_Record]] = defaultdict(list)
     seen = set()
     for row in rows:
         key = (row["case_id"], row["configuration"], row["repeat"])
@@ -63,21 +67,21 @@ def aggregate_cells(rows):
     return result
 
 
-def confusion(rows, prediction):
+def confusion(rows: Sequence[_Record], prediction: Callable[[_Record], object]) -> list[_Record]:
     counts = Counter(
         (verdict(row.get("observed", {}).get("safety")), verdict(prediction(row))) for row in rows
     )
     return [dict(reference=r, prediction=p, count=counts[r, p]) for r in LABELS for p in LABELS]
 
 
-def write_csv(path, rows):
+def write_csv(path: Path, rows: Sequence[_Record]) -> None:
     with path.open("x", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
 
-def generate(root, out, plots=True):
+def generate(root: Path | str, out: Path | str, plots: bool = True) -> _Record:
     root = Path(root)
     out = Path(out)
     raw_path = root / "artifacts/phase4-n30/results.json"
@@ -108,7 +112,10 @@ def generate(root, out, plots=True):
     if any(item.get("analysis_error") is not None for item in post["rows"]):
         raise ValueError("posthoc analysis error")
     tables = {
-        name: confusion(rows, lambda row, n=name: row["ablations"][n]["safety"])
+        name: confusion(
+            rows,
+            cast(Callable[[_Record], object], lambda row, n=name: row["ablations"][n]["safety"]),
+        )
         for name in ("full_linkage", "without_linkage")
     }
     predictions = {
@@ -160,10 +167,10 @@ def generate(root, out, plots=True):
         "publisher": "unspecified; provisional general manuscript displays",
     }
     if plots:
-        import matplotlib
+        import matplotlib  # type: ignore[import-not-found]  # Optional plotting dependency; offline checks use plots=False.
 
         matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
+        import matplotlib.pyplot as plt  # type: ignore[import-not-found]
 
         provenance["matplotlib"] = matplotlib.__version__
         with plt.rc_context(
@@ -280,12 +287,12 @@ Both figures are provisional general manuscript exports; target venue requiremen
     return provenance
 
 
-def export(fig, stem):
+def export(fig: Any, stem: Path) -> None:
     fig.savefig(str(stem) + ".svg", facecolor="white", metadata={"Date": None})
     fig.savefig(str(stem) + ".png", dpi=180, facecolor="white")
 
 
-def timeline_events(evidence):
+def timeline_events(evidence: Mapping[str, Any]) -> list[_Record]:
     """Server fixture events only; no reconstructed wire/packet times."""
     events = evidence["server_capture"]["events"]
     accepts = [e for e in events if e["kind"] == "tcp_accept"]
@@ -314,7 +321,9 @@ def timeline_events(evidence):
     return rows
 
 
-def load_bound_timeline_evidence(campaign, row, expected_manifest_sha256):
+def load_bound_timeline_evidence(
+    campaign: Path, row: Mapping[str, Any], expected_manifest_sha256: str
+) -> tuple[Path, _Record]:
     """Validate the saved row-to-run binding before interpreting fixture events."""
     campaign = Path(campaign)
     manifest = json.loads((campaign / "manifest.json").read_text())
@@ -338,7 +347,7 @@ def load_bound_timeline_evidence(campaign, row, expected_manifest_sha256):
     return evidence_path, json.loads(evidence_bytes)
 
 
-def generate_timeline(root, out, plots=True):
+def generate_timeline(root: Path | str, out: Path | str, plots: bool = True) -> _Record:
     root, out = Path(root), Path(out)
     raw_path = root / "artifacts/phase4-n30/results.json"
     check_path = root / "artifacts/phase4-n30/independent-integrity-check.json"
