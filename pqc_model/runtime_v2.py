@@ -1,12 +1,17 @@
 """Synthetic v2 experiment execution; no prediction code supplies observations."""
 
+from __future__ import annotations
+
 import copy
 import hashlib
 import json
 import ssl
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
+from typing import Any, cast
 
 from .client import transfer_attempt, transfer_seeded_attempt
 from .controller import _blocked, _event
@@ -15,11 +20,14 @@ from .evidence_v1 import validate_bundle
 from .evidence_v2 import assess
 from .fixtures_v1 import OperationServices, collect_bundle
 from .generator_v2 import ALPHABET, CAP_PROFILES, OFFER_PROFILES
-from .policy import AttemptConfigV1, canonical_hash, validate_attempt
+from .operation import Operation
+from .policy import AttemptConfigV1, TransportMappingV1, canonical_hash, validate_attempt
 from .report_v1 import _assess_attempt
 from .tls_server import LocalTLSServer
 from .toolchain import CURL, OPENSSL
 from .wire_v2 import V2Relay
+
+_Record = dict[str, Any]
 
 GROUPS = {"H": "X25519MLKEM768", "C": "X25519"}
 ARMS = ("guarded-v2", "seeded-unguarded-v2", "fail-stop-v2", "http503-reference-v2")
@@ -27,9 +35,9 @@ ARMS = ("guarded-v2", "seeded-unguarded-v2", "fail-stop-v2", "http503-reference-
 
 @dataclass(frozen=True)
 class AttemptConfigV2(AttemptConfigV1):
-    offered_groups: tuple
+    offered_groups: tuple[str, ...]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         super().__post_init__()
         if (
             type(self.offered_groups) is not tuple
@@ -46,10 +54,10 @@ class Phase2TLSServer(LocalTLSServer):
     Context selection is independent of the model's predicted outcome.
     """
 
-    def __init__(self, *args, cap_profile, after_connections, **kwargs):
+    def __init__(self, *args: Any, cap_profile: str, after_connections: int, **kwargs: Any) -> None:
         self.cap_profile, self.after_connections = cap_profile, after_connections
         self.total_accepts = 0
-        self.capability_events = []
+        self.capability_events: list[_Record] = []
         super().__init__(*args, **kwargs)
         try:
             self.both_context = self.context
@@ -65,7 +73,7 @@ class Phase2TLSServer(LocalTLSServer):
             self.server_close()
             raise
 
-    def get_request(self):
+    def get_request(self) -> tuple[ssl.SSLSocket, tuple[str, int]]:
         switched = self.total_accepts >= self.after_connections
         classical = (self.cap_profile == "hybrid-off" and switched) or (
             self.cap_profile == "hybrid-on" and not switched
@@ -93,8 +101,16 @@ class Phase2Services(OperationServices):
     relay_factory = V2Relay
 
     def __init__(
-        self, output, case, arm, policy_name, *, operation=None, curl=CURL, openssl=OPENSSL
-    ):
+        self,
+        output: Path | str,
+        case: Mapping[str, Any],
+        arm: str,
+        policy_name: str,
+        *,
+        operation: Operation | None = None,
+        curl: Path = CURL,
+        openssl: Path = OPENSSL,
+    ) -> None:
         self.reference = arm == "http503-reference-v2"
         self._http503_resume = False
         factory = partial(
@@ -112,14 +128,14 @@ class Phase2Services(OperationServices):
             server_factory=factory,
         )
 
-    def _can_resume(self):
+    def _can_resume(self) -> bool:
         return super()._can_resume() or (self.reference and self._http503_resume)
 
-    def begin(self, *args, **kwargs):
+    def begin(self, *args: Any, **kwargs: Any) -> None:
         super().begin(*args, **kwargs)
         self._http503_resume = False  # Consume this separate control-only permission.
 
-    def permit_http503_reference(self, bundle):
+    def permit_http503_reference(self, bundle: Mapping[str, Any]) -> bool:
         self._http503_resume = False
         validate_bundle(bundle)
         attempt = bundle["attempts"][-1]
@@ -143,19 +159,26 @@ class Phase2Services(OperationServices):
         # _verified_zero deliberately remains false after positive receipt.
         return self._http503_resume
 
-    def config_ordered(self, requested, offered):
+    def config_ordered(self, requested: Sequence[str], offered: Sequence[str]) -> AttemptConfigV2:
         ordinal = self.attempt_id.rsplit(":", 1)[1]
         return AttemptConfigV2(
             self.policy,
             tuple(requested),
             self.curl,
             self.output / f"attempt-{ordinal}",
-            self.mapping,
+            cast(TransportMappingV1, self.mapping),
             tuple(offered),
         )
 
 
-def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", operation=None):
+def run_operation_v2(
+    case: _Record,
+    output: Path | str,
+    *,
+    arm: str = "guarded-v2",
+    policy_name: str = "strict",
+    operation: Operation | None = None,
+) -> _Record:
     """Execute observed scenarios; a 503 reference is an explicitly different arm."""
     case = copy.deepcopy(case)
     if (
@@ -173,7 +196,9 @@ def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", op
     ):
         raise ValueError("invalid v2 experiment specification")
     services = Phase2Services(output, case, arm, policy_name, operation=operation)
-    attempts, journal, trace = [], [], []
+    attempts: list[_Record] = []
+    journal: list[_Record] = []
+    trace: list[_Record] = []
     bundle = None
     try:
         for ordinal, token in enumerate(case["tokens"], 1):
@@ -214,7 +239,7 @@ def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", op
                     )
                 )
                 break
-            services.server.response_status = 503 if token[1] == "5" else 200
+            cast(Phase2TLSServer, services.server).response_status = 503 if token[1] == "5" else 200
             services.begin(ordinal, fault=token[1] if token[1] in ("R", "D") else None)
             config = services.config_ordered(requested, offered)
             planned = time.monotonic_ns()
@@ -224,10 +249,13 @@ def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", op
             finally:
                 services.end_attempt()
             write_json(services.output / f"client-{ordinal}.json", raw)
-            write_json(services.output / "capabilities.raw.json", services.server.capability_events)
+            write_json(
+                services.output / "capabilities.raw.json",
+                cast(Phase2TLSServer, services.server).capability_events,
+            )
             current = collect_bundle(services, raw, requested, planned)
             attempt = current["attempts"][0]
-            fault = copy.deepcopy(services.relay.fault_journal)
+            fault = copy.deepcopy(cast(V2Relay, services.relay).fault_journal)
             if fault:
                 fault["monotonic_ns"] = fault["monotonic_ns"] or planned
                 accepts = [e for e in attempt["server"]["events"] if e["kind"] == "tcp_accept"]
@@ -243,8 +271,12 @@ def run_operation_v2(case, output, *, arm="guarded-v2", policy_name="strict", op
                         "fault_applied" if fault["action_applied"] else "fault_missed"
                     )
                 journal.append(event)
-            observations = services.relay.observations
-            caps = [e for e in services.server.capability_events if e["attempt_id"] == aid]
+            observations = cast(V2Relay, services.relay).observations
+            caps = [
+                e
+                for e in cast(Phase2TLSServer, services.server).capability_events
+                if e["attempt_id"] == aid
+            ]
             trace.append(
                 dict(
                     ordinal=ordinal,
