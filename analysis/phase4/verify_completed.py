@@ -17,7 +17,7 @@ from pqc_model.repeat_v4 import (
 )
 
 
-def main():
+def main() -> None:
     if not __debug__:
         raise RuntimeError(
             "Completed-campaign verification requires assertions; run without -O or -OO."
