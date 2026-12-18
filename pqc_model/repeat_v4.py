@@ -13,10 +13,12 @@ import os
 import subprocess
 import time
 import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Iterator, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from pathlib import Path
 from statistics import median
+from typing import Any, cast
 
 from .awake_v4 import keep_awake
 from .capture_v4 import TraceSequenceRelay
@@ -27,19 +29,23 @@ from .evaluate_v3 import (
     _checked_capabilities,
     hypothesis,
     registry,
-    source_fingerprints,
     write_json,
 )
+from .evaluate_v3 import (
+    source_fingerprints as source_fingerprints,
+)
 from .execution_v3 import validate_execution
-from .fixture_pin_v4 import fixture_fingerprints
+from .fixture_pin_v4 import fixture_fingerprints as fixture_fingerprints
 from .observer_v4 import _scapy, parse_connection
 from .operation import Operation
 from .policy import canonical_hash
 from .runtime_v3 import run_case
 from .statistics_v4 import summarize_repeats
 
+_Record = dict[str, Any]
 
-def population(repeats):
+
+def population(repeats: int) -> list[_Record]:
     if type(repeats) is not int or not 1 <= repeats <= 30:
         raise ValueError("repeat count must be 1..30")
     return [
@@ -55,7 +61,7 @@ def population(repeats):
     ]
 
 
-def dependency_fingerprints():
+def dependency_fingerprints() -> dict[str, str]:
     _scapy()
     import scapy
 
@@ -63,7 +69,13 @@ def dependency_fingerprints():
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*.py")}
 
 
-def freeze(registry_path, capability_record, path, repeats=30, concurrency=3):
+def freeze(
+    registry_path: Path | str,
+    capability_record: Path | str,
+    path: Path | str,
+    repeats: int = 30,
+    concurrency: int = 3,
+) -> str:
     if type(concurrency) is not int or not 1 <= concurrency <= 3:
         raise ValueError("concurrency must be 1..3")
     tasks = population(repeats)
@@ -116,7 +128,7 @@ def freeze(registry_path, capability_record, path, repeats=30, concurrency=3):
     return canonical_hash(manifest)
 
 
-def summarize(rows, repeats):
+def summarize(rows: Sequence[_Record], repeats: int) -> _Record:
     expected = population(repeats)
     seen = {(r["case_id"], r["configuration"], r["repeat"]) for r in rows}
     complete = (
@@ -176,7 +188,7 @@ def summarize(rows, repeats):
     )
 
 
-def _measure(task, manifest, output):
+def _measure(task: _Record, manifest: Mapping[str, Any], output: Path) -> _Record:
     clients = {c["name"]: c for c in manifest["clients"]}
     cases = {c["case_id"]: c for c in manifest["cases"]}
     binding = manifest["operations"][task["case_id"]]
@@ -213,7 +225,7 @@ def _measure(task, manifest, output):
     return row
 
 
-def _execute(index, task, manifest, output):
+def _execute(index: int, task: _Record, manifest: Mapping[str, Any], output: Path) -> _Record:
     """Persist intent before starting, and the actual result before returning.
 
     A crash between these writes leaves an explicit unknown attempt on resume;
@@ -230,18 +242,18 @@ def _execute(index, task, manifest, output):
     return row
 
 
-def _contained(root, relative):
+def _contained(root: Path, relative: str) -> Path:
     target = (root / relative).resolve()
     if not target.is_relative_to(root.resolve()):
         raise ValueError("evidence path escapes output")
     return target
 
 
-def _runtime_ids(envelope):
+def _runtime_ids(envelope: Mapping[str, Any]) -> list[str]:
     return sorted({e["connection_id"].split("/")[0] for e in envelope["server_capture"]["events"]})
 
 
-def _bind_measurement(row, manifest, output):
+def _bind_measurement(row: _Record, manifest: Mapping[str, Any], output: Path) -> _Record:
     evidence = _contained(output, row["evidence_path"])
     run_root = evidence.parent
     envelope = json.loads(evidence.read_text())
@@ -261,7 +273,7 @@ def _bind_measurement(row, manifest, output):
     )
 
 
-def _validate_saved_evidence(row, output, manifest):
+def _validate_saved_evidence(row: _Record, output: Path, manifest: Mapping[str, Any]) -> _Record:
     from .evidence_v3 import assess
 
     evidence = _contained(output, row["evidence_path"])
@@ -302,14 +314,16 @@ def _validate_saved_evidence(row, output, manifest):
         raise ValueError("saved operation/policy/runtime identity mismatch")
     if assess(envelope) != row["observed"]:
         raise ValueError("saved verdict does not match evidence")
-    return binding
+    return cast(_Record, binding)
 
 
-def _recover_rows(output, tasks, manifest=None):
-    saved = {}
+def _recover_rows(
+    output: Path, tasks: Sequence[_Record], manifest: Mapping[str, Any] | None = None
+) -> dict[int, _Record]:
+    saved: dict[int, _Record] = {}
     seen_paths = set()
     seen_executions = set()
-    seen_runtime_ids = set()
+    seen_runtime_ids: set[str] = set()
     for p in (output / "rows").glob("*.json"):
         i = int(p.stem)
         row = json.loads(p.read_text())
@@ -320,7 +334,7 @@ def _recover_rows(output, tasks, manifest=None):
         ):
             raise ValueError("invalid saved task identity")
         if "observed" in row:
-            binding = _validate_saved_evidence(row, output, manifest)
+            binding = _validate_saved_evidence(row, output, cast(Mapping[str, Any], manifest))
             evidence = str(_contained(output, row["evidence_path"]))
             runtime_ids = set(binding["runtime_run_ids"])
             if (
@@ -349,7 +363,7 @@ def _recover_rows(output, tasks, manifest=None):
     return saved
 
 
-def _postprocess(row, manifest, output):
+def _postprocess(row: _Record, manifest: Mapping[str, Any], output: Path) -> _Record:
     row = dict(row)
     for key in ("extraction", "ablations", "model_mismatches", "postprocessing_error"):
         row.pop(key, None)
@@ -360,9 +374,12 @@ def _postprocess(row, manifest, output):
         parsed = []
         for obs in e["wire"]["observations"]:
             trace = obs["wire_trace"]
-            p = parse_connection(
-                base64.b64decode(trace["client_b64"], validate=True),
-                base64.b64decode(trace["server_b64"], validate=True),
+            p = cast(
+                _Record,
+                parse_connection(
+                    base64.b64decode(trace["client_b64"], validate=True),
+                    base64.b64decode(trace["server_b64"], validate=True),
+                ),
             )
             p["connection_id"] = obs["connection_id"]
             if trace["errors"]:
@@ -391,7 +408,7 @@ def _postprocess(row, manifest, output):
 
 
 @contextmanager
-def _driver_lock(output):
+def _driver_lock(output: Path) -> Iterator[None]:
     """One active driver per output, with an OS lock released on process exit."""
     with (output / ".driver.lock").open("a+b") as handle:
         # msvcrt locks byte ranges. Keep a persistent byte, never truncate the
@@ -405,7 +422,8 @@ def _driver_lock(output):
             if os.name == "nt":
                 import msvcrt
 
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                # Windows-only locking APIs are absent from the host stubs.
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)  # type: ignore[attr-defined]
             else:
                 import fcntl
 
@@ -419,12 +437,15 @@ def _driver_lock(output):
         finally:
             handle.seek(0)
             if os.name == "nt":
-                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                # Windows-only locking APIs are absent from the host stubs.
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)  # type: ignore[attr-defined]
             else:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
-def run(manifest_path, tag, output, *, resume=False):
+def run(
+    manifest_path: Path | str, tag: str, output: Path | str, *, resume: bool = False
+) -> _Record:
     path = Path(manifest_path).resolve()
     raw = path.read_bytes()
     m = json.loads(raw)
@@ -504,7 +525,16 @@ def run(manifest_path, tag, output, *, resume=False):
         return _run_locked(m, path, raw, clients, output, tag, commit, manifest_hash)
 
 
-def _run_locked(m, path, raw, clients, output, tag, commit, manifest_hash):
+def _run_locked(
+    m: _Record,
+    path: Path,
+    raw: bytes,
+    clients: list[_Record],
+    output: Path,
+    tag: str,
+    commit: str,
+    manifest_hash: str,
+) -> _Record:
     (output / "rows").mkdir(exist_ok=True)
     (output / "started").mkdir(exist_ok=True)
     saved = _recover_rows(output, m["tasks"], m)
@@ -543,7 +573,12 @@ def _run_locked(m, path, raw, clients, output, tag, commit, manifest_hash):
     return summary
 
 
-def _collect_results(futures, m, output, saved):
+def _collect_results(
+    futures: Mapping[Future[_Record], int],
+    m: Mapping[str, Any],
+    output: Path,
+    saved: dict[int, _Record],
+) -> None:
     try:
         for future in as_completed(futures):
             i = futures[future]
@@ -558,7 +593,7 @@ def _collect_results(futures, m, output, saved):
         raise
 
 
-def main():
+def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--freeze", action="store_true")
@@ -573,7 +608,7 @@ def main():
     if a.freeze:
         if not a.registry or not a.capability_record:
             p.error("freeze requires registry and capability record")
-        result = freeze(a.registry, a.capability_record, a.manifest)
+        result: str | _Record = freeze(a.registry, a.capability_record, a.manifest)
     else:
         if not a.tag or not a.output:
             p.error("run requires tag and output")
