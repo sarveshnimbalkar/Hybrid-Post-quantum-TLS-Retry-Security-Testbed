@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from .capture_v4 import TraceSequenceRelay
 from .compare_v4 import ablation_suite, classify, comparison_counts
@@ -12,12 +13,14 @@ from .observer_v4 import parse_connection
 from .policy import canonical_hash
 from .runtime_v3 import run_case
 
+_Record = dict[str, Any]
 
-def execute(registry_path, output):
+
+def execute(registry_path: Path | str, output: Path | str) -> _Record:
     clients = registry(registry_path)
     by_name = {c["name"]: c for c in clients}
     by_name["curl-hrr-feasibility"] = dict(by_name["curl-default-retries"], groups=["C", "H"])
-    selections = [
+    selections: list[tuple[str, list[str]]] = [
         ("curl-default-retries", ["S"]),
         ("curl-retry-all-errors", ["R", "S"]),
         ("go-default", ["S"]),
@@ -38,7 +41,7 @@ def execute(registry_path, output):
     )
     write_json(output / "manifest.json", manifest)
     manifest_hash = canonical_hash(manifest)
-    rows = []
+    rows: list[_Record] = []
     for index, (name, script) in enumerate(selections):
         case = dict(
             case_id="pilot-" + name, script=script, cap_profile="stable-both", after_connections=1
@@ -55,9 +58,12 @@ def execute(registry_path, output):
         parsed = []
         for observation in envelope["wire"]["observations"]:
             trace = observation["wire_trace"]
-            extracted = parse_connection(
-                base64.b64decode(trace["client_b64"], validate=True),
-                base64.b64decode(trace["server_b64"], validate=True),
+            extracted = cast(
+                _Record,
+                parse_connection(
+                    base64.b64decode(trace["client_b64"], validate=True),
+                    base64.b64decode(trace["server_b64"], validate=True),
+                ),
             )
             extracted["connection_id"] = observation["connection_id"]
             if trace["errors"]:
@@ -80,7 +86,7 @@ def execute(registry_path, output):
     if canonical_hash(json.loads((output / "manifest.json").read_text())) != manifest_hash:
         raise ValueError("pilot manifest changed")
     reference = [r["reference"]["safety"] for r in rows]
-    summary = dict(
+    summary: _Record = dict(
         scope=manifest["scope"],
         rows=len(rows),
         manifest_sha256=manifest_hash,
@@ -95,7 +101,7 @@ def execute(registry_path, output):
     return summary
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
