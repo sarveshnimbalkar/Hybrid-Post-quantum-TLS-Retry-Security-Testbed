@@ -1,5 +1,15 @@
 # Code audit, 2026-12-12
 
+## Current legacy cleanup checkpoint — 19 December 2026
+
+| Item | Verified result |
+| --- | --- |
+| Legacy complexity | All functions in evidence_v1, report_v1, evidence_v2 and eligible_unlinked now have Radon <=15; no C901 suppressions needed |
+| Verification | 405 pinned tests, 67 audit tests, 60 strict production modules; golden hashes unchanged |
+| Coverage | All four legacy modules exceed 90% line coverage; independent reviews passed |
+| Full record | [Legacy cleanup checkpoint](legacy-cleanup-2026-12-19/README.md) and drift-checking summary reproducer |
+| Rejected trial | Broader controller split changed RecursionError text and was reverted; retained for audit; accepted alternative preserves original recursive frame |
+
 ## Current typing checkpoint — 18 December 2026
 
 | Item | Verified result |
