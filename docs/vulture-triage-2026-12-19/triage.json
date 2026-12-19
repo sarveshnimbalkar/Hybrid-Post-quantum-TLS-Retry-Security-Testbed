@@ -1,0 +1,1588 @@
+{
+  "baseline_commit": "ca33f1dd4ee8685be322c040f700063d4754884d",
+  "vulture_version": "2.14",
+  "scan_paths": [
+    "pqc_model",
+    "scripts",
+    "analysis",
+    "contrib",
+    "deployment"
+  ],
+  "source_sha256": {
+    "analysis/phase4/eligible_unlinked.py": "fbde94437ece93772d482aa6037874f858348cea47e864421bab3515784994ed",
+    "pqc_model/evidence_v3.py": "4559752cf8f53eda6beadf578e03cb0782cc94f55f0deafd6c8159dd09e721aa",
+    "pqc_model/fixture_pin_v4.py": "858c452ead17f6af42d5092b2fd947b2fa69a22d719850853e420b986f7e6ef3",
+    "pqc_model/fixtures_v1.py": "bdc491ea7ee6375147c4c83017c8b562730a8665c3a9030b2c6bb8104d54beca",
+    "pqc_model/generator_v2.py": "37c8db596669e25b2993def1fbf9c3c6de3038337a00bd035f26941a33561fd9",
+    "pqc_model/observer_v4.py": "917367d43b0ba1ebd3f8591ecf220178c58596f4091fd2aae1de6159bc86ff9f",
+    "pqc_model/policy.py": "1a730ed00c25025836d30d026e61511855de0cb7f805365bc0961172032ced48",
+    "pqc_model/runtime_v2.py": "eca1cedf370f6618aa1d37f32c1197a477d24a663d778e4f274f8fe02b19df12",
+    "pqc_model/test_client_characterization.py": "6e3d3057cd70c4114e2dec8f56c0c536314aebc681be7cc47958944849a7299e",
+    "pqc_model/test_milestone1.py": "02c9554d601ecae47f91a60420de74acc28e200db0015f826b92e9f958eafcec",
+    "pqc_model/test_plaintext_framing.py": "a58b4f6ca2913792cbf8c071803fedf878d72f9b05403f79d46c70c6b7c08f37",
+    "pqc_model/test_plaintext_v1.py": "1d4b0d87983fb3b441ee0a8a1fce072b22d0d877397502ce9319e288a255835c",
+    "pqc_model/test_proxy_characterization.py": "71aa4af88c9523a4e7e6dcb68f49868adb760d8d1b1d1e562a867d3f4037ef2d",
+    "pqc_model/test_runtime_v2.py": "71be2a3800b01b6a35ce4499a3e3435fe92e988da0fbf111c5a545b0e192d545",
+    "pqc_model/test_server_characterization.py": "2f2757291ee174ce7fa8f7ef5b3e1856357dceb1960d8115e6641863370e79b5",
+    "pqc_model/test_suite_gate.py": "5c8b4ded2321a407ae542c1ed8bc6adfc050f72d9b820b0ef95a06003ebfb0cf",
+    "pqc_model/tls_server.py": "fac10b0159d5fb0feb945a090dd51c40f77232d2ad5d9982d61b3f3ddd52bde4",
+    "scripts/audit_baseline.py": "78432c344028e5324502ea5170e8690d6cd9403f768aa0f131c784b23b040232",
+    "scripts/check_audit.py": "d29334165eb1846bc8318322e0f8cf49b20e6f4d00fa7f2d5b404c508b9c9b89",
+    "scripts/compatibility_report.py": "ac00f4686f5bcdfb57283e3d548c87b7513a9c6caceca7efeddf3c803c6d8033",
+    "scripts/compatibility_study.py": "70be7da5dad06d7d08888b71063f68ec3c6106121f1d60c8f2b118853f2c2d4d",
+    "scripts/diagnose_java.py": "2a36761fce9d819a47cf129599468e90c562a87ac0c9b9f0978349bda6cfe6d4",
+    "scripts/guard_control.py": "a101d0318280c11184056a6f20aa653834702d652885f450e0bb01cc4581975f",
+    "scripts/reproduce_results.py": "4efc3283454943b75cb88af0c11284e0dabab77f9eb361eb7fe45cb8beb675da",
+    "pyproject.toml": "98e9686855e79f48e6f04da5a779e65c8cf8e36f5e3a4629cb50352c97c49d8a"
+  },
+  "candidates": [
+    {
+      "id": "V01",
+      "file": "analysis/phase4/eligible_unlinked.py",
+      "line": 16,
+      "kind": "variable",
+      "symbol": "analysis_version",
+      "confidence": 60,
+      "class_name": "PosthocVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "analysis/phase4/eligible_unlinked.py",
+          "line": 283,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 19,
+      "kind": "variable",
+      "symbol": "wire_connection_id",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 143,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 20,
+      "kind": "variable",
+      "symbol": "peer_port",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 144,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 260,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 558,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 586,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 24,
+      "kind": "variable",
+      "symbol": "plaintext_bytes",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 148,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 25,
+      "kind": "variable",
+      "symbol": "accepted_copies",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 149,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 165,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 215,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 215,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V06",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 27,
+      "kind": "variable",
+      "symbol": "handshake_complete",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 117,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 151,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 243,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 315,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 28,
+      "kind": "variable",
+      "symbol": "capture_complete",
+      "confidence": 60,
+      "class_name": "ConnectionVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 152,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 386,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V08",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 38,
+      "kind": "variable",
+      "symbol": "accepted_copies",
+      "confidence": 60,
+      "class_name": "OperationVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 149,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 165,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 215,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 215,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V09",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 39,
+      "kind": "variable",
+      "symbol": "duplicate_delivery",
+      "confidence": 60,
+      "class_name": "OperationVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 166,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 216,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V10",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 40,
+      "kind": "variable",
+      "symbol": "tcp_accepts",
+      "confidence": 60,
+      "class_name": "OperationVerdict",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 167,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 214,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 46,
+      "kind": "variable",
+      "symbol": "admitted",
+      "confidence": 60,
+      "class_name": "Admission",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 235,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 249,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V12",
+      "file": "pqc_model/evidence_v3.py",
+      "line": 47,
+      "kind": "variable",
+      "symbol": "observed_group_ids",
+      "confidence": 60,
+      "class_name": "Admission",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 235,
+          "kind": "keyword"
+        },
+        {
+          "file": "pqc_model/evidence_v3.py",
+          "line": 250,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V13",
+      "file": "pqc_model/fixture_pin_v4.py",
+      "line": 107,
+      "kind": "function",
+      "symbol": "server_runtime",
+      "confidence": 60,
+      "class_name": null,
+      "class_bases": [],
+      "function": "server_runtime",
+      "disposition": "retain",
+      "category": "documented-api",
+      "reason": "No in-repository Python caller found; documented exported preregistration helper. Removing it breaks API availability.",
+      "review": "review-runtime.md",
+      "evidence": [
+        {
+          "file": "docs/PHASE4_PRIOR_ART.md",
+          "line": 151,
+          "note": "Documented callable and prereregistration role"
+        }
+      ]
+    },
+    {
+      "id": "V14",
+      "file": "pqc_model/fixtures_v1.py",
+      "line": 541,
+      "kind": "attribute",
+      "symbol": "primary_server",
+      "confidence": 60,
+      "class_name": "OperationServices",
+      "class_bases": [
+        "FixtureAllocation"
+      ],
+      "function": "_initialize_operation",
+      "disposition": "retain",
+      "category": "retained-state-alias",
+      "reason": "No in-repository read found; removing the initialized alias changes object attributes/introspection and potential external consumers.",
+      "review": "review-runtime.md",
+      "evidence": [
+        {
+          "file": "pqc_model/fixtures_v1.py",
+          "line": 542,
+          "note": "Same primary listener is also retained in servers mapping"
+        }
+      ]
+    },
+    {
+      "id": "V15",
+      "file": "pqc_model/generator_v2.py",
+      "line": 15,
+      "kind": "variable",
+      "symbol": "offer_profile",
+      "confidence": 60,
+      "class_name": "GeneratedCase",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/generator_v2.py",
+          "line": 61,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V16",
+      "file": "pqc_model/observer_v4.py",
+      "line": 20,
+      "kind": "variable",
+      "symbol": "client_hellos",
+      "confidence": 60,
+      "class_name": "ParsedConnection",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 134,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 163,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 193,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 195,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V17",
+      "file": "pqc_model/observer_v4.py",
+      "line": 21,
+      "kind": "variable",
+      "symbol": "server_hellos",
+      "confidence": 60,
+      "class_name": "ParsedConnection",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 135,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 189,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 195,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/observer_v4.py",
+          "line": 198,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V18",
+      "file": "pqc_model/policy.py",
+      "line": 366,
+      "kind": "variable",
+      "symbol": "fixture_instance_id",
+      "confidence": 60,
+      "class_name": "TransportMappingV1",
+      "class_bases": [],
+      "function": null,
+      "disposition": "retain",
+      "category": "reflected-dataclass-field",
+      "reason": "Validated with getattr and serialized by dataclass-field enumeration; removal changes constructor and record schema.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/policy.py",
+          "line": 370,
+          "note": "getattr identity validation"
+        },
+        {
+          "file": "pqc_model/policy.py",
+          "line": 384,
+          "note": "as_record dataclass-field enumeration"
+        }
+      ]
+    },
+    {
+      "id": "V19",
+      "file": "pqc_model/runtime_v2.py",
+      "line": 65,
+      "kind": "attribute",
+      "symbol": "minimum_version",
+      "confidence": 60,
+      "class_name": "Phase2TLSServer",
+      "class_bases": [
+        "LocalTLSServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V20",
+      "file": "pqc_model/runtime_v2.py",
+      "line": 66,
+      "kind": "attribute",
+      "symbol": "maximum_version",
+      "confidence": 60,
+      "class_name": "Phase2TLSServer",
+      "class_bases": [
+        "LocalTLSServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V21",
+      "file": "pqc_model/runtime_v2.py",
+      "line": 68,
+      "kind": "attribute",
+      "symbol": "num_tickets",
+      "confidence": 60,
+      "class_name": "Phase2TLSServer",
+      "class_bases": [
+        "LocalTLSServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V22",
+      "file": "pqc_model/test_client_characterization.py",
+      "line": 22,
+      "kind": "class",
+      "symbol": "TransferCharacterization",
+      "confidence": 60,
+      "class_name": "TransferCharacterization",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "test-discovery-hook",
+      "reason": "unittest discovers TestCase subclasses and resolves runTest dynamically; removal would drop or break tests.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V23",
+      "file": "pqc_model/test_milestone1.py",
+      "line": 120,
+      "kind": "class",
+      "symbol": "LiveTLSControls",
+      "confidence": 60,
+      "class_name": null,
+      "class_bases": [],
+      "function": null,
+      "disposition": "retain",
+      "category": "test-discovery-hook",
+      "reason": "unittest discovers TestCase subclasses and resolves runTest dynamically; removal would drop or break tests.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V24",
+      "file": "pqc_model/test_plaintext_framing.py",
+      "line": 98,
+      "kind": "attribute",
+      "symbol": "maximum_version",
+      "confidence": 60,
+      "class_name": "PlaintextFramingTests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "send_request",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V25",
+      "file": "pqc_model/test_plaintext_framing.py",
+      "line": 98,
+      "kind": "attribute",
+      "symbol": "minimum_version",
+      "confidence": 60,
+      "class_name": "PlaintextFramingTests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "send_request",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V26",
+      "file": "pqc_model/test_plaintext_v1.py",
+      "line": 45,
+      "kind": "attribute",
+      "symbol": "maximum_version",
+      "confidence": 60,
+      "class_name": "PlaintextBoundaryTests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "capture",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V27",
+      "file": "pqc_model/test_plaintext_v1.py",
+      "line": 45,
+      "kind": "attribute",
+      "symbol": "minimum_version",
+      "confidence": 60,
+      "class_name": "PlaintextBoundaryTests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "capture",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V28",
+      "file": "pqc_model/test_proxy_characterization.py",
+      "line": 67,
+      "kind": "class",
+      "symbol": "ProxyCharacterization",
+      "confidence": 60,
+      "class_name": "ProxyCharacterization",
+      "class_bases": [
+        "TestCase"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "test-discovery-hook",
+      "reason": "unittest discovers TestCase subclasses and resolves runTest dynamically; removal would drop or break tests.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V29",
+      "file": "pqc_model/test_runtime_v2.py",
+      "line": 87,
+      "kind": "attribute",
+      "symbol": "maximum_version",
+      "confidence": 60,
+      "class_name": "RuntimeV2Tests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "test_http503_partial_request_is_counted_before_parser_without_a_response",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V30",
+      "file": "pqc_model/test_runtime_v2.py",
+      "line": 87,
+      "kind": "attribute",
+      "symbol": "minimum_version",
+      "confidence": 60,
+      "class_name": "RuntimeV2Tests",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "test_http503_partial_request_is_counted_before_parser_without_a_response",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V31",
+      "file": "pqc_model/test_server_characterization.py",
+      "line": 47,
+      "kind": "class",
+      "symbol": "ServerCharacterization",
+      "confidence": 60,
+      "class_name": "ServerCharacterization",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "test-discovery-hook",
+      "reason": "unittest discovers TestCase subclasses and resolves runTest dynamically; removal would drop or break tests.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V32",
+      "file": "pqc_model/test_suite_gate.py",
+      "line": 99,
+      "kind": "method",
+      "symbol": "runTest",
+      "confidence": 60,
+      "class_name": "Sample",
+      "class_bases": [
+        "unittest.TestCase"
+      ],
+      "function": "runTest",
+      "disposition": "retain",
+      "category": "test-discovery-hook",
+      "reason": "unittest discovers TestCase subclasses and resolves runTest dynamically; removal would drop or break tests.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V33",
+      "file": "pqc_model/tls_server.py",
+      "line": 27,
+      "kind": "variable",
+      "symbol": "hash",
+      "confidence": 60,
+      "class_name": "_CaptureStats",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "pqc_model/tls_server.py",
+          "line": 143,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/tls_server.py",
+          "line": 252,
+          "kind": "Constant"
+        },
+        {
+          "file": "pqc_model/tls_server.py",
+          "line": 258,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V34",
+      "file": "pqc_model/tls_server.py",
+      "line": 62,
+      "kind": "attribute",
+      "symbol": "minimum_version",
+      "confidence": 60,
+      "class_name": "LocalTLSServer",
+      "class_bases": [
+        "http.server.HTTPServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V35",
+      "file": "pqc_model/tls_server.py",
+      "line": 63,
+      "kind": "attribute",
+      "symbol": "maximum_version",
+      "confidence": 60,
+      "class_name": "LocalTLSServer",
+      "class_bases": [
+        "http.server.HTTPServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V36",
+      "file": "pqc_model/tls_server.py",
+      "line": 65,
+      "kind": "attribute",
+      "symbol": "num_tickets",
+      "confidence": 60,
+      "class_name": "LocalTLSServer",
+      "class_bases": [
+        "http.server.HTTPServer"
+      ],
+      "function": "__init__",
+      "disposition": "retain",
+      "category": "tls-setting",
+      "reason": "SSLContext descriptor write changes TLS versions or ticket behavior; runtime/test configuration has effects.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V37",
+      "file": "pqc_model/tls_server.py",
+      "line": 183,
+      "kind": "method",
+      "symbol": "handle_error",
+      "confidence": 60,
+      "class_name": "LocalTLSServer",
+      "class_bases": [
+        "http.server.HTTPServer"
+      ],
+      "function": "handle_error",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V38",
+      "file": "pqc_model/tls_server.py",
+      "line": 184,
+      "kind": "variable",
+      "symbol": "client_address",
+      "confidence": 100,
+      "class_name": "LocalTLSServer",
+      "class_bases": [
+        "http.server.HTTPServer"
+      ],
+      "function": "handle_error",
+      "disposition": "retain",
+      "category": "required-signature-parameter",
+      "reason": "Body does not read it; positional callback contract and existing keyword/introspection signature must remain unchanged.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V39",
+      "file": "pqc_model/tls_server.py",
+      "line": 349,
+      "kind": "variable",
+      "symbol": "protocol_version",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V40",
+      "file": "pqc_model/tls_server.py",
+      "line": 351,
+      "kind": "method",
+      "symbol": "do_POST",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": "do_POST",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V41",
+      "file": "pqc_model/tls_server.py",
+      "line": 364,
+      "kind": "attribute",
+      "symbol": "close_connection",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": "do_POST",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V42",
+      "file": "pqc_model/tls_server.py",
+      "line": 388,
+      "kind": "attribute",
+      "symbol": "close_connection",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": "do_POST",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V43",
+      "file": "pqc_model/tls_server.py",
+      "line": 400,
+      "kind": "attribute",
+      "symbol": "close_connection",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": "do_POST",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V44",
+      "file": "pqc_model/tls_server.py",
+      "line": 402,
+      "kind": "method",
+      "symbol": "log_message",
+      "confidence": 60,
+      "class_name": "RequestHandler",
+      "class_bases": [
+        "http.server.BaseHTTPRequestHandler"
+      ],
+      "function": "log_message",
+      "disposition": "retain",
+      "category": "framework-hook",
+      "reason": "socketserver/http.server dynamically reads or dispatches this callback/attribute; removal changes capture, HTTP, connection, or logging behavior.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V45",
+      "file": "scripts/audit_baseline.py",
+      "line": 48,
+      "kind": "variable",
+      "symbol": "seconds",
+      "confidence": 60,
+      "class_name": "ToolResult",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/audit_baseline.py",
+          "line": 123,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V46",
+      "file": "scripts/audit_baseline.py",
+      "line": 58,
+      "kind": "variable",
+      "symbol": "source_sha256",
+      "confidence": 60,
+      "class_name": "BaselineReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/audit_baseline.py",
+          "line": 144,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V47",
+      "file": "scripts/audit_baseline.py",
+      "line": 59,
+      "kind": "variable",
+      "symbol": "source_after_sha256",
+      "confidence": 60,
+      "class_name": "BaselineReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/audit_baseline.py",
+          "line": 145,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V48",
+      "file": "scripts/audit_baseline.py",
+      "line": 60,
+      "kind": "variable",
+      "symbol": "source_unchanged",
+      "confidence": 60,
+      "class_name": "BaselineReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/audit_baseline.py",
+          "line": 146,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/audit_baseline.py",
+          "line": 164,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V49",
+      "file": "scripts/check_audit.py",
+      "line": 25,
+      "kind": "variable",
+      "symbol": "passed",
+      "confidence": 60,
+      "class_name": "AuditReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/check_audit.py",
+          "line": 157,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/check_audit.py",
+          "line": 167,
+          "kind": "Constant"
+        },
+        {
+          "file": "scripts/check_audit.py",
+          "line": 187,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/check_audit.py",
+          "line": 187,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V50",
+      "file": "scripts/check_audit.py",
+      "line": 27,
+      "kind": "variable",
+      "symbol": "source_sha256",
+      "confidence": 60,
+      "class_name": "AuditReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/check_audit.py",
+          "line": 157,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V51",
+      "file": "scripts/check_audit.py",
+      "line": 28,
+      "kind": "variable",
+      "symbol": "source_unchanged",
+      "confidence": 60,
+      "class_name": "AuditReport",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/check_audit.py",
+          "line": 166,
+          "kind": "Constant"
+        },
+        {
+          "file": "scripts/check_audit.py",
+          "line": 169,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V52",
+      "file": "scripts/compatibility_report.py",
+      "line": 25,
+      "kind": "variable",
+      "symbol": "mean_seconds",
+      "confidence": 60,
+      "class_name": "LatencyStats",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/compatibility_report.py",
+          "line": 41,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V53",
+      "file": "scripts/compatibility_report.py",
+      "line": 26,
+      "kind": "variable",
+      "symbol": "median_seconds",
+      "confidence": 60,
+      "class_name": "LatencyStats",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/compatibility_report.py",
+          "line": 42,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V54",
+      "file": "scripts/compatibility_report.py",
+      "line": 27,
+      "kind": "variable",
+      "symbol": "bootstrap95_seconds",
+      "confidence": 60,
+      "class_name": "LatencyStats",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/compatibility_report.py",
+          "line": 43,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V55",
+      "file": "scripts/compatibility_study.py",
+      "line": 39,
+      "kind": "variable",
+      "symbol": "cell_id",
+      "confidence": 60,
+      "class_name": "StudyTask",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 49,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 65,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 87,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 87,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V56",
+      "file": "scripts/compatibility_study.py",
+      "line": 41,
+      "kind": "variable",
+      "symbol": "pair_id",
+      "confidence": 60,
+      "class_name": "StudyTask",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 89,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 245,
+          "kind": "Constant"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 261,
+          "kind": "Constant"
+        },
+        {
+          "file": "scripts/compatibility_study.py",
+          "line": 261,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V57",
+      "file": "scripts/diagnose_java.py",
+      "line": 34,
+      "kind": "variable",
+      "symbol": "process_error",
+      "confidence": 60,
+      "class_name": "InvocationSummary",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 69,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 137,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V58",
+      "file": "scripts/diagnose_java.py",
+      "line": 36,
+      "kind": "variable",
+      "symbol": "elapsed_seconds",
+      "confidence": 60,
+      "class_name": "InvocationSummary",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 71,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V59",
+      "file": "scripts/diagnose_java.py",
+      "line": 37,
+      "kind": "variable",
+      "symbol": "java_report_state",
+      "confidence": 60,
+      "class_name": "InvocationSummary",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 72,
+          "kind": "keyword"
+        },
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 143,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V60",
+      "file": "scripts/diagnose_java.py",
+      "line": 39,
+      "kind": "variable",
+      "symbol": "stderr_bytes",
+      "confidence": 60,
+      "class_name": "InvocationSummary",
+      "class_bases": [
+        "TypedDict"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/diagnose_java.py",
+          "line": 74,
+          "kind": "keyword"
+        }
+      ]
+    },
+    {
+      "id": "V61",
+      "file": "scripts/guard_control.py",
+      "line": 81,
+      "kind": "variable",
+      "symbol": "traceback",
+      "confidence": 100,
+      "class_name": "ConnectionTrap",
+      "class_bases": [],
+      "function": "__exit__",
+      "disposition": "retain",
+      "category": "required-signature-parameter",
+      "reason": "Body does not read it; positional callback contract and existing keyword/introspection signature must remain unchanged.",
+      "review": "review-runtime.md",
+      "evidence": []
+    },
+    {
+      "id": "V62",
+      "file": "scripts/reproduce_results.py",
+      "line": 25,
+      "kind": "variable",
+      "symbol": "link",
+      "confidence": 60,
+      "class_name": "StudyPin",
+      "class_bases": [
+        "FilePin"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/reproduce_results.py",
+          "line": 114,
+          "kind": "Constant"
+        }
+      ]
+    },
+    {
+      "id": "V63",
+      "file": "scripts/reproduce_results.py",
+      "line": 29,
+      "kind": "variable",
+      "symbol": "configurations",
+      "confidence": 60,
+      "class_name": "StudyPin",
+      "class_bases": [
+        "FilePin"
+      ],
+      "function": null,
+      "disposition": "retain",
+      "category": "schema-field",
+      "reason": "TypedDict contract field; string-key production, consumption or serialization, including output-only metadata, remains part of the type/schema contract.",
+      "review": "review-schema.md",
+      "evidence": [
+        {
+          "file": "scripts/reproduce_results.py",
+          "line": 65,
+          "kind": "Constant"
+        },
+        {
+          "file": "scripts/reproduce_results.py",
+          "line": 112,
+          "kind": "Constant"
+        }
+      ]
+    }
+  ]
+}

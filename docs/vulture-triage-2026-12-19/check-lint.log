@@ -1,0 +1,13 @@
+S603 `subprocess` call: check for execution of untrusted input
+   --> docs/vulture-triage-2026-12-19/check.py:123:14
+    |
+121 |     # Scan only the committed source directories, using this environment's Python.
+122 |     command = [sys.executable, "-m", "vulture", *ledger["scan_paths"]]
+123 |     result = subprocess.run(
+    |              ^^^^^^^^^^^^^^
+124 |         command, cwd=ROOT, capture_output=True, text=True, check=False, timeout=60
+125 |     )  # noqa: S603
+    |
+
+Found 1 error.
+1 file already formatted

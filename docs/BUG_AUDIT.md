@@ -1,5 +1,15 @@
 # Code audit, 2026-12-12
 
+## Vulture triage completion
+
+| Item | Verified result |
+| --- | --- |
+| Review | All 63 candidates independently triaged; zero unreviewed |
+| Outcome | 59 live schema/framework/runtime/test uses and 4 retained compatibility interfaces; no safe production deletion |
+| Integrity | Raw warnings remain unsuppressed; production behavior and golden hashes unchanged |
+| Future checks | Source-bound triage checker rejects new, missing, stale or unreviewed findings |
+| Record | [Complete Vulture triage](vulture-triage-2026-12-19/README.md) and [per-candidate ledger](vulture-triage-2026-12-19/CANDIDATES.md) |
+
 ## Current legacy cleanup checkpoint — 19 December 2026
 
 | Item | Verified result |
