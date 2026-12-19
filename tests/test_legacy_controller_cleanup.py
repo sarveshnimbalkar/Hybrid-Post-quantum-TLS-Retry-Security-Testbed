@@ -2,10 +2,13 @@
 
 import copy
 import json
+import sys
 import unittest
 from pathlib import Path
 
 from pqc_model import evidence_v1 as live
+from pqc_model.test_contract_v1 import golden_case
+from tests.test_legacy_evidence_cleanup import frozen, outcome
 
 
 class LegacyControllerTests(unittest.TestCase):
@@ -50,3 +53,24 @@ class LegacyControllerTests(unittest.TestCase):
                         )
                         count += 1
         self.assertGreater(count, 100)
+
+    def test_recursion_error_contract_across_caller_depths(self):
+        original = frozen(live, "legacy_evidence_v1_before.txt")["_controller_reasons"]
+        bundle = golden_case()["bundle"]
+        bundle["attempts"][0]["ordinal"] = 2
+        previous_limit = sys.getrecursionlimit()
+
+        def nested(function, depth):
+            if depth:
+                return nested(function, depth - 1)
+            return outcome(function, bundle, bundle["attempts"][0])
+
+        try:
+            for limit in (80, 120, 300, 1000):
+                sys.setrecursionlimit(limit)
+                for depth in (0, 5, 10):
+                    self.assertEqual(
+                        nested(original, depth), nested(live._controller_reasons, depth)
+                    )
+        finally:
+            sys.setrecursionlimit(previous_limit)

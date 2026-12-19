@@ -487,7 +487,33 @@ def _backup_consent_valid(
 
 
 # Keep historical rule and reason order pinned by frozen characterization.
-def _controller_reasons(  # noqa: C901
+def _started_lifecycle_reasons(
+    bundle: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+    starts: list[_Record],
+    blocks: list[_Record],
+    finishes: list[_Record],
+    reasons: list[str],
+) -> None:
+    if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
+        reasons.append("initial transfer must target the original primary")
+    # Keep nested evidence gates to preserve reviewable decision order.
+    if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
+        if (
+            attempt["ordinal"] != 2
+            or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
+        ):
+            reasons.append("recovery permits only the second authorized backup transfer")
+    if len(starts) != 1 or blocks or len(finishes) != 1:
+        reasons.append("started attempt lacks a unique start/finish lifecycle")
+    elif (
+        starts[0]["details"]["config_sha256"] != attempt["effective_config_sha256"]
+        or starts[0]["seq"] >= finishes[0]["seq"]
+    ):
+        reasons.append("controller start configuration/order mismatch")
+
+
+def _controller_reasons(
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
 ) -> tuple[list[str], bool]:
     events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
@@ -523,22 +549,7 @@ def _controller_reasons(  # noqa: C901
     blocks = [e for e in events if e["kind"] == "attempt_blocked"]
     finishes = [e for e in events if e["kind"] == "attempt_finished"]
     if attempt["client"]["started"]:
-        if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
-            reasons.append("initial transfer must target the original primary")
-        # Keep nested evidence gates to preserve reviewable decision order.
-        if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
-            if (
-                attempt["ordinal"] != 2
-                or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
-            ):
-                reasons.append("recovery permits only the second authorized backup transfer")
-        if len(starts) != 1 or blocks or len(finishes) != 1:
-            reasons.append("started attempt lacks a unique start/finish lifecycle")
-        elif (
-            starts[0]["details"]["config_sha256"] != attempt["effective_config_sha256"]
-            or starts[0]["seq"] >= finishes[0]["seq"]
-        ):
-            reasons.append("controller start configuration/order mismatch")
+        _started_lifecycle_reasons(bundle, attempt, starts, blocks, finishes, reasons)
         for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
             prior, completed, blocked = _assess_attempt(bundle, previous)
             if prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked:
