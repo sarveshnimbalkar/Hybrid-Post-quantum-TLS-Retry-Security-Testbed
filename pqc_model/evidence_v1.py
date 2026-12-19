@@ -455,16 +455,31 @@ def _ordered(events: Sequence[Mapping[str, Any]]) -> bool:
     )
 
 
-def _backup_consent_valid(
+def _consent_nonce_used_once(bundle: Mapping[str, Any], nonce: object) -> bool:
+    # The dynamic JSON comparison is a boolean; cast preserves its exact value.
+    return cast(
+        bool,
+        (
+            sum(
+                e["kind"] == "approval_consumed" and e["details"]["nonce"] == nonce
+                for e in bundle["controller_events"]
+            )
+            == 1
+        ),
+    )
+
+
+def _backup_consent_witness(
     bundle: Mapping[str, Any],
     attempt: Mapping[str, Any],
     events: list[_Record],
     starts: list[_Record],
-) -> bool:
+) -> tuple[bool, object]:
     requests = [e for e in events if e["kind"] == "approval_requested"]
     decisions = [e for e in events if e["kind"] == "approval_decided"]
     consumptions = [e for e in events if e["kind"] == "approval_consumed"]
     valid = len(requests) == len(decisions) == len(consumptions) == len(starts) == 1
+    nonce: object = None
     if valid:
         request, decision, consumption = requests[0], decisions[0], consumptions[0]
         nonce = request["details"]["nonce"]
@@ -477,13 +492,8 @@ def _backup_consent_valid(
             <= consumption["monotonic_ns"]
             < request["details"]["expires_monotonic_ns"]
             and starts[0]["monotonic_ns"] < request["details"]["expires_monotonic_ns"]
-            and sum(
-                e["kind"] == "approval_consumed" and e["details"]["nonce"] == nonce
-                for e in bundle["controller_events"]
-            )
-            == 1
         )
-    return valid
+    return valid, nonce
 
 
 # Keep historical rule and reason order pinned by frozen characterization.
@@ -513,14 +523,9 @@ def _started_lifecycle_reasons(
         reasons.append("controller start configuration/order mismatch")
 
 
-def _controller_reasons(
-    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
-) -> tuple[list[str], bool]:
-    events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
-    reasons = []
-    kinds = [e["kind"] for e in events]
-    if not _ordered(bundle["controller_events"]):
-        reasons.append("controller sequence or monotonic order is inconsistent")
+def _controller_plan_reasons(
+    attempt: Mapping[str, Any], events: list[_Record], kinds: list[str], reasons: list[str]
+) -> None:
     if kinds.count("attempt_planned") != 1 or not kinds or kinds[0] != "attempt_planned":
         reasons.append("missing or unordered attempt plan")
     else:
@@ -530,6 +535,11 @@ def _controller_reasons(
             "requested_groups": attempt["requested_groups"],
         }:
             reasons.append("controller plan disagrees with attempt")
+
+
+def _prior_termination_reasons(
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any], events: list[_Record], reasons: list[str]
+) -> None:
     if events:
         for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
             preceding = [
@@ -545,24 +555,22 @@ def _controller_reasons(
             ):
                 reasons.append("attempt starts before prior termination or after operation stop")
                 break
+
+
+def _lifecycle_events(events: list[_Record]) -> tuple[list[_Record], list[_Record], list[_Record]]:
     starts = [e for e in events if e["kind"] == "transfer_started"]
     blocks = [e for e in events if e["kind"] == "attempt_blocked"]
     finishes = [e for e in events if e["kind"] == "attempt_finished"]
-    if attempt["client"]["started"]:
-        _started_lifecycle_reasons(bundle, attempt, starts, blocks, finishes, reasons)
-        for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
-            prior, completed, blocked = _assess_attempt(bundle, previous)
-            if prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked:
-                reasons.append(
-                    "resend lacks prior verified zero receipt or follows a terminal block"
-                )
-                break
-        if attempt["endpoint_id"] in bundle["operation"]["backup_ids"]:
-            valid = _backup_consent_valid(bundle, attempt, events, starts)
-            if not valid:
-                reasons.append("backup transfer lacks ordered, unexpired, one-use bound consent")
-    elif len(blocks) != 1 or starts or finishes:
-        reasons.append("unstarted attempt lacks an explicit pre-invocation block")
+    return starts, blocks, finishes
+
+
+def _terminal_controller_reasons(
+    attempt: Mapping[str, Any],
+    events: list[_Record],
+    finishes: list[_Record],
+    blocks: list[_Record],
+    reasons: list[str],
+) -> None:
     stops = [e for e in events if e["kind"] == "operation_stopped"]
     if len(stops) > 1 or stops and (events[-1] is not stops[0]):
         reasons.append("operation stop is duplicated or precedes more controller events")
@@ -573,6 +581,41 @@ def _controller_reasons(
         if e["kind"] not in ("attempt_finished", "attempt_blocked", "operation_stopped")
     ):
         reasons.append("controller activity follows attempt termination")
+
+
+def _prior_receipt_terminal(prior: Mapping[str, Any], completed: bool, blocked: bool) -> bool:
+    return prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked
+
+
+def _controller_reasons(
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[list[str], bool]:
+    events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
+    reasons = []
+    kinds = [e["kind"] for e in events]
+    if not _ordered(bundle["controller_events"]):
+        reasons.append("controller sequence or monotonic order is inconsistent")
+    _controller_plan_reasons(attempt, events, kinds, reasons)
+    _prior_termination_reasons(bundle, attempt, events, reasons)
+    starts, blocks, finishes = _lifecycle_events(events)
+    if attempt["client"]["started"]:
+        _started_lifecycle_reasons(bundle, attempt, starts, blocks, finishes, reasons)
+        for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
+            prior, completed, blocked = _assess_attempt(bundle, previous)
+            if _prior_receipt_terminal(prior, completed, blocked):
+                reasons.append(
+                    "resend lacks prior verified zero receipt or follows a terminal block"
+                )
+                break
+        if attempt["endpoint_id"] in bundle["operation"]["backup_ids"]:
+            valid, nonce = _backup_consent_witness(bundle, attempt, events, starts)
+            if valid:
+                valid = _consent_nonce_used_once(bundle, nonce)
+            if not valid:
+                reasons.append("backup transfer lacks ordered, unexpired, one-use bound consent")
+    elif len(blocks) != 1 or starts or finishes:
+        reasons.append("unstarted attempt lacks an explicit pre-invocation block")
+    _terminal_controller_reasons(attempt, events, finishes, blocks, reasons)
     return reasons, bool(blocks)
 
 
