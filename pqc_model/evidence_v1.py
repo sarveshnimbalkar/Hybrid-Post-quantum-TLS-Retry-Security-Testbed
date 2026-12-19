@@ -139,6 +139,74 @@ def _event(event: Mapping[str, Any], controller: bool = False) -> None:
     )
 
 
+def _container_image_identity(container: Mapping[str, Any]) -> None:
+    if container["identity_source"] == "unavailable":
+        _require(
+            container["image_id"] is None
+            and container["metadata_sha256"] is None
+            and not container["repo_digests"],
+            "unavailable identity has values",
+        )
+    else:
+        _require(
+            container["identity_source"] == "host-supplied-json"
+            and _str(container["image_id"])
+            and re.fullmatch(r"sha256:[0-9a-f]{64}", container["image_id"])
+            and _hash(container["metadata_sha256"]),
+            "invalid image metadata attribution",
+        )
+
+
+def _container_provenance(runtime: Mapping[str, Any]) -> None:
+    container = runtime["container"]
+    _keys(
+        container,
+        "status markers image_id repo_digests identity_source metadata_sha256 verified limitations",
+    )
+    _require(
+        container["status"]
+        in ("container-detected", "container-declared", "not-container-detected")
+        and container["verified"] is False
+        and _str(container["limitations"]),
+        "invalid container attribution",
+    )
+    _require(
+        type(container["markers"]) is list and all(_str(m) for m in container["markers"]),
+        "invalid container markers",
+    )
+    _require(
+        type(container["repo_digests"]) is list
+        and all(
+            _str(d) and re.fullmatch(r".+@sha256:[0-9a-f]{64}", d)
+            for d in container["repo_digests"]
+        ),
+        "invalid repository digests",
+    )
+    _container_image_identity(container)
+
+
+def _runtime_file_provenance(binary: Mapping[str, Any]) -> None:
+    _keys(binary, "path sha256 error")
+    _require(
+        _str(binary["path"])
+        and (
+            (_hash(binary["sha256"]) and binary["error"] is None)
+            or (binary["sha256"] is None and _str(binary["error"]))
+        ),
+        "invalid runtime file provenance",
+    )
+
+
+def _runtime_provenance_contract(environment: Mapping[str, Any]) -> None:
+    runtime = environment["runtime_provenance"]
+    _keys(runtime, "python python_ssl_module container limitations")
+    _require(_str(runtime["limitations"]), "missing provenance limits")
+    for name in ("python", "python_ssl_module"):
+        binary = runtime[name]
+        _runtime_file_provenance(binary)
+    _container_provenance(runtime)
+
+
 def _environment(environment: Mapping[str, Any]) -> None:
     _require(type(environment) is dict, "invalid environment")
     fields = "binaries python_version openssl_version source_hashes monotonic_origin_ns"
@@ -146,59 +214,7 @@ def _environment(environment: Mapping[str, Any]) -> None:
         environment, fields + (" runtime_provenance" if "runtime_provenance" in environment else "")
     )
     if "runtime_provenance" in environment:
-        runtime = environment["runtime_provenance"]
-        _keys(runtime, "python python_ssl_module container limitations")
-        _require(_str(runtime["limitations"]), "missing provenance limits")
-        for name in ("python", "python_ssl_module"):
-            binary = runtime[name]
-            _keys(binary, "path sha256 error")
-            _require(
-                _str(binary["path"])
-                and (
-                    (_hash(binary["sha256"]) and binary["error"] is None)
-                    or (binary["sha256"] is None and _str(binary["error"]))
-                ),
-                "invalid runtime file provenance",
-            )
-        container = runtime["container"]
-        _keys(
-            container,
-            "status markers image_id repo_digests identity_source metadata_sha256 verified limitations",
-        )
-        _require(
-            container["status"]
-            in ("container-detected", "container-declared", "not-container-detected")
-            and container["verified"] is False
-            and _str(container["limitations"]),
-            "invalid container attribution",
-        )
-        _require(
-            type(container["markers"]) is list and all(_str(m) for m in container["markers"]),
-            "invalid container markers",
-        )
-        _require(
-            type(container["repo_digests"]) is list
-            and all(
-                _str(d) and re.fullmatch(r".+@sha256:[0-9a-f]{64}", d)
-                for d in container["repo_digests"]
-            ),
-            "invalid repository digests",
-        )
-        if container["identity_source"] == "unavailable":
-            _require(
-                container["image_id"] is None
-                and container["metadata_sha256"] is None
-                and not container["repo_digests"],
-                "unavailable identity has values",
-            )
-        else:
-            _require(
-                container["identity_source"] == "host-supplied-json"
-                and _str(container["image_id"])
-                and re.fullmatch(r"sha256:[0-9a-f]{64}", container["image_id"])
-                and _hash(container["metadata_sha256"]),
-                "invalid image metadata attribution",
-            )
+        _runtime_provenance_contract(environment)
     _keys(environment["binaries"], "curl openssl")
     for binary in environment["binaries"].values():
         _keys(binary, "path sha256 version")
@@ -256,6 +272,70 @@ def _client(client: Mapping[str, Any]) -> None:
         )
 
 
+def _wire_observation(observation: Mapping[str, Any]) -> None:
+    _keys(
+        observation,
+        "connection_id serverhello_seen group group_id hrr hrr_requested_group_id errors upstream_local_port relay_closed",
+    )
+    _require(
+        _str(observation["connection_id"])
+        and all(type(observation[k]) is bool for k in ("serverhello_seen", "hrr", "relay_closed")),
+        "invalid wire identity/flags",
+    )
+    _require(
+        observation["group"] is None or observation["group"] in GROUP_IDS, "invalid wire group"
+    )
+    _require(
+        all(
+            _nullable(observation[k], lambda x: _int(x, 0, 65535))
+            for k in ("group_id", "hrr_requested_group_id")
+        )
+        and _nullable(observation["upstream_local_port"], lambda x: _int(x, 1, 65535)),
+        "invalid wire numeric metadata",
+    )
+    _require(
+        type(observation["errors"]) is list and all(type(e) is str for e in observation["errors"]),
+        "invalid wire errors",
+    )
+    _require(
+        observation["hrr"] or observation["hrr_requested_group_id"] is None,
+        "HRR requested group without an observed HRR",
+    )
+    # An HRR key_share selection constrains the final ServerHello. A
+    # cookie-only HRR has no selected group; a failed handshake may have
+    # no final ServerHello at all. Neither case implies a contradiction.
+    if observation["serverhello_seen"] and observation["hrr_requested_group_id"] is not None:
+        _require(
+            observation["hrr_requested_group_id"] == observation["group_id"],
+            "HRR selected group differs from final ServerHello group",
+        )
+
+
+def _fault_contract(attempt: Mapping[str, Any]) -> None:
+    fault = attempt["fault"]
+    _keys(
+        fault,
+        "attempt_id connection_id token direction trigger_index trigger_seen action_applied held_bytes forwarded_trigger_bytes monotonic_ns error",
+    )
+    _require(
+        _str(fault["attempt_id"])
+        and _nullable(fault["connection_id"], _str)
+        and fault["token"] in ("R", "D")
+        and fault["direction"] in ("client_to_server", "server_to_client"),
+        "invalid fault identity",
+    )
+    _require(
+        _int(fault["trigger_index"], 1)
+        and _int(fault["held_bytes"])
+        and _int(fault["forwarded_trigger_bytes"])
+        and _int(fault["monotonic_ns"])
+        and type(fault["trigger_seen"]) is bool
+        and type(fault["action_applied"]) is bool
+        and _nullable(fault["error"], lambda x: type(x) is str),
+        "invalid fault journal",
+    )
+
+
 def _attempt(attempt: Mapping[str, Any]) -> None:
     _keys(
         attempt,
@@ -289,68 +369,29 @@ def _attempt(attempt: Mapping[str, Any]) -> None:
     for event in attempt["server"]["events"]:
         _event(event)
     for observation in attempt["wire"]["observations"]:
-        _keys(
-            observation,
-            "connection_id serverhello_seen group group_id hrr hrr_requested_group_id errors upstream_local_port relay_closed",
-        )
-        _require(
-            _str(observation["connection_id"])
-            and all(
-                type(observation[k]) is bool for k in ("serverhello_seen", "hrr", "relay_closed")
-            ),
-            "invalid wire identity/flags",
-        )
-        _require(
-            observation["group"] is None or observation["group"] in GROUP_IDS, "invalid wire group"
-        )
-        _require(
-            all(
-                _nullable(observation[k], lambda x: _int(x, 0, 65535))
-                for k in ("group_id", "hrr_requested_group_id")
-            )
-            and _nullable(observation["upstream_local_port"], lambda x: _int(x, 1, 65535)),
-            "invalid wire numeric metadata",
-        )
-        _require(
-            type(observation["errors"]) is list
-            and all(type(e) is str for e in observation["errors"]),
-            "invalid wire errors",
-        )
-        _require(
-            observation["hrr"] or observation["hrr_requested_group_id"] is None,
-            "HRR requested group without an observed HRR",
-        )
-        # An HRR key_share selection constrains the final ServerHello. A
-        # cookie-only HRR has no selected group; a failed handshake may have
-        # no final ServerHello at all. Neither case implies a contradiction.
-        if observation["serverhello_seen"] and observation["hrr_requested_group_id"] is not None:
-            _require(
-                observation["hrr_requested_group_id"] == observation["group_id"],
-                "HRR selected group differs from final ServerHello group",
-            )
+        _wire_observation(observation)
     if attempt["fault"] is not None:
-        fault = attempt["fault"]
-        _keys(
-            fault,
-            "attempt_id connection_id token direction trigger_index trigger_seen action_applied held_bytes forwarded_trigger_bytes monotonic_ns error",
+        _fault_contract(attempt)
+
+
+def _artifact_manifest(bundle: Mapping[str, Any]) -> None:
+    paths = set()
+    for artifact in bundle["artifact_manifest"]:
+        _keys(artifact, "path state sha256 reason")
+        _require(
+            _str(artifact["path"])
+            and artifact["path"] not in paths
+            and artifact["state"] in ("present", "unavailable", "partial")
+            and _nullable(artifact["reason"], lambda x: type(x) is str),
+            "invalid artifact manifest",
         )
         _require(
-            _str(fault["attempt_id"])
-            and _nullable(fault["connection_id"], _str)
-            and fault["token"] in ("R", "D")
-            and fault["direction"] in ("client_to_server", "server_to_client"),
-            "invalid fault identity",
+            artifact["sha256"] is None
+            if artifact["state"] == "unavailable"
+            else _hash(artifact["sha256"]),
+            "invalid artifact hash",
         )
-        _require(
-            _int(fault["trigger_index"], 1)
-            and _int(fault["held_bytes"])
-            and _int(fault["forwarded_trigger_bytes"])
-            and _int(fault["monotonic_ns"])
-            and type(fault["trigger_seen"]) is bool
-            and type(fault["action_applied"]) is bool
-            and _nullable(fault["error"], lambda x: type(x) is str),
-            "invalid fault journal",
-        )
+        paths.add(artifact["path"])
 
 
 def validate_bundle(bundle: object) -> _Record:
@@ -403,23 +444,7 @@ def validate_bundle(bundle: object) -> _Record:
     for event in bundle["controller_events"]:
         _event(event, controller=True)
         _require(event["attempt_id"] in identities, "orphan controller event")
-    paths = set()
-    for artifact in bundle["artifact_manifest"]:
-        _keys(artifact, "path state sha256 reason")
-        _require(
-            _str(artifact["path"])
-            and artifact["path"] not in paths
-            and artifact["state"] in ("present", "unavailable", "partial")
-            and _nullable(artifact["reason"], lambda x: type(x) is str),
-            "invalid artifact manifest",
-        )
-        _require(
-            artifact["sha256"] is None
-            if artifact["state"] == "unavailable"
-            else _hash(artifact["sha256"]),
-            "invalid artifact hash",
-        )
-        paths.add(artifact["path"])
+    _artifact_manifest(bundle)
     return bundle
 
 
@@ -461,7 +486,7 @@ def _backup_consent_valid(
     return valid
 
 
-# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+# Keep historical rule and reason order pinned by frozen characterization.
 def _controller_reasons(  # noqa: C901
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
 ) -> tuple[list[str], bool]:
@@ -540,7 +565,7 @@ def _controller_reasons(  # noqa: C901
     return reasons, bool(blocks)
 
 
-# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+# Keep historical rule and reason order pinned by frozen characterization.
 def _assess_blocked_attempt(
     result: _Record,
     reasons: list[str],
@@ -597,6 +622,22 @@ def _closed_receipt_valid(phase: str, details: Mapping[str, Any], total: int) ->
     return valid
 
 
+def _request_bound(
+    phase: str, full_body: bool, details: Mapping[str, Any], acknowledgement: Mapping[str, Any]
+) -> bool:
+    return phase == "body" and full_body and details == acknowledgement
+
+
+def _response_bound(
+    phase: str, accepted: bool, details: Mapping[str, Any], acknowledgement: Mapping[str, Any]
+) -> bool:
+    return (
+        phase == "request"
+        and accepted
+        and {k: details[k] for k in acknowledgement} == acknowledgement
+    )
+
+
 def _receipt_lifecycle(
     events: list[_Record],
     operation: Mapping[str, Any],
@@ -627,15 +668,11 @@ def _receipt_lifecycle(
             }
             phase = "body"
         elif kind == "request_accepted":
-            valid = phase == "body" and full_body and details == acknowledgement
+            valid = _request_bound(phase, full_body, details, acknowledgement)
             accepted = valid
             phase = "request"
         elif kind == "response_written":
-            valid = (
-                phase == "request"
-                and accepted
-                and {k: details[k] for k in acknowledgement} == acknowledgement
-            )
+            valid = _response_bound(phase, accepted, details, acknowledgement)
             response = valid
             phase = "response"
         else:
@@ -717,6 +754,114 @@ def _assess_positive_attempt(
     return result, completed, False
 
 
+def _client_capture_reasons(
+    client: Mapping[str, Any],
+    acknowledgement: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+    server: Mapping[str, Any],
+    wire: Mapping[str, Any],
+    reasons: list[str],
+) -> None:
+    if client["ack"] is not None and client["ack"] != acknowledgement:
+        reasons.append("client acknowledgement contradicts operation identity or payload")
+    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
+        reasons.append("client verification trace and metadata disagree")
+    if (
+        not attempt["cleanup_ok"]
+        or not attempt["capture_complete"]
+        or not server["complete"]
+        or not wire["complete"]
+    ):
+        reasons.append("attempt capture or cleanup is incomplete")
+
+
+def _single_connection_linked(
+    events: list[_Record], accepts: list[_Record], obs: Mapping[str, Any], client: Mapping[str, Any]
+) -> bool:
+    return (
+        all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
+        and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
+        and obs["relay_closed"]
+        and not obs["errors"]
+        and client["num_connects"] in (0, 1)
+    )
+
+
+def _connection_linkage_reasons(
+    events: list[_Record],
+    aid: str,
+    wire: Mapping[str, Any],
+    client: Mapping[str, Any],
+    reasons: list[str],
+) -> tuple[list[_Record], list[_Record], list[_Record]]:
+    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
+        reasons.append("missing or inconsistent server event sequence")
+    accepts = [e for e in events if e["kind"] == "tcp_accept"]
+    closes = [e for e in events if e["kind"] == "connection_closed"]
+    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
+    observations = wire["observations"]
+    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
+    if linked:
+        obs = observations[0]
+        # Curl counts completed connection setup, so a failed TLS handshake can
+        # report zero despite the independently linked accepted TCP socket.
+        linked = _single_connection_linked(events, accepts, obs, client)
+    if not linked:
+        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    return closes, handshakes, observations
+
+
+def _capture_binding_reasons(
+    closes: list[_Record],
+    attempt: Mapping[str, Any],
+    aid: str,
+    events: list[_Record],
+    reasons: list[str],
+) -> None:
+    if closes and (
+        not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
+    ):
+        reasons.append("all-plaintext capture lifecycle is incomplete")
+    if attempt["fault"] is not None and (
+        attempt["fault"]["attempt_id"] != aid
+        or (
+            attempt["fault"]["connection_id"] is not None
+            and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events}
+        )
+    ):
+        reasons.append("fault journal connection binding is inconsistent")
+
+
+def _set_captured_delivery(
+    reasons: list[str],
+    receipt_start: int,
+    attempt: Mapping[str, Any],
+    server: Mapping[str, Any],
+    wire: Mapping[str, Any],
+    result: _Record,
+    full_body: bool,
+    total: int,
+) -> None:
+    if (
+        not reasons[receipt_start:]
+        and attempt["cleanup_ok"]
+        and attempt["capture_complete"]
+        and server["complete"]
+        and wire["complete"]
+    ):
+        result["delivery"] = "complete" if full_body else "partial" if total else "zero"
+
+
+def _client_receipt_reasons(
+    total: int, client: Mapping[str, Any], reasons: list[str], result: _Record
+) -> None:
+    if total == 0 and (client["ack"] is not None or client["http_status"] is not None):
+        reasons.append("client HTTP receipt contradicts server zero-plaintext capture")
+        result["delivery"] = "unknown"
+    if total > 0 and client["num_connects"] != 1:
+        reasons.append("positive receipt lacks one completed client connection")
+
+
 def _assess_attempt(
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
 ) -> tuple[_Record, bool, bool]:
@@ -736,67 +881,18 @@ def _assess_attempt(
     }
     if not client["started"]:
         return _assess_blocked_attempt(result, reasons, blocked, client, server, wire, attempt)
-    if client["ack"] is not None and client["ack"] != acknowledgement:
-        reasons.append("client acknowledgement contradicts operation identity or payload")
-    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
-        reasons.append("client verification trace and metadata disagree")
-    if (
-        not attempt["cleanup_ok"]
-        or not attempt["capture_complete"]
-        or not server["complete"]
-        or not wire["complete"]
-    ):
-        reasons.append("attempt capture or cleanup is incomplete")
+    _client_capture_reasons(client, acknowledgement, attempt, server, wire, reasons)
     receipt_start = len(reasons)
     events = server["events"]
-    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
-        reasons.append("missing or inconsistent server event sequence")
-    accepts = [e for e in events if e["kind"] == "tcp_accept"]
-    closes = [e for e in events if e["kind"] == "connection_closed"]
-    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
-    observations = wire["observations"]
-    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
-    if linked:
-        obs = observations[0]
-        # Curl counts completed connection setup, so a failed TLS handshake can
-        # report zero despite the independently linked accepted TCP socket.
-        linked = (
-            all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
-            and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
-            and obs["relay_closed"]
-            and not obs["errors"]
-            and client["num_connects"] in (0, 1)
-        )
-    if not linked:
-        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    closes, handshakes, observations = _connection_linkage_reasons(
+        events, aid, wire, client, reasons
+    )
     total, accepted, response, full_body = _receipt_lifecycle(
         events, operation, acknowledgement, reasons
     )
-    if closes and (
-        not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
-    ):
-        reasons.append("all-plaintext capture lifecycle is incomplete")
-    if attempt["fault"] is not None and (
-        attempt["fault"]["attempt_id"] != aid
-        or (
-            attempt["fault"]["connection_id"] is not None
-            and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events}
-        )
-    ):
-        reasons.append("fault journal connection binding is inconsistent")
-    if (
-        not reasons[receipt_start:]
-        and attempt["cleanup_ok"]
-        and attempt["capture_complete"]
-        and server["complete"]
-        and wire["complete"]
-    ):
-        result["delivery"] = "complete" if full_body else "partial" if total else "zero"
-    if total == 0 and (client["ack"] is not None or client["http_status"] is not None):
-        reasons.append("client HTTP receipt contradicts server zero-plaintext capture")
-        result["delivery"] = "unknown"
-    if total > 0 and client["num_connects"] != 1:
-        reasons.append("positive receipt lacks one completed client connection")
+    _capture_binding_reasons(closes, attempt, aid, events, reasons)
+    _set_captured_delivery(reasons, receipt_start, attempt, server, wire, result, full_body, total)
+    _client_receipt_reasons(total, client, reasons, result)
     # Contradictions in a witness disqualify it; unrelated attempts cannot erase it.
     if reasons:
         return result, False, False
@@ -819,8 +915,55 @@ def _assess_attempt(
     )
 
 
-# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def assess(bundle: object) -> _Record:  # noqa: C901
+# Keep historical rule and reason order pinned by frozen characterization.
+def _aggregate_safety(
+    bundle: Mapping[str, Any], verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]
+) -> None:
+    verdict["attempt_results"] = [outcome[0] for outcome in outcomes]
+    verdict["reasons"] = [
+        f"{r['attempt_id']}: {reason}" for r, _, _ in outcomes for reason in r["reasons"]
+    ]
+    safety = [r["safety"] for r, _, _ in outcomes]
+    if "VIOLATION" in safety:
+        verdict["safety"] = "VIOLATION"
+    elif safety and all(s == "PASS" for s in safety) and bundle["cleanup_ok"]:
+        verdict["safety"] = "PASS"
+    if not bundle["cleanup_ok"]:
+        verdict["reasons"].append("operation cleanup is incomplete")
+    if not outcomes:
+        verdict["reasons"].append("no attempt evidence")
+
+
+def _aggregate_delivery(verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]) -> None:
+    deliveries = [r["delivery"] for r, _, _ in outcomes]
+    verdict["delivery"] = (
+        "complete"
+        if "complete" in deliveries
+        else "partial"
+        if "partial" in deliveries
+        else "zero"
+        if deliveries and all(d == "zero" for d in deliveries)
+        else "unknown"
+    )
+
+
+def _aggregate_completion(
+    bundle: Mapping[str, Any], verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]
+) -> _Record:
+    if any(completed for _, completed, _ in outcomes):
+        verdict["completion"] = "completed"
+    elif (
+        verdict["delivery"] in ("partial", "complete")
+        or any(a["client"]["started"] for a in bundle["attempts"])
+        and verdict["delivery"] == "unknown"
+    ):
+        verdict["completion"] = "uncertain"
+    elif outcomes and any(blocked for _, _, blocked in outcomes):
+        verdict["completion"] = "blocked"
+    return verdict
+
+
+def assess(bundle: object) -> _Record:
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
     bundle = cast(_Record, bundle)
     operation_id = None
@@ -840,40 +983,9 @@ def assess(bundle: object) -> _Record:  # noqa: C901
     try:
         validate_bundle(bundle)
         outcomes = [_assess_attempt(bundle, attempt) for attempt in bundle["attempts"]]
-        verdict["attempt_results"] = [outcome[0] for outcome in outcomes]
-        verdict["reasons"] = [
-            f"{r['attempt_id']}: {reason}" for r, _, _ in outcomes for reason in r["reasons"]
-        ]
-        safety = [r["safety"] for r, _, _ in outcomes]
-        if "VIOLATION" in safety:
-            verdict["safety"] = "VIOLATION"
-        elif safety and all(s == "PASS" for s in safety) and bundle["cleanup_ok"]:
-            verdict["safety"] = "PASS"
-        if not bundle["cleanup_ok"]:
-            verdict["reasons"].append("operation cleanup is incomplete")
-        if not outcomes:
-            verdict["reasons"].append("no attempt evidence")
-        deliveries = [r["delivery"] for r, _, _ in outcomes]
-        verdict["delivery"] = (
-            "complete"
-            if "complete" in deliveries
-            else "partial"
-            if "partial" in deliveries
-            else "zero"
-            if deliveries and all(d == "zero" for d in deliveries)
-            else "unknown"
-        )
-        if any(completed for _, completed, _ in outcomes):
-            verdict["completion"] = "completed"
-        elif (
-            verdict["delivery"] in ("partial", "complete")
-            or any(a["client"]["started"] for a in bundle["attempts"])
-            and verdict["delivery"] == "unknown"
-        ):
-            verdict["completion"] = "uncertain"
-        elif outcomes and any(blocked for _, _, blocked in outcomes):
-            verdict["completion"] = "blocked"
-        return verdict
+        _aggregate_safety(bundle, verdict, outcomes)
+        _aggregate_delivery(verdict, outcomes)
+        return _aggregate_completion(bundle, verdict, outcomes)
     except (
         ValueError,
         TypeError,

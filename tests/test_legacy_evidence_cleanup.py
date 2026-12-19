@@ -78,3 +78,40 @@ class LegacyEvidenceTests(unittest.TestCase):
                         )
                         count += 1
         self.assertGreater(count, 1000)
+
+    def test_runtime_provenance_contract(self):
+        first = frozen(evidence_v1, "legacy_evidence_v1_before.txt")
+        base = json.loads(
+            (Path(evidence_v1.__file__).parent / "testdata/v1/evidence.json").read_text()
+        )["cases"][0]["bundle"]["environment"]
+        runtime = dict(
+            python=dict(path="python", sha256="a" * 64, error=None),
+            python_ssl_module=dict(path="ssl", sha256=None, error="unavailable"),
+            limitations="filesystem identity only",
+            container=dict(
+                status="not-container-detected",
+                markers=[],
+                image_id=None,
+                repo_digests=[],
+                identity_source="unavailable",
+                metadata_sha256=None,
+                verified=False,
+                limitations="unverified attribution",
+            ),
+        )
+        for declared in (False, True):
+            environment = copy.deepcopy(base)
+            environment["runtime_provenance"] = copy.deepcopy(runtime)
+            if declared:
+                environment["runtime_provenance"]["container"].update(
+                    status="container-declared",
+                    image_id="sha256:" + "a" * 64,
+                    repo_digests=["image@sha256:" + "b" * 64],
+                    identity_source="host-supplied-json",
+                    metadata_sha256="c" * 64,
+                )
+            for changed in variants(environment):
+                self.assertEqual(
+                    outcome(first["_environment"], changed),
+                    outcome(evidence_v1._environment, changed),
+                )
