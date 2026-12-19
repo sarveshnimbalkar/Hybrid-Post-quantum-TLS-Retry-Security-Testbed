@@ -1,0 +1,97 @@
+def _controller_reasons(  # noqa: C901
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[list[str], bool]:
+    events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
+    reasons = []
+    kinds = [e["kind"] for e in events]
+    if not _ordered(bundle["controller_events"]):
+        reasons.append("controller sequence or monotonic order is inconsistent")
+    if kinds.count("attempt_planned") != 1 or not kinds or kinds[0] != "attempt_planned":
+        reasons.append("missing or unordered attempt plan")
+    else:
+        plan = events[0]["details"]
+        if plan != {
+            "endpoint_id": attempt["endpoint_id"],
+            "requested_groups": attempt["requested_groups"],
+        }:
+            reasons.append("controller plan disagrees with attempt")
+    if events:
+        for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
+            preceding = [
+                e for e in bundle["controller_events"] if e["attempt_id"] == previous["attempt_id"]
+            ]
+            terminals = [
+                e for e in preceding if e["kind"] in ("attempt_finished", "attempt_blocked")
+            ]
+            if (
+                len(terminals) != 1
+                or terminals[0]["seq"] >= events[0]["seq"]
+                or any(e["kind"] == "operation_stopped" for e in preceding)
+            ):
+                reasons.append("attempt starts before prior termination or after operation stop")
+                break
+    starts = [e for e in events if e["kind"] == "transfer_started"]
+    blocks = [e for e in events if e["kind"] == "attempt_blocked"]
+    finishes = [e for e in events if e["kind"] == "attempt_finished"]
+    if attempt["client"]["started"]:
+        if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
+            reasons.append("initial transfer must target the original primary")
+        # Keep nested evidence gates to preserve reviewable decision order.
+        if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
+            if (
+                attempt["ordinal"] != 2
+                or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
+            ):
+                reasons.append("recovery permits only the second authorized backup transfer")
+        if len(starts) != 1 or blocks or len(finishes) != 1:
+            reasons.append("started attempt lacks a unique start/finish lifecycle")
+        elif (
+            starts[0]["details"]["config_sha256"] != attempt["effective_config_sha256"]
+            or starts[0]["seq"] >= finishes[0]["seq"]
+        ):
+            reasons.append("controller start configuration/order mismatch")
+        for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
+            prior, completed, blocked = _assess_attempt(bundle, previous)
+            if prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked:
+                reasons.append(
+                    "resend lacks prior verified zero receipt or follows a terminal block"
+                )
+                break
+        if attempt["endpoint_id"] in bundle["operation"]["backup_ids"]:
+            requests = [e for e in events if e["kind"] == "approval_requested"]
+            decisions = [e for e in events if e["kind"] == "approval_decided"]
+            consumptions = [e for e in events if e["kind"] == "approval_consumed"]
+            valid = len(requests) == len(decisions) == len(consumptions) == len(starts) == 1
+            if valid:
+                request, decision, consumption = requests[0], decisions[0], consumptions[0]
+                nonce = request["details"]["nonce"]
+                valid = (
+                    request["details"]["endpoint_id"] == attempt["endpoint_id"]
+                    and decision["details"] == {"nonce": nonce, "decision": "approved"}
+                    and consumption["details"]["nonce"] == nonce
+                    and request["seq"] < decision["seq"] < consumption["seq"] < starts[0]["seq"]
+                    and request["monotonic_ns"]
+                    <= consumption["monotonic_ns"]
+                    < request["details"]["expires_monotonic_ns"]
+                    and starts[0]["monotonic_ns"] < request["details"]["expires_monotonic_ns"]
+                    and sum(
+                        e["kind"] == "approval_consumed" and e["details"]["nonce"] == nonce
+                        for e in bundle["controller_events"]
+                    )
+                    == 1
+                )
+            if not valid:
+                reasons.append("backup transfer lacks ordered, unexpired, one-use bound consent")
+    elif len(blocks) != 1 or starts or finishes:
+        reasons.append("unstarted attempt lacks an explicit pre-invocation block")
+    stops = [e for e in events if e["kind"] == "operation_stopped"]
+    if len(stops) > 1 or stops and (events[-1] is not stops[0]):
+        reasons.append("operation stop is duplicated or precedes more controller events")
+    terminal = finishes if attempt["client"]["started"] else blocks
+    if terminal and any(
+        e["seq"] > terminal[0]["seq"]
+        for e in events
+        if e["kind"] not in ("attempt_finished", "attempt_blocked", "operation_stopped")
+    ):
+        reasons.append("controller activity follows attempt termination")
+    return reasons, bool(blocks)

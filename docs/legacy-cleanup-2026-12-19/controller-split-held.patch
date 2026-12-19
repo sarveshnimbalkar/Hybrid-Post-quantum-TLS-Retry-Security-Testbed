@@ -1,0 +1,203 @@
+diff --git a/pqc_model/evidence_v1.py b/pqc_model/evidence_v1.py
+index c6e7671f..46031585 100644
+--- a/pqc_model/evidence_v1.py
++++ b/pqc_model/evidence_v1.py
+@@ -430,13 +430,45 @@ def _ordered(events: Sequence[Mapping[str, Any]]) -> bool:
+     )
+ 
+ 
++def _backup_consent_valid(
++    bundle: Mapping[str, Any],
++    attempt: Mapping[str, Any],
++    events: list[_Record],
++    starts: list[_Record],
++) -> bool:
++    requests = [e for e in events if e["kind"] == "approval_requested"]
++    decisions = [e for e in events if e["kind"] == "approval_decided"]
++    consumptions = [e for e in events if e["kind"] == "approval_consumed"]
++    valid = len(requests) == len(decisions) == len(consumptions) == len(starts) == 1
++    if valid:
++        request, decision, consumption = requests[0], decisions[0], consumptions[0]
++        nonce = request["details"]["nonce"]
++        valid = (
++            request["details"]["endpoint_id"] == attempt["endpoint_id"]
++            and decision["details"] == {"nonce": nonce, "decision": "approved"}
++            and consumption["details"]["nonce"] == nonce
++            and request["seq"] < decision["seq"] < consumption["seq"] < starts[0]["seq"]
++            and request["monotonic_ns"]
++            <= consumption["monotonic_ns"]
++            < request["details"]["expires_monotonic_ns"]
++            and starts[0]["monotonic_ns"] < request["details"]["expires_monotonic_ns"]
++            and sum(
++                e["kind"] == "approval_consumed" and e["details"]["nonce"] == nonce
++                for e in bundle["controller_events"]
++            )
++            == 1
++        )
++    return valid
++
++
+ # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+-def _controller_reasons(  # noqa: C901
+-    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+-) -> tuple[list[str], bool]:
+-    events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
+-    reasons = []
+-    kinds = [e["kind"] for e in events]
++def _controller_plan_reasons(
++    bundle: Mapping[str, Any],
++    attempt: Mapping[str, Any],
++    events: list[_Record],
++    kinds: list[str],
++    reasons: list[str],
++) -> None:
+     if not _ordered(bundle["controller_events"]):
+         reasons.append("controller sequence or monotonic order is inconsistent")
+     if kinds.count("attempt_planned") != 1 or not kinds or kinds[0] != "attempt_planned":
+@@ -448,6 +480,11 @@ def _controller_reasons(  # noqa: C901
+             "requested_groups": attempt["requested_groups"],
+         }:
+             reasons.append("controller plan disagrees with attempt")
++
++
++def _prior_termination_reasons(
++    bundle: Mapping[str, Any], attempt: Mapping[str, Any], events: list[_Record], reasons: list[str]
++) -> None:
+     if events:
+         for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
+             preceding = [
+@@ -463,60 +500,51 @@ def _controller_reasons(  # noqa: C901
+             ):
+                 reasons.append("attempt starts before prior termination or after operation stop")
+                 break
+-    starts = [e for e in events if e["kind"] == "transfer_started"]
+-    blocks = [e for e in events if e["kind"] == "attempt_blocked"]
+-    finishes = [e for e in events if e["kind"] == "attempt_finished"]
+-    if attempt["client"]["started"]:
+-        if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
+-            reasons.append("initial transfer must target the original primary")
+-        # Keep nested evidence gates to preserve reviewable decision order.
+-        if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
+-            if (
+-                attempt["ordinal"] != 2
+-                or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
+-            ):
+-                reasons.append("recovery permits only the second authorized backup transfer")
+-        if len(starts) != 1 or blocks or len(finishes) != 1:
+-            reasons.append("started attempt lacks a unique start/finish lifecycle")
+-        elif (
+-            starts[0]["details"]["config_sha256"] != attempt["effective_config_sha256"]
+-            or starts[0]["seq"] >= finishes[0]["seq"]
++
++
++def _started_lifecycle_reasons(
++    bundle: Mapping[str, Any],
++    attempt: Mapping[str, Any],
++    starts: list[_Record],
++    blocks: list[_Record],
++    finishes: list[_Record],
++    reasons: list[str],
++) -> None:
++    if attempt["ordinal"] == 1 and attempt["endpoint_id"] != bundle["operation"]["primary_id"]:
++        reasons.append("initial transfer must target the original primary")
++    # Keep nested evidence gates to preserve reviewable decision order.
++    if bundle["policy"]["mode"] == "recovery" and attempt["ordinal"] > 1:  # noqa: SIM102
++        if (
++            attempt["ordinal"] != 2
++            or attempt["endpoint_id"] not in bundle["operation"]["backup_ids"]
+         ):
+-            reasons.append("controller start configuration/order mismatch")
+-        for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
+-            prior, completed, blocked = _assess_attempt(bundle, previous)
+-            if prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked:
+-                reasons.append(
+-                    "resend lacks prior verified zero receipt or follows a terminal block"
+-                )
+-                break
+-        if attempt["endpoint_id"] in bundle["operation"]["backup_ids"]:
+-            requests = [e for e in events if e["kind"] == "approval_requested"]
+-            decisions = [e for e in events if e["kind"] == "approval_decided"]
+-            consumptions = [e for e in events if e["kind"] == "approval_consumed"]
+-            valid = len(requests) == len(decisions) == len(consumptions) == len(starts) == 1
+-            if valid:
+-                request, decision, consumption = requests[0], decisions[0], consumptions[0]
+-                nonce = request["details"]["nonce"]
+-                valid = (
+-                    request["details"]["endpoint_id"] == attempt["endpoint_id"]
+-                    and decision["details"] == {"nonce": nonce, "decision": "approved"}
+-                    and consumption["details"]["nonce"] == nonce
+-                    and request["seq"] < decision["seq"] < consumption["seq"] < starts[0]["seq"]
+-                    and request["monotonic_ns"]
+-                    <= consumption["monotonic_ns"]
+-                    < request["details"]["expires_monotonic_ns"]
+-                    and starts[0]["monotonic_ns"] < request["details"]["expires_monotonic_ns"]
+-                    and sum(
+-                        e["kind"] == "approval_consumed" and e["details"]["nonce"] == nonce
+-                        for e in bundle["controller_events"]
+-                    )
+-                    == 1
+-                )
+-            if not valid:
+-                reasons.append("backup transfer lacks ordered, unexpired, one-use bound consent")
+-    elif len(blocks) != 1 or starts or finishes:
+-        reasons.append("unstarted attempt lacks an explicit pre-invocation block")
++            reasons.append("recovery permits only the second authorized backup transfer")
++    if len(starts) != 1 or blocks or len(finishes) != 1:
++        reasons.append("started attempt lacks a unique start/finish lifecycle")
++    elif (
++        starts[0]["details"]["config_sha256"] != attempt["effective_config_sha256"]
++        or starts[0]["seq"] >= finishes[0]["seq"]
++    ):
++        reasons.append("controller start configuration/order mismatch")
++
++
++def _prior_receipt_reasons(
++    bundle: Mapping[str, Any], attempt: Mapping[str, Any], reasons: list[str]
++) -> None:
++    for previous in bundle["attempts"][: attempt["ordinal"] - 1]:
++        prior, completed, blocked = _assess_attempt(bundle, previous)
++        if prior["safety"] != "PASS" or prior["delivery"] != "zero" or completed or blocked:
++            reasons.append("resend lacks prior verified zero receipt or follows a terminal block")
++            break
++
++
++def _terminal_controller_reasons(
++    attempt: Mapping[str, Any],
++    events: list[_Record],
++    finishes: list[_Record],
++    blocks: list[_Record],
++    reasons: list[str],
++) -> None:
+     stops = [e for e in events if e["kind"] == "operation_stopped"]
+     if len(stops) > 1 or stops and (events[-1] is not stops[0]):
+         reasons.append("operation stop is duplicated or precedes more controller events")
+@@ -527,6 +555,29 @@ def _controller_reasons(  # noqa: C901
+         if e["kind"] not in ("attempt_finished", "attempt_blocked", "operation_stopped")
+     ):
+         reasons.append("controller activity follows attempt termination")
++
++
++def _controller_reasons(
++    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
++) -> tuple[list[str], bool]:
++    events = [e for e in bundle["controller_events"] if e["attempt_id"] == attempt["attempt_id"]]
++    reasons = []
++    kinds = [e["kind"] for e in events]
++    _controller_plan_reasons(bundle, attempt, events, kinds, reasons)
++    _prior_termination_reasons(bundle, attempt, events, reasons)
++    starts = [e for e in events if e["kind"] == "transfer_started"]
++    blocks = [e for e in events if e["kind"] == "attempt_blocked"]
++    finishes = [e for e in events if e["kind"] == "attempt_finished"]
++    if attempt["client"]["started"]:
++        _started_lifecycle_reasons(bundle, attempt, starts, blocks, finishes, reasons)
++        _prior_receipt_reasons(bundle, attempt, reasons)
++        if attempt["endpoint_id"] in bundle["operation"]["backup_ids"]:
++            valid = _backup_consent_valid(bundle, attempt, events, starts)
++            if not valid:
++                reasons.append("backup transfer lacks ordered, unexpired, one-use bound consent")
++    elif len(blocks) != 1 or starts or finishes:
++        reasons.append("unstarted attempt lacks an explicit pre-invocation block")
++    _terminal_controller_reasons(attempt, events, finishes, blocks, reasons)
+     return reasons, bool(blocks)
+ 
+ 
