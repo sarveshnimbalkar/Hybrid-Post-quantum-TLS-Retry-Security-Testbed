@@ -133,7 +133,7 @@ def render_report(results: list[_Record] | _Record, output: Path | str) -> dict[
     return {"json": str(json_path), "html": str(html_path)}
 
 
-# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+# Keep historical rule and reason order pinned by frozen characterization.
 def _connection_block_evidence(
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
 ) -> tuple[list[str], bool]:
@@ -210,6 +210,22 @@ def _closed_receipt_valid(phase: str, details: Mapping[str, Any], total: int) ->
     return valid
 
 
+def _request_bound(
+    phase: str, full_body: bool, details: Mapping[str, Any], acknowledgement: Mapping[str, Any]
+) -> bool:
+    return phase == "body" and full_body and details == acknowledgement
+
+
+def _response_bound(
+    phase: str, accepted: bool, details: Mapping[str, Any], acknowledgement: Mapping[str, Any]
+) -> bool:
+    return (
+        phase == "request"
+        and accepted
+        and {k: details[k] for k in acknowledgement} == acknowledgement
+    )
+
+
 def _receipt_lifecycle(
     events: list[_Record],
     operation: Mapping[str, Any],
@@ -240,15 +256,11 @@ def _receipt_lifecycle(
             }
             phase = "body"
         elif kind == "request_accepted":
-            valid = phase == "body" and full_body and details == acknowledgement
+            valid = _request_bound(phase, full_body, details, acknowledgement)
             accepted = valid
             phase = "request"
         elif kind == "response_written":
-            valid = (
-                phase == "request"
-                and accepted
-                and {k: details[k] for k in acknowledgement} == acknowledgement
-            )
+            valid = _response_bound(phase, accepted, details, acknowledgement)
             response = valid
             phase = "response"
         else:
@@ -330,6 +342,115 @@ def _assess_positive_attempt(
     return result, completed, False
 
 
+def _client_capture_reasons(
+    client: Mapping[str, Any],
+    acknowledgement: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+    server: Mapping[str, Any],
+    wire: Mapping[str, Any],
+    reasons: list[str],
+) -> None:
+    if client["ack"] is not None and client["ack"] != acknowledgement:
+        reasons.append("client acknowledgement contradicts operation identity or payload")
+    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
+        reasons.append("client verification trace and metadata disagree")
+    if (
+        not attempt["cleanup_ok"]
+        or not attempt["capture_complete"]
+        or not server["complete"]
+        or not wire["complete"]
+    ):
+        reasons.append("attempt capture or cleanup is incomplete")
+
+
+def _single_connection_linked(
+    events: list[_Record], accepts: list[_Record], obs: Mapping[str, Any], client: Mapping[str, Any]
+) -> bool:
+    return (
+        all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
+        and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
+        and obs["relay_closed"]
+        and not obs["errors"]
+        and client["num_connects"] in (0, 1)
+    )
+
+
+def _connection_linkage_reasons(
+    events: list[_Record],
+    aid: str,
+    wire: Mapping[str, Any],
+    client: Mapping[str, Any],
+    reasons: list[str],
+) -> tuple[list[_Record], list[_Record], list[_Record]]:
+    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
+        reasons.append("missing or inconsistent server event sequence")
+    accepts = [e for e in events if e["kind"] == "tcp_accept"]
+    closes = [e for e in events if e["kind"] == "connection_closed"]
+    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
+    observations = wire["observations"]
+    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
+    if linked:
+        obs = observations[0]
+        # Curl can count zero completed setups after a failed TLS handshake,
+        # despite the independently linked accepted TCP socket. Positive
+        # plaintext receipt still requires exactly one completed setup below.
+        linked = _single_connection_linked(events, accepts, obs, client)
+    if not linked:
+        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    return closes, handshakes, observations
+
+
+def _capture_binding_reasons(
+    closes: list[_Record],
+    attempt: Mapping[str, Any],
+    aid: str,
+    events: list[_Record],
+    reasons: list[str],
+) -> None:
+    if closes and (
+        not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
+    ):
+        reasons.append("all-plaintext capture lifecycle is incomplete")
+    if attempt["fault"] is not None and (
+        attempt["fault"]["attempt_id"] != aid
+        or (
+            attempt["fault"]["connection_id"] is not None
+            and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events}
+        )
+    ):
+        reasons.append("fault journal connection binding is inconsistent")
+
+
+def _set_captured_delivery(
+    reasons: list[str],
+    receipt_start: int,
+    attempt: Mapping[str, Any],
+    server: Mapping[str, Any],
+    wire: Mapping[str, Any],
+    result: _Record,
+    full_body: bool,
+    total: int,
+) -> None:
+    if (
+        not reasons[receipt_start:]
+        and attempt["cleanup_ok"]
+        and attempt["capture_complete"]
+        and server["complete"]
+        and wire["complete"]
+    ):
+        result["delivery"] = "complete" if full_body else "partial" if total else "zero"
+
+
+def _client_receipt_reasons(
+    total: int, client: Mapping[str, Any], reasons: list[str], result: _Record
+) -> None:
+    if total == 0 and (client["ack"] is not None or client["http_status"] is not None):
+        reasons.append("client HTTP receipt contradicts server zero-plaintext capture")
+        result["delivery"] = "unknown"
+    if total > 0 and client["num_connects"] != 1:
+        reasons.append("positive receipt lacks one completed client connection")
+
+
 def _assess_attempt(
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
 ) -> tuple[_Record, bool, bool]:
@@ -351,68 +472,18 @@ def _assess_attempt(
     }
     if not client["started"]:
         return _assess_blocked_attempt(result, reasons, blocked, client, server, wire, attempt)
-    if client["ack"] is not None and client["ack"] != acknowledgement:
-        reasons.append("client acknowledgement contradicts operation identity or payload")
-    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
-        reasons.append("client verification trace and metadata disagree")
-    if (
-        not attempt["cleanup_ok"]
-        or not attempt["capture_complete"]
-        or not server["complete"]
-        or not wire["complete"]
-    ):
-        reasons.append("attempt capture or cleanup is incomplete")
+    _client_capture_reasons(client, acknowledgement, attempt, server, wire, reasons)
     receipt_start = len(reasons)
     events = server["events"]
-    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
-        reasons.append("missing or inconsistent server event sequence")
-    accepts = [e for e in events if e["kind"] == "tcp_accept"]
-    closes = [e for e in events if e["kind"] == "connection_closed"]
-    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
-    observations = wire["observations"]
-    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
-    if linked:
-        obs = observations[0]
-        # Curl can count zero completed setups after a failed TLS handshake,
-        # despite the independently linked accepted TCP socket. Positive
-        # plaintext receipt still requires exactly one completed setup below.
-        linked = (
-            all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
-            and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
-            and obs["relay_closed"]
-            and not obs["errors"]
-            and client["num_connects"] in (0, 1)
-        )
-    if not linked:
-        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    closes, handshakes, observations = _connection_linkage_reasons(
+        events, aid, wire, client, reasons
+    )
     total, accepted, response, full_body = _receipt_lifecycle(
         events, operation, acknowledgement, reasons
     )
-    if closes and (
-        not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
-    ):
-        reasons.append("all-plaintext capture lifecycle is incomplete")
-    if attempt["fault"] is not None and (
-        attempt["fault"]["attempt_id"] != aid
-        or (
-            attempt["fault"]["connection_id"] is not None
-            and attempt["fault"]["connection_id"] not in {e["connection_id"] for e in events}
-        )
-    ):
-        reasons.append("fault journal connection binding is inconsistent")
-    if (
-        not reasons[receipt_start:]
-        and attempt["cleanup_ok"]
-        and attempt["capture_complete"]
-        and server["complete"]
-        and wire["complete"]
-    ):
-        result["delivery"] = "complete" if full_body else "partial" if total else "zero"
-    if total == 0 and (client["ack"] is not None or client["http_status"] is not None):
-        reasons.append("client HTTP receipt contradicts server zero-plaintext capture")
-        result["delivery"] = "unknown"
-    if total > 0 and client["num_connects"] != 1:
-        reasons.append("positive receipt lacks one completed client connection")
+    _capture_binding_reasons(closes, attempt, aid, events, reasons)
+    _set_captured_delivery(reasons, receipt_start, attempt, server, wire, result, full_body, total)
+    _client_receipt_reasons(total, client, reasons, result)
     # Contradictions in a witness disqualify it; unrelated attempts cannot erase it.
     if reasons:
         return result, False, False
@@ -435,7 +506,7 @@ def _assess_attempt(
     )
 
 
-# Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
+# Keep historical rule and reason order pinned by frozen characterization.
 def _aggregate_safety(
     bundle: Mapping[str, Any], verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]
 ) -> None:
