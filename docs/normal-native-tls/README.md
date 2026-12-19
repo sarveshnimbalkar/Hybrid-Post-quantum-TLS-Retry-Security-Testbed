@@ -44,7 +44,8 @@ before a complete JSON pair exists. Reports contain no fixture private keys.
 | Verification | Result |
 | --- | --- |
 | Native laptop macOS ARM64 | 6/6 exchanges passed, final source hashes matched |
-| Windows/macOS GitHub runners | Pending manual workflow |
+| Windows AMD64 GitHub runner | 6/6 normal TLS exchanges and 8 helper unit tests passed |
+| macOS ARM64 GitHub runner | 6/6 normal TLS exchanges and 8 helper unit tests passed |
 | New Python Ruff / format | Passed |
 | New Python strict mypy | Passed with --explicit-package-bases |
 | Workflow YAML | Parsed; manual-only Windows/macOS matrix verified |
@@ -56,3 +57,10 @@ ordinary-check helper unit tests. It never invokes the model suites. A successfu
 run verifies the recorded runtimes; it does not certify the entire native model,
 its retry/security studies, every JDK or every OS version. No negotiated-group
 security claim or performance measurement is made. Research paper remains held.
+
+[Workflow run 50522339495](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50522339495)
+passed on source commit `452e0f930a62df0e65c4df9b2762bfe7711f0ce9`. The downloaded reports
+under ci-50522339495/ were checked for six passing TLS 1.3 exchanges per platform,
+matching peer cipher records and source hashes identical to this checkout. Both
+runner jobs also passed all eight unchanged ordinary helper unit tests. Reports
+retain their original platform line endings. No new model run was performed.
