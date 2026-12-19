@@ -10,7 +10,8 @@ The research paper remains on hold.
 | Linux unit contracts | 8 passed |
 | Linux Java/Python exchanges | 6/6 passed, both directions |
 | Native macOS Java/Python exchanges | 6/6 passed natively on this laptop |
-| Native Windows execution | Not run; a Windows machine or manual CI run is required |
+| Windows GitHub runner | 6/6 exchanges and 8 unit tests passed on AMD64 |
+| macOS GitHub runner | 6/6 exchanges and 8 unit tests passed on ARM64 |
 | Missing-runtime control | Exit 2, failed result, zero exchanges; no skip/PASS |
 | Ruff / formatting / strict mypy | Passed for the standalone Python utility |
 | Manual workflow syntax | YAML parsed; manual trigger and Windows/macOS matrix verified |
@@ -34,10 +35,10 @@ kept alongside this record. JDK/compiler versions are recorded in inventory,
 rather than inferred from executable names.
 
 [Usage and Windows/macOS commands](../../tools/platform_checks/README.md).
-The manual-only workflow is prepared locally; it has not been pushed or run.
+The manual-only workflow was merged into main, pushed, and run successfully.
 It records the runner's selected JDK and uses an isolated Python version without
-installing model dependencies. A Windows PASS remains pending until its six
-checks actually run successfully.
+installing model dependencies. The downloaded Windows and macOS reports each contain six successful
+checks and source hashes matching the committed checker.
 
 No historical Windows project folder, registry file, private key or original
 installation is needed for these ordinary checks. The lost device prevents
@@ -50,3 +51,17 @@ The JDK lives outside the repository and is not included in the portable ZIP.
 macos-inventory.json records the native runtime and successful compilation;
 macos-result.json contains all six successful exchanges. No global Java setting
 was changed.
+
+## GitHub runner acceptance
+
+[Workflow run 50521177699](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50521177699)
+passed on merged commit `34ffc10d5e30b5e3efc0c092c57cab2fa1cb91d5`.
+Windows AMD64 used Python 3.14.11 and OpenJDK 17.0.21.1; macOS ARM64 used
+Python 3.14.11 and OpenJDK 21.0.13.1. Each platform passed eight unit tests and
+six bidirectional ordinary TCP exchanges. Downloaded inventory/results and job
+status are preserved in `ci-50521177699/`. Both reports match the checker/helper
+hashes in the repository. This verifies the recorded runner configurations;
+it does not reconstruct the lost historical Windows installation.
+
+Only documentation and these downloaded reports were added after this run;
+the checker, helper, tests and workflow remain identical to the tested commit.

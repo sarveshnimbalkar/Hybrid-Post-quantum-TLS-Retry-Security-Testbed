@@ -61,8 +61,9 @@ Unit contracts from the repository root:
 python -m unittest tools.platform_checks.test_check
 ```
 
-Native Windows execution still needs confirmation on a Windows machine. An
-ordinary Windows interoperability run does not require the lost original
+Native Windows AMD64 and macOS ARM64 execution passed in the manual workflow;
+see the acceptance record for versions and downloaded reports. An ordinary
+Windows interoperability run does not require the lost original
 Windows installation, historical registry, private keys, or old study outputs.
 See the linked acceptance record for what was actually executed on this laptop.
 
