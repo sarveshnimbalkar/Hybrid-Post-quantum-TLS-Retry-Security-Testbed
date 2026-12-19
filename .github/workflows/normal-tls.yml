@@ -1,0 +1,29 @@
+name: Normal TLS interoperability
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  normal-tls:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - name: Standalone portability unit tests
+        run: python -m unittest tools.platform_checks.test_check
+      - name: Normal authenticated TLS 1.3 exchanges
+        run: python tools/platform_checks/normal_tls.py --output platform-results
+      - name: Preserve runtime reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: normal-tls-${{ matrix.os }}
+          path: platform-results/
+          if-no-files-found: warn
