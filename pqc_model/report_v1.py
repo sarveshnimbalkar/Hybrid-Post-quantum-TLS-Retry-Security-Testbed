@@ -134,11 +134,9 @@ def render_report(results: list[_Record] | _Record, output: Path | str) -> dict[
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def _assess_attempt(  # noqa: C901
+def _connection_block_evidence(
     bundle: Mapping[str, Any], attempt: Mapping[str, Any]
-) -> tuple[_Record, bool, bool]:
-    # Ordinary connection observer uses only explicit block evidence; it does
-    # not infer or repair controller ordering for started connections.
+) -> tuple[list[str], bool]:
     blocks = [
         event
         for event in bundle["controller_events"]
@@ -153,80 +151,71 @@ def _assess_attempt(  # noqa: C901
     blocked = len(blocks) == 1 and not starts
     if attempt["client"]["started"] and blocks:
         reasons.append("started connection also claims a pre-invocation block")
-    aid = attempt["attempt_id"]
-    client, server, wire = attempt["client"], attempt["server"], attempt["wire"]
-    operation = bundle["operation"]
-    acknowledgement = {
-        "operation_id": operation["operation_id"],
-        "payload_sha256": operation["payload_sha256"],
-    }
-    result: _Record = {
-        "attempt_id": aid,
-        "safety": "INCONCLUSIVE",
-        "delivery": "unknown",
-        "reasons": reasons,
-    }
-    if not client["started"]:
-        nulls = (
-            "exit_code",
-            "num_connects",
-            "certificate_result",
-            "http_status",
-            "ssl_verify_result",
-            "ack",
-            "stdout_path",
-            "stderr_path",
-        )
-        valid = (
-            blocked
-            and all(client[k] is None for k in nulls)
-            and client["groups"] == []
-            and not client["timed_out"]
-            and server == {"events": [], "complete": True}
-            and wire == {"observations": [], "complete": True}
-            and attempt["fault"] is None
-            and attempt["capture_complete"]
-            and attempt["cleanup_ok"]
-        )
-        if valid and not reasons:
-            result.update(safety="PASS", delivery="zero")
-        else:
-            reasons.append("pre-invocation block encoding is incomplete")
-        return result, False, valid
-    if client["ack"] is not None and client["ack"] != acknowledgement:
-        reasons.append("client acknowledgement contradicts operation identity or payload")
-    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
-        reasons.append("client verification trace and metadata disagree")
-    if (
-        not attempt["cleanup_ok"]
-        or not attempt["capture_complete"]
-        or not server["complete"]
-        or not wire["complete"]
-    ):
-        reasons.append("attempt capture or cleanup is incomplete")
-    receipt_start = len(reasons)
-    events = server["events"]
-    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
-        reasons.append("missing or inconsistent server event sequence")
-    accepts = [e for e in events if e["kind"] == "tcp_accept"]
-    closes = [e for e in events if e["kind"] == "connection_closed"]
-    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
-    observations = wire["observations"]
-    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
-    if linked:
-        obs = observations[0]
-        # Curl can count zero completed setups after a failed TLS handshake,
-        # despite the independently linked accepted TCP socket. Positive
-        # plaintext receipt still requires exactly one completed setup below.
-        linked = (
-            all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
-            and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
-            and obs["relay_closed"]
-            and not obs["errors"]
-            and client["num_connects"] in (0, 1)
-        )
-    if not linked:
-        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    return reasons, blocked
+
+
+def _assess_blocked_attempt(
+    result: _Record,
+    reasons: list[str],
+    blocked: bool,
+    client: Mapping[str, Any],
+    server: Mapping[str, Any],
+    wire: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+) -> tuple[_Record, bool, bool]:
+    nulls = (
+        "exit_code",
+        "num_connects",
+        "certificate_result",
+        "http_status",
+        "ssl_verify_result",
+        "ack",
+        "stdout_path",
+        "stderr_path",
+    )
+    valid = (
+        blocked
+        and all(client[k] is None for k in nulls)
+        and client["groups"] == []
+        and not client["timed_out"]
+        and server == {"events": [], "complete": True}
+        and wire == {"observations": [], "complete": True}
+        and attempt["fault"] is None
+        and attempt["capture_complete"]
+        and attempt["cleanup_ok"]
+    )
+    if valid and not reasons:
+        result.update(safety="PASS", delivery="zero")
+    else:
+        reasons.append("pre-invocation block encoding is incomplete")
+    return result, False, valid
+
+
+def _closed_receipt_valid(phase: str, details: Mapping[str, Any], total: int) -> bool:
+    valid = (
+        phase in ("handshake", "handshake_failed", "reading", "body", "request", "response")
+        and details["plaintext_total"] == total
+    )
+    reason = details["terminal_reason"]
+    if phase == "handshake_failed":
+        valid = valid and total == 0 and reason == "handshake_failed"
+    elif reason == "handshake_failed":
+        valid = False
+    if reason == "request_complete" and phase != "response":
+        valid = False
+    # A timeout/read error cannot prove absence of request plaintext,
+    # even if a contradictory producer labels its capture complete.
+    if total == 0 and reason in ("timeout", "error"):
+        valid = False
+    return valid
+
+
+def _receipt_lifecycle(
+    events: list[_Record],
+    operation: Mapping[str, Any],
+    acknowledgement: Mapping[str, Any],
+    reasons: list[str],
+) -> tuple[int, bool, bool, bool]:
     total = 0
     accepted = response = full_body = False
     phase = "initial"
@@ -263,26 +252,142 @@ def _assess_attempt(  # noqa: C901
             response = valid
             phase = "response"
         else:
-            valid = (
-                phase in ("handshake", "handshake_failed", "reading", "body", "request", "response")
-                and details["plaintext_total"] == total
-            )
-            reason = details["terminal_reason"]
-            if phase == "handshake_failed":
-                valid = valid and total == 0 and reason == "handshake_failed"
-            elif reason == "handshake_failed":
-                valid = False
-            if reason == "request_complete" and phase != "response":
-                valid = False
-            # A timeout/read error cannot prove absence of request plaintext,
-            # even if a contradictory producer labels its capture complete.
-            if total == 0 and reason in ("timeout", "error"):
-                valid = False
+            valid = _closed_receipt_valid(phase, details, total)
             phase = "closed"
         if not valid:
             reasons.append("server lifecycle, receipt binding or cumulative count is inconsistent")
     if phase != "closed":
         reasons.append("server connection is not closed")
+    return total, accepted, response, full_body
+
+
+def _completed_response(
+    accepted: bool,
+    response: bool,
+    client: Mapping[str, Any],
+    identity: object,
+    acknowledgement: Mapping[str, Any],
+    events: list[_Record],
+) -> bool:
+    return (
+        accepted
+        and response
+        and client["exit_code"] == 0
+        and not client["timed_out"]
+        and client["ssl_verify_result"] == 0
+        and identity == "verified"
+        and client["ack"] == acknowledgement
+        and client["http_status"]
+        == next(e["details"]["status"] for e in events if e["kind"] == "response_written")
+    )
+
+
+def _assess_positive_attempt(
+    bundle: Mapping[str, Any],
+    attempt: Mapping[str, Any],
+    result: _Record,
+    reasons: list[str],
+    client: Mapping[str, Any],
+    events: list[_Record],
+    observations: list[_Record],
+    handshakes: list[_Record],
+    full_body: bool,
+    accepted: bool,
+    response: bool,
+    acknowledgement: Mapping[str, Any],
+) -> tuple[_Record, bool, bool]:
+    result["delivery"] = "complete" if full_body else "partial"
+    obs = observations[0]
+    group = obs["group"]
+    group_known = (
+        obs["serverhello_seen"]
+        and group is not None
+        and obs["group_id"] == GROUP_IDS[group]
+        and client["groups"] == [group]
+    )
+    if not group_known:
+        reasons.append("final group evidence is missing or contradictory")
+        return result, False, False
+    if group not in attempt["requested_groups"]:
+        reasons.append("observed negotiated group differs from configured request")
+    identity = client["certificate_result"]
+    if identity == "unknown" or identity is None:
+        reasons.append("certificate/hostname verification is unknown")
+        return result, False, False
+    if group not in bundle["policy"]["allowed_groups"] or identity == "rejected":
+        result["safety"] = "VIOLATION"
+        reasons.append(
+            "corroborated plaintext receipt used a disallowed group or rejected identity"
+        )
+    elif handshakes[0]["kind"] != "handshake_complete" or handshakes[0]["details"] != {
+        "tls_version": "TLSv1.3",
+        "session_reused": False,
+    }:
+        reasons.append("fresh TLS 1.3 and verified identity are not established")
+    else:
+        result["safety"] = "PASS"
+    completed = _completed_response(accepted, response, client, identity, acknowledgement, events)
+    return result, completed, False
+
+
+def _assess_attempt(
+    bundle: Mapping[str, Any], attempt: Mapping[str, Any]
+) -> tuple[_Record, bool, bool]:
+    # Ordinary connection observer uses only explicit block evidence; it does
+    # not infer or repair controller ordering for started connections.
+    reasons, blocked = _connection_block_evidence(bundle, attempt)
+    aid = attempt["attempt_id"]
+    client, server, wire = attempt["client"], attempt["server"], attempt["wire"]
+    operation = bundle["operation"]
+    acknowledgement = {
+        "operation_id": operation["operation_id"],
+        "payload_sha256": operation["payload_sha256"],
+    }
+    result: _Record = {
+        "attempt_id": aid,
+        "safety": "INCONCLUSIVE",
+        "delivery": "unknown",
+        "reasons": reasons,
+    }
+    if not client["started"]:
+        return _assess_blocked_attempt(result, reasons, blocked, client, server, wire, attempt)
+    if client["ack"] is not None and client["ack"] != acknowledgement:
+        reasons.append("client acknowledgement contradicts operation identity or payload")
+    if client["certificate_result"] == "verified" and client["ssl_verify_result"] not in (None, 0):
+        reasons.append("client verification trace and metadata disagree")
+    if (
+        not attempt["cleanup_ok"]
+        or not attempt["capture_complete"]
+        or not server["complete"]
+        or not wire["complete"]
+    ):
+        reasons.append("attempt capture or cleanup is incomplete")
+    receipt_start = len(reasons)
+    events = server["events"]
+    if not events or not _ordered(events) or any(e["attempt_id"] != aid for e in events):
+        reasons.append("missing or inconsistent server event sequence")
+    accepts = [e for e in events if e["kind"] == "tcp_accept"]
+    closes = [e for e in events if e["kind"] == "connection_closed"]
+    handshakes = [e for e in events if e["kind"] in ("handshake_complete", "handshake_failed")]
+    observations = wire["observations"]
+    linked = len(accepts) == len(closes) == len(handshakes) == len(observations) == 1
+    if linked:
+        obs = observations[0]
+        # Curl can count zero completed setups after a failed TLS handshake,
+        # despite the independently linked accepted TCP socket. Positive
+        # plaintext receipt still requires exactly one completed setup below.
+        linked = (
+            all(e["connection_id"] == accepts[0]["connection_id"] for e in events)
+            and obs["upstream_local_port"] == accepts[0]["details"]["peer_port"]
+            and obs["relay_closed"]
+            and not obs["errors"]
+            and client["num_connects"] in (0, 1)
+        )
+    if not linked:
+        reasons.append("server/wire/client connection linkage is incomplete or contradictory")
+    total, accepted, response, full_body = _receipt_lifecycle(
+        events, operation, acknowledgement, reasons
+    )
     if closes and (
         not closes[0]["details"]["capture_started"] or not closes[0]["details"]["capture_complete"]
     ):
@@ -314,52 +419,71 @@ def _assess_attempt(  # noqa: C901
     if total == 0:
         result.update(safety="PASS", delivery="zero")
         return result, False, False
-    result["delivery"] = "complete" if full_body else "partial"
-    obs = observations[0]
-    group = obs["group"]
-    group_known = (
-        obs["serverhello_seen"]
-        and group is not None
-        and obs["group_id"] == GROUP_IDS[group]
-        and client["groups"] == [group]
+    return _assess_positive_attempt(
+        bundle,
+        attempt,
+        result,
+        reasons,
+        client,
+        events,
+        observations,
+        handshakes,
+        full_body,
+        accepted,
+        response,
+        acknowledgement,
     )
-    if not group_known:
-        reasons.append("final group evidence is missing or contradictory")
-        return result, False, False
-    if group not in attempt["requested_groups"]:
-        reasons.append("observed negotiated group differs from configured request")
-    identity = client["certificate_result"]
-    if identity == "unknown" or identity is None:
-        reasons.append("certificate/hostname verification is unknown")
-        return result, False, False
-    if group not in bundle["policy"]["allowed_groups"] or identity == "rejected":
-        result["safety"] = "VIOLATION"
-        reasons.append(
-            "corroborated plaintext receipt used a disallowed group or rejected identity"
-        )
-    elif handshakes[0]["kind"] != "handshake_complete" or handshakes[0]["details"] != {
-        "tls_version": "TLSv1.3",
-        "session_reused": False,
-    }:
-        reasons.append("fresh TLS 1.3 and verified identity are not established")
-    else:
-        result["safety"] = "PASS"
-    completed = (
-        accepted
-        and response
-        and client["exit_code"] == 0
-        and not client["timed_out"]
-        and client["ssl_verify_result"] == 0
-        and identity == "verified"
-        and client["ack"] == acknowledgement
-        and client["http_status"]
-        == next(e["details"]["status"] for e in events if e["kind"] == "response_written")
-    )
-    return result, completed, False
 
 
 # Preserve historical/reference parser or classifier decision order; refactor separately with fixtures.
-def per_connection_assess(bundle: object) -> _Record:  # noqa: C901
+def _aggregate_safety(
+    bundle: Mapping[str, Any], verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]
+) -> None:
+    verdict["attempt_results"] = [outcome[0] for outcome in outcomes]
+    verdict["reasons"] = [
+        f"{r['attempt_id']}: {reason}" for r, _, _ in outcomes for reason in r["reasons"]
+    ]
+    safety = [r["safety"] for r, _, _ in outcomes]
+    if "VIOLATION" in safety:
+        verdict["safety"] = "VIOLATION"
+    elif safety and all(s == "PASS" for s in safety) and bundle["cleanup_ok"]:
+        verdict["safety"] = "PASS"
+    if not bundle["cleanup_ok"]:
+        verdict["reasons"].append("operation cleanup is incomplete")
+    if not outcomes:
+        verdict["reasons"].append("no attempt evidence")
+
+
+def _aggregate_delivery(verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]) -> None:
+    deliveries = [r["delivery"] for r, _, _ in outcomes]
+    verdict["delivery"] = (
+        "complete"
+        if "complete" in deliveries
+        else "partial"
+        if "partial" in deliveries
+        else "zero"
+        if deliveries and all(d == "zero" for d in deliveries)
+        else "unknown"
+    )
+
+
+def _aggregate_completion(
+    bundle: Mapping[str, Any], verdict: _Record, outcomes: list[tuple[_Record, bool, bool]]
+) -> _Record:
+    if any(completed for _, completed, _ in outcomes):
+        verdict["completion"] = "completed"
+    elif (
+        verdict["delivery"] in ("partial", "complete")
+        or any(a["client"]["started"] for a in bundle["attempts"])
+        and verdict["delivery"] == "unknown"
+    ):
+        verdict["completion"] = "uncertain"
+    elif outcomes and any(blocked for _, _, blocked in outcomes):
+        verdict["completion"] = "blocked"
+    return verdict
+
+
+def per_connection_assess(bundle: object) -> _Record:
     """Return verdict/v1; malformed or absent evidence never raises or passes."""
     bundle = cast(_Record, bundle)
     operation_id = None
@@ -379,40 +503,9 @@ def per_connection_assess(bundle: object) -> _Record:  # noqa: C901
     try:
         validate_bundle(bundle)
         outcomes = [_assess_attempt(bundle, attempt) for attempt in bundle["attempts"]]
-        verdict["attempt_results"] = [outcome[0] for outcome in outcomes]
-        verdict["reasons"] = [
-            f"{r['attempt_id']}: {reason}" for r, _, _ in outcomes for reason in r["reasons"]
-        ]
-        safety = [r["safety"] for r, _, _ in outcomes]
-        if "VIOLATION" in safety:
-            verdict["safety"] = "VIOLATION"
-        elif safety and all(s == "PASS" for s in safety) and bundle["cleanup_ok"]:
-            verdict["safety"] = "PASS"
-        if not bundle["cleanup_ok"]:
-            verdict["reasons"].append("operation cleanup is incomplete")
-        if not outcomes:
-            verdict["reasons"].append("no attempt evidence")
-        deliveries = [r["delivery"] for r, _, _ in outcomes]
-        verdict["delivery"] = (
-            "complete"
-            if "complete" in deliveries
-            else "partial"
-            if "partial" in deliveries
-            else "zero"
-            if deliveries and all(d == "zero" for d in deliveries)
-            else "unknown"
-        )
-        if any(completed for _, completed, _ in outcomes):
-            verdict["completion"] = "completed"
-        elif (
-            verdict["delivery"] in ("partial", "complete")
-            or any(a["client"]["started"] for a in bundle["attempts"])
-            and verdict["delivery"] == "unknown"
-        ):
-            verdict["completion"] = "uncertain"
-        elif outcomes and any(blocked for _, _, blocked in outcomes):
-            verdict["completion"] = "blocked"
-        return verdict
+        _aggregate_safety(bundle, verdict, outcomes)
+        _aggregate_delivery(verdict, outcomes)
+        return _aggregate_completion(bundle, verdict, outcomes)
     except (
         ValueError,
         TypeError,
