@@ -11,7 +11,8 @@
 | Ruff / formatting | Passed for entrypoint, manager and setup tests |
 | Strict mypy | Passed for entrypoint and manager with explicit package bases |
 | Initial Windows/macOS runner setup | Both passed, 18 tests each; first source revision |
-| Final bootstrap revision | Pending repeated Windows/macOS verification |
+| Final Windows AMD64 runner | Setup/discovery/repeated setup passed; 21 tests, TLS 6/6 and sockets 6/6 |
+| Final macOS ARM64 runner | Same checks passed; Unicode/spaces in checkout path |
 
 The unit contracts cover platform-specific venv paths, stale/moved environments,
 JDK selection priority, refusal to clear unrelated directories, compiler/runtime
@@ -43,3 +44,12 @@ socket commands through that older bootstrap from an unrelated directory. The
 initial source manifest, quality record and 18-test log remain retained under
 initial-* filenames; current source-manifest.json and quality.json bind the
 final bootstrap revision and its 21 passing local tests.
+
+[Final workflow run 50605101889](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50605101889)
+passed on source commit `9305d0718002bd3037d013048cc3aa6dce667acc`. Downloaded reports
+and the two 21-test logs are retained in ci-50605101889/. Both runners' first
+and repeated setup inventories are identical; doctor selected the managed
+Python, and all twelve normal exchanges per platform passed with unchanged
+helper-source hashes. Every path in source-manifest.json matches both this
+checkout and the tested commit. Only acceptance documentation/reports were
+added after the run. The original model and golden invariants remain unchanged.
