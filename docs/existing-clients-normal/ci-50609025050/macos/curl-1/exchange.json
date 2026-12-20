@@ -1,0 +1,51 @@
+{
+  "argv": [
+    "/opt/homebrew/Cellar/curl/8.24.0/bin/curl",
+    "-q",
+    "--silent",
+    "--show-error",
+    "--verbose",
+    "--http1.1",
+    "--tlsv1.3",
+    "--tls-max",
+    "1.3",
+    "--no-sessionid",
+    "--curves",
+    "X25519MLKEM768:X25519",
+    "--ipv4",
+    "--noproxy",
+    "*",
+    "--proto",
+    "=https",
+    "--resolve",
+    "localhost:49182:127.0.0.1",
+    "--cacert",
+    "/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/existing-normal-clients-wu0s_6u3/cert.pem",
+    "--connect-timeout",
+    "3",
+    "--max-time",
+    "5",
+    "--header",
+    "Content-Type: application/json",
+    "--header",
+    "Expect:",
+    "--variable",
+    "pqc_payload=eyJvcGVyYXRpb25faWQiOiAiZmUzZmFjNTQ0MGUxMGFmMGI0YzQ5MTYxMDU5NDQ4NDIiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAibm9ybWFsIHJlcXVlc3QifQ==",
+    "--expand-data-raw",
+    "{{pqc_payload:64dec}}",
+    "https://localhost:49182/operations/fe3fac5440e10af0b4c4916105944842"
+  ],
+  "returncode": 0,
+  "captures": [
+    {
+      "request_line": "POST /operations/fe3fac5440e10af0b4c4916105944842 HTTP/1.1\r\n",
+      "body_b64": "eyJvcGVyYXRpb25faWQiOiAiZmUzZmFjNTQ0MGUxMGFmMGI0YzQ5MTYxMDU5NDQ4NDIiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAibm9ybWFsIHJlcXVlc3QifQ==",
+      "body_sha256": "d01c4427b090d32371e5fa4f37583fef7265c810871aaf45e0d94775fbdc4e04",
+      "session": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    }
+  ],
+  "request_sha256": "d01c4427b090d32371e5fa4f37583fef7265c810871aaf45e0d94775fbdc4e04"
+}

@@ -91,3 +91,9 @@ experimental model or every OS/JDK version.
 [Acceptance record](portable-setup/README.md) ·
 [Normal TLS details](normal-native-tls/README.md) ·
 [Ordinary socket details](../tools/platform_checks/README.md)
+
+For the actual application clients' normal HTTP/TLS requests, see the
+[existing Java/Go/curl verification](existing-clients-normal/README.md). That
+separate check compiles the unchanged application clients and needs their
+additional Go/curl/JDK prerequisites; the four platform_check.py commands above
+retain their original standalone-check scope.

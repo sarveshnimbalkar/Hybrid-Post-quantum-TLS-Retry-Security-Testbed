@@ -1,0 +1,51 @@
+{
+  "argv": [
+    "/opt/homebrew/Cellar/curl/8.24.0/bin/curl",
+    "-q",
+    "--silent",
+    "--show-error",
+    "--verbose",
+    "--http1.1",
+    "--tlsv1.3",
+    "--tls-max",
+    "1.3",
+    "--no-sessionid",
+    "--curves",
+    "X25519MLKEM768:X25519",
+    "--ipv4",
+    "--noproxy",
+    "*",
+    "--proto",
+    "=https",
+    "--resolve",
+    "localhost:49184:127.0.0.1",
+    "--cacert",
+    "/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/existing-normal-clients-wu0s_6u3/cert.pem",
+    "--connect-timeout",
+    "3",
+    "--max-time",
+    "5",
+    "--header",
+    "Content-Type: application/json",
+    "--header",
+    "Expect:",
+    "--variable",
+    "pqc_payload=eyJvcGVyYXRpb25faWQiOiAiN2RiN2QxNGMzYjBmN2I1MzgwOTlmYmM0MTU3MDIyY2YiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAiY2Fmw6lcclxubm9ybWFsIHJlcXVlc3QifQ==",
+    "--expand-data-raw",
+    "{{pqc_payload:64dec}}",
+    "https://localhost:49184/operations/7db7d14c3b0f7b538099fbc4157022cf"
+  ],
+  "returncode": 0,
+  "captures": [
+    {
+      "request_line": "POST /operations/7db7d14c3b0f7b538099fbc4157022cf HTTP/1.1\r\n",
+      "body_b64": "eyJvcGVyYXRpb25faWQiOiAiN2RiN2QxNGMzYjBmN2I1MzgwOTlmYmM0MTU3MDIyY2YiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAiY2Fmw6lcclxubm9ybWFsIHJlcXVlc3QifQ==",
+      "body_sha256": "f875d620eedaf96686c8eeafd5e1c357da7be415cd3616fef0c82b8bcbc91aa1",
+      "session": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    }
+  ],
+  "request_sha256": "f875d620eedaf96686c8eeafd5e1c357da7be415cd3616fef0c82b8bcbc91aa1"
+}
