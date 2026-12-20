@@ -7,10 +7,11 @@
 | Second setup | Passed; pyvenv.cfg and receipt bytes unchanged |
 | Native Mac managed-environment TLS | 6/6 exchanges passed; original helper sources unchanged |
 | Native Mac managed-environment sockets | 6/6 exchanges passed; original helper sources unchanged |
-| Setup unit contracts | 10 passed locally |
+| Setup unit contracts | 13 passed locally; 21 with the unchanged ordinary helper tests |
 | Ruff / formatting | Passed for entrypoint, manager and setup tests |
 | Strict mypy | Passed for entrypoint and manager with explicit package bases |
-| Windows/macOS runner setup | Pending manual workflow |
+| Initial Windows/macOS runner setup | Both passed, 18 tests each; first source revision |
+| Final bootstrap revision | Pending repeated Windows/macOS verification |
 
 The unit contracts cover platform-specific venv paths, stale/moved environments,
 JDK selection priority, refusal to clear unrelated directories, compiler/runtime
@@ -32,3 +33,13 @@ suite was not rerun for this addition. Paper remains on hold.
 [User guide](../PORTABLE_NORMAL_SETUP.md). Reports describe the tested runtime
 configurations; they do not certify every Windows/macOS release or the complete
 experimental model. Earlier dated reports remain historical checkpoints.
+
+The initial workflow run 50604565143 passed both native runners, including
+checkout paths with spaces and an accented character. The final entrypoint also
+supports this laptop's system Python 3.9 by locating a compatible installed
+runtime, without changing the system interpreter or weakening the 3.11+/TLS 1.3
+requirement. local-bootstrap.json records successful setup, doctor, TLS and
+socket commands through that older bootstrap from an unrelated directory. The
+initial source manifest, quality record and 18-test log remain retained under
+initial-* filenames; current source-manifest.json and quality.json bind the
+final bootstrap revision and its 21 passing local tests.

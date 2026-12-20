@@ -12,8 +12,13 @@ experimental-runner commands. The research paper remains on hold.
 | Permissions | Writable checkout and temporary directory | Writable checkout and temporary directory |
 | Extra packages | None | None |
 
-Install these prerequisites before setup. The entrypoint does not download or
-install system runtimes. Java and javac must have matching major versions.
+Install these prerequisites before setup. If the invoking Python is older than
+3.11, the entrypoint probes the marked local platform environment, existing
+quality environment, then named python3.14/3.13/3.12/3.11 interpreters on PATH.
+Only an interpreter passing the 3.11+/TLS 1.3 check can run the normal commands.
+This supports this laptop's older system Python without lowering requirements.
+If none is found, invoke the file explicitly with an installed compatible Python.
+The entrypoint does not download or install system runtimes. Java and javac must have matching major versions.
 macOS `/usr/bin/java` alone is a launcher stub, not an installed JDK.
 
 From the checkout, select the actual JDK home once. Quote paths containing spaces.

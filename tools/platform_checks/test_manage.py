@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import platform_check
 from tools.platform_checks import manage
 
 
@@ -147,6 +148,51 @@ class PortableSetupTests(unittest.TestCase):
             ):
                 manage.setup(root, {})
             self.assertFalse((root / manage.ENV_NAME).exists())
+
+    def test_bootstrap_only_dispatches_after_runtime_probe_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory) / name for name in ("old python", "supported python")]
+            for path in paths:
+                path.touch()
+            completed = [
+                subprocess.CompletedProcess([], 1),
+                subprocess.CompletedProcess([], 0),
+                subprocess.CompletedProcess([], 0),
+            ]
+            with (
+                patch.object(platform_check.sys, "version_info", (3, 9, 0)),
+                patch.object(platform_check, "candidates", return_value=paths),
+                patch.object(platform_check.subprocess, "run", side_effect=completed) as run,
+            ):
+                self.assertEqual(platform_check.main(), 0)
+            self.assertEqual(len(run.call_args_list), 3)
+            self.assertEqual(run.call_args_list[-1].args[0][0], str(paths[1]))
+            self.assertEqual(
+                run.call_args_list[-1].args[0][1], str(manage.ROOT / "platform_check.py")
+            )
+
+    def test_bootstrap_without_supported_python_fails(self):
+        with (
+            patch.object(platform_check.sys, "version_info", (3, 9, 0)),
+            patch.object(platform_check, "candidates", return_value=[]),
+            patch("builtins.print") as printed,
+        ):
+            self.assertEqual(platform_check.main(), 2)
+        self.assertIn("Python 3.11+", printed.call_args.args[0])
+
+    def test_bootstrap_does_not_select_unmarked_platform_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            env = root / ".venv-platform"
+            env.mkdir()
+            with patch.object(platform_check.shutil, "which", return_value=None):
+                self.assertFalse(
+                    any(env in path.parents for path in platform_check.candidates(root))
+                )
+                (env / "platform-setup.json").write_text("{}")
+                self.assertTrue(
+                    any(env in path.parents for path in platform_check.candidates(root))
+                )
 
 
 if __name__ == "__main__":
