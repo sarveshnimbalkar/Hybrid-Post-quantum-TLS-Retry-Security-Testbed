@@ -239,13 +239,18 @@ def serve_one(raw: socket.socket, context: ssl.SSLContext, response: bytes) -> d
                 + b"\r\nConnection: close\r\n\r\n"
                 + response
             )
-            conn.unwrap().close()
-            return dict(
+            capture = dict(
                 request_line=request.decode("ascii"),
                 body_b64=base64.b64encode(body).decode("ascii"),
                 body_sha256=hashlib.sha256(body).hexdigest(),
                 session=session,
             )
+            try:
+                conn.unwrap().close()
+            except OSError as error:
+                # Keep the completed HTTP observation and the shutdown failure. Acceptance still fails.
+                capture["error"] = f"TLS shutdown: {type(error).__name__}: {error}"
+            return capture
 
 
 def serve(
@@ -323,6 +328,17 @@ def validate_client(kind: str, result: subprocess.CompletedProcess[bytes], respo
         raise ValueError("Go response bytes differ")
 
 
+def validate_capture(captures: list[dict[str, Any]], operation: str, body: bytes) -> None:
+    if (
+        len(captures) != 1
+        or captures[0].get("error")
+        or captures[0]["request_line"] != f"POST /operations/{operation} HTTP/1.1\r\n"
+        or base64.b64decode(captures[0]["body_b64"], validate=True) != body
+        or captures[0]["session"]["protocol"] != "TLSv1.3"
+    ):
+        raise ValueError("Expected one TLS 1.3 connection with one exact normal HTTP request")
+
+
 def request_body(operation: str, index: int) -> bytes:
     messages = ("normal request", "café\r\nnormal request", "x" * 2048)
     return json.dumps(
@@ -369,14 +385,7 @@ def normal_request(
         ),
     )
     validate_client(kind, result, response)
-    if (
-        len(captures) != 1
-        or captures[0].get("error")
-        or captures[0]["request_line"] != f"POST /operations/{operation} HTTP/1.1\r\n"
-        or base64.b64decode(captures[0]["body_b64"], validate=True) != body
-        or captures[0]["session"]["protocol"] != "TLSv1.3"
-    ):
-        raise ValueError("Expected one TLS 1.3 connection with one exact normal HTTP request")
+    validate_capture(captures, operation, body)
     return dict(
         passed=True,
         case=index + 1,
@@ -448,7 +457,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--java-home", type=Path)
     parser.add_argument("--go", type=Path)
-    parser.add_argument("--curl", type=Path)
+    parser.add_argument("--curl", type=Path, default=os.environ.get("PQC_NORMAL_CURL"))
     args = parser.parse_args()
     result = run(args.output.resolve(), args.java_home, args.go, args.curl)
     print(json.dumps(result, indent=2))

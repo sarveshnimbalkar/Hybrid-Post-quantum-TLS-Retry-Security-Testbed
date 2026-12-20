@@ -30,9 +30,10 @@ records; they are not live negative TLS scenarios.
 | Initial laptop Java | 3/3 requests passed with the original client |
 | Initial laptop Go | Failed prerequisite: no native Go 1.27+ installed |
 | Initial laptop curl | Failed prerequisite: system 8.7.1/LibreSSL cannot run unchanged argv |
-| Harness contracts | 7 passed; sample-size regression failed before correction |
+| Harness contracts | 8 passed; shutdown errors remain failures with complete HTTP observations |
 | Ruff/format/strict mypy | Passed for the new harness; original model inputs untouched |
-| Native Windows/macOS runners | Pending workflow |
+| Initial native Mac runner | 9/9 requests passed |
+| Initial native Windows runner | Java 3/3; Go HTTP responses completed, one shutdown reset; curl dependency unavailable |
 
 The first prototype's largest sample exceeded Java's unchanged input limit;
 that input rejection was retained, and the fixture sample was corrected before
@@ -67,3 +68,26 @@ This additional normal native check does not replace the strict pinned Docker
 suite, change its environment gates, assess fault/retry behavior or establish
 universal platform compatibility. Frozen predictions, model verdicts, schemas,
 original reports and golden invariants stay unchanged. Paper remains on hold.
+
+Initial workflow 50607846660 is retained under initial-ci-50607846660/. A Windows
+Go request completed with HTTP 200, expected response bytes and one client
+connection, but the endpoint's TLS shutdown raised WinError 10054. This is a
+strict endpoint-check failure, not evidence of a cryptographic weakness or a
+diagnosis of the lost historical Java environment. Its cause is not established.
+The harness now preserves the received HTTP data when teardown fails; the same
+error still fails acceptance, as pinned by a unit regression. No client behavior
+or acceptance error gate was changed.
+
+Windows stock curl used Schannel. The next workflow builds native MSVC curl
+8.20.0/OpenSSL 3.5.5 from the unchanged Dockerfile's upstream source SHA256 pins,
+using native Win32 Perl and CMake. It installs only below runner.temp, leaves
+global settings alone, and supplies that explicit executable through the
+PQC_NORMAL_CURL/--curl selection. HTTP/client deadlines and all original argv
+flags remain unchanged. The longer CI job limit allows compilation only.
+The strict pinned Docker test suite is still separate and unmodified.
+
+This laptop's missing native runtimes were installed in a user cache without
+changing PATH or trust stores: Go 1.27.4 from the official checksum-pinned Darwin
+archive and source-built curl/OpenSSL using those same upstream pins. The actual
+unchanged Java, Go and curl programs each passed all three normal requests.
+Full local acceptance records will be retained with the final verification.

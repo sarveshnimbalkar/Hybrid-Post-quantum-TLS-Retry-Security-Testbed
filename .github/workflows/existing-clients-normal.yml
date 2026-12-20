@@ -10,7 +10,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -25,6 +25,12 @@ jobs:
       - name: Normal verification contracts
         working-directory: existing clients café with spaces
         run: python -m unittest tools.platform_checks.test_existing_clients
+      - name: Build pinned native Windows OpenSSL curl
+        if: runner.os == 'Windows'
+        working-directory: existing clients café with spaces
+        run: |
+          python -m tools.platform_checks.build_windows_curl --prefix "$env:RUNNER_TEMP/native-client-curl"
+          "PQC_NORMAL_CURL=$env:RUNNER_TEMP/native-client-curl/curl/bin/curl.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Existing Java Go and curl normal requests
         working-directory: existing clients café with spaces
         run: python -m tools.platform_checks.existing_clients --output artifacts/existing-clients-normal
@@ -34,4 +40,11 @@ jobs:
         with:
           name: existing-clients-normal-${{ matrix.os }}
           path: existing clients café with spaces/artifacts/existing-clients-normal/
+          if-no-files-found: warn
+      - name: Preserve native Windows build receipt
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-curl-build-${{ matrix.os }}
+          path: ${{ runner.temp }}/native-client-curl/installation.json
           if-no-files-found: warn

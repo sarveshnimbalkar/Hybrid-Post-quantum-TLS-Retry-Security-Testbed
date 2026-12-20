@@ -1,12 +1,13 @@
 """Contracts for normal existing-client verification; no model scenarios."""
 
 import base64
+import io
 import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from pqc_model.clients_v3 import curl_command
 from tools.platform_checks import existing_clients as probe
@@ -80,6 +81,22 @@ class ExistingClientTests(unittest.TestCase):
                 self.assertRaisesRegex(RuntimeError, "Unchanged curl argv requires"),
             ):
                 probe.select_curl(None, {})
+
+    def test_shutdown_error_is_retained_with_http_data_and_still_fails_acceptance(self):
+        operation = "a" * 32
+        body = b"{}"
+        context = MagicMock()
+        connection = context.wrap_socket.return_value.__enter__.return_value
+        connection.makefile.return_value = io.BytesIO(
+            f"POST /operations/{operation} HTTP/1.1\r\nContent-Length: 2\r\n\r\n".encode() + body
+        )
+        connection.unwrap.side_effect = ConnectionResetError("cleanup reset")
+        with patch.object(probe.normal_tls, "session", return_value=dict(protocol="TLSv1.3")):
+            capture = probe.serve_one(MagicMock(), context, b"OK")
+        self.assertEqual(base64.b64decode(capture["body_b64"]), body)
+        self.assertIn("cleanup reset", capture["error"])
+        with self.assertRaisesRegex(ValueError, "exactly|Expected one"):
+            probe.validate_capture([capture], operation, body)
 
 
 if __name__ == "__main__":
