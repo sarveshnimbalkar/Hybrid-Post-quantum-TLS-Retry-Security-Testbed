@@ -21,3 +21,14 @@ the observed loopback socket pairs may support a connection-level conclusion;
 unrelated runner events must not be treated as test traffic. No TLS decryption
 or secret-key logging is enabled. Provider visibility will also be checked,
 rather than assumed. Existing source, golden values and the paper stay unchanged.
+
+TCPIP provider run 50663894794 completed 12/12 normal requests and strict
+shutdowns. Its decoded events contained only trace metadata and TCPIP timer
+events 1319/1320. No connection/socket pair could be correlated. This does not
+prove packet-level clean closure or explain the previous errors.
+
+One additional fixed twelve-request run will observe the Winsock-AFD and
+Kernel-Network providers, without modifying client/endpoint settings or adding
+traffic. Provider schemas will be retained. Results will again be interpreted
+only after correlation/visibility checks; no reset-free run will be treated as
+a fix, and no failed operation will be retried to obtain PASS.

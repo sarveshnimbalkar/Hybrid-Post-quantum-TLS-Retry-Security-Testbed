@@ -1,0 +1,40 @@
+name: Passive normal Go socket lifecycle events
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Start bounded passive TCPIP events
+        run: |
+          New-Item -ItemType Directory -Force artifacts/passive-go-socket | Out-Null
+          wevtutil gp Microsoft-Windows-Winsock-AFD /ge:true /f:xml > artifacts/passive-go-socket/provider-afd.xml
+          wevtutil gp Microsoft-Windows-Kernel-Network /ge:true /f:xml > artifacts/passive-go-socket/provider-kernel.xml
+          pktmon start --trace --provider Microsoft-Windows-Winsock-AFD --keywords 0xFFFFFFFFFFFFFFFF --level 5 --provider Microsoft-Windows-Kernel-Network --keywords 0xFFFFFFFFFFFFFFFF --level 5 --file-size 32 --file-name artifacts/passive-go-socket/tcpip.etl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Twelve unchanged normal Go operations
+        run: python -m tools.platform_checks.go_shutdown --output artifacts/passive-go-socket/observations
+      - name: Stop and decode passive metadata
+        if: always()
+        run: |
+          pktmon stop
+          pktmon etl2txt artifacts/passive-go-socket/tcpip.etl --out artifacts/passive-go-socket/tcpip.txt
+          tracerpt artifacts/passive-go-socket/tcpip.etl -of XML -o artifacts/passive-go-socket/events.xml -y
+      - name: Preserve every observation and diagnostic event
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: passive-normal-go-socket
+          path: artifacts/passive-go-socket/
+          if-no-files-found: warn
