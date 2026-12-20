@@ -1,0 +1,37 @@
+name: Existing clients normal TLS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  existing-clients:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: existing clients café with spaces
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Normal verification contracts
+        working-directory: existing clients café with spaces
+        run: python -m unittest tools.platform_checks.test_existing_clients
+      - name: Existing Java Go and curl normal requests
+        working-directory: existing clients café with spaces
+        run: python -m tools.platform_checks.existing_clients --output artifacts/existing-clients-normal
+      - name: Preserve actual client output and runtime reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: existing-clients-normal-${{ matrix.os }}
+          path: existing clients café with spaces/artifacts/existing-clients-normal/
+          if-no-files-found: warn
