@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/PORTABLE_NORMAL_SETUP.md">Normal Windows/Mac setup</a> ·
   <a href="docs/REPRODUCIBILITY.md">Run it</a> ·
   <a href="docs/ARCHITECTURE.md">Understand it</a> ·
   <a href="docs/RESULTS.md">Read the findings</a> ·

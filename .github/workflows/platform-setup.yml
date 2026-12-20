@@ -1,0 +1,40 @@
+name: Portable normal-check setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: platform workspace café with spaces
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - name: Portable setup and ordinary helper contracts
+        working-directory: platform workspace café with spaces
+        run: python -m unittest tools.platform_checks.test_manage tools.platform_checks.test_check
+      - name: Setup from outside the checkout
+        run: python "platform workspace café with spaces/platform_check.py" setup --output artifacts/platform-setup/first-setup
+      - name: Repeat setup without clearing the environment
+        run: python "platform workspace café with spaces/platform_check.py" setup --output artifacts/platform-setup/second-setup
+      - name: Discover selected runtimes from outside the checkout
+        run: python "platform workspace café with spaces/platform_check.py" doctor --output artifacts/platform-setup/doctor
+      - name: Normal authenticated TLS through the managed environment
+        run: python "platform workspace café with spaces/platform_check.py" tls --output artifacts/platform-setup/tls
+      - name: Ordinary socket exchange through the managed environment
+        run: python "platform workspace café with spaces/platform_check.py" socket --output artifacts/platform-setup/socket
+      - name: Preserve setup and runtime reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: portable-setup-${{ matrix.os }}
+          path: platform workspace café with spaces/artifacts/platform-setup/
+          if-no-files-found: warn
