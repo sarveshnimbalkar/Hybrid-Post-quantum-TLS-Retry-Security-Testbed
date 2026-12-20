@@ -1,0 +1,41 @@
+name: Passive normal Go TCP close capture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Start passive loopback TCP header capture
+        run: |
+          New-Item -ItemType Directory -Force artifacts/passive-go-close | Out-Null
+          pktmon filter add NormalGoLoopback -i 127.0.0.1 -t TCP
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pktmon start --capture --comp all --pkt-size 96 --file-size 32 --file-name artifacts/passive-go-close/loopback.etl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Twelve unchanged normal requests with existing phase observer
+        run: python -m tools.platform_checks.go_shutdown --output artifacts/passive-go-close/observations
+      - name: Stop capture and export read-only packet views
+        if: always()
+        run: |
+          pktmon stop
+          pktmon etl2pcap artifacts/passive-go-close/loopback.etl --out artifacts/passive-go-close/loopback.pcapng
+          pktmon etl2txt artifacts/passive-go-close/loopback.etl --out artifacts/passive-go-close/loopback.txt
+          pktmon filter remove NormalGoLoopback
+      - name: Preserve complete observations and passive trace
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: passive-normal-go-close
+          path: artifacts/passive-go-close/
+          if-no-files-found: warn
