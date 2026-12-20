@@ -126,3 +126,12 @@ model, alternate client profiles and the historical Windows installation are
 not certified by this result. The original strict Docker suites were not rerun
 or weakened. All original verdicts/predictions/schemas and golden values remain
 untouched, and the research paper stays on hold.
+
+## Subsequent normal Go shutdown finding
+
+The [phase-traced normal investigation](../go-normal-shutdown/README.md) later
+reproduced Windows shutdown errors: all 12 HTTP exchanges completed, while
+5 reset and 1 abort occurred in endpoint TLS shutdown. macOS completed 12/12
+cleanly. The earlier successful verification above remains a historical bounded
+run, not a guarantee of clean shutdown. The exact causal mechanism remains
+unconfirmed; source behavior, strict checks and golden values were not changed.
