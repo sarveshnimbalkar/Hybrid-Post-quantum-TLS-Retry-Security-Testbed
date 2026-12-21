@@ -32,3 +32,33 @@ Kernel-Network providers, without modifying client/endpoint settings or adding
 traffic. Provider schemas will be retained. Results will again be interpreted
 only after correlation/visibility checks; no reset-free run will be treated as
 a fix, and no failed operation will be retried to obtain PASS.
+
+## Final passive observation
+
+[Socket-provider run 50664495521](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50664495521)
+completed all twelve HTTP exchanges and strict shutdowns. Decoding produced
+four Winsock-AFD send/receive events (1003/1004), with no observed loopback
+address/port fields, and no Kernel-Network connection events. No test-connection
+coverage was demonstrated. These events cannot identify a reset initiator.
+The two later clean runs do not resolve the retained intermittent failures.
+
+| Passive mode | HTTP complete | Strict clean | Connection coverage |
+| --- | --- | --- | --- |
+| Packet, 50631815327 | 12/12 | 7/12 | Zero packet blocks |
+| TCPIP, 50663894794 | 12/12 | 12/12 | Timer events only |
+| AFD/Kernel-Network, 50664495521 | 12/12 | 12/12 | No correlated test connections |
+
+Normal observation records, summaries and per-artifact hash manifests are saved
+under passive-coverage/. Raw system-provider traces remain in the local setup
+backup and the corresponding workflow artifacts; unrelated system trace records
+are not copied into the repository. Their retention on GitHub is finite.
+Run `python docs/go-normal-shutdown/check_passive.py` to verify committed record
+hashes, recompute HTTP/strict counts from all individual observations, and check
+before/after observer source bindings. This does not claim to independently
+redecode raw traces or establish packet visibility from the saved summaries.
+
+The diagnosis is bounded here: post-response shutdown errors are reproduced,
+but their TCP cause remains unresolved. More identical passing requests would
+not establish a repair. A stronger diagnosis needs an environment that exposes
+connection-specific loopback TCP lifecycle events during a failing normal
+request. No client or endpoint repair is justified by the present evidence.

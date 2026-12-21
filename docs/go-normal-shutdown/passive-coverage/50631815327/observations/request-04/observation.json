@@ -1,0 +1,131 @@
+{
+  "case": 4,
+  "sample": 0,
+  "argv": [
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\go-normal-shutdown-_2uwdxot\\existing-go.exe",
+    "--port",
+    "53277",
+    "--ca",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\go-normal-shutdown-_2uwdxot\\cert.pem",
+    "--operation",
+    "bf8b691cd6b5be2000d99ac08dac1b58",
+    "--groups",
+    "H,C",
+    "--profile",
+    "default"
+  ],
+  "captures": [
+    {
+      "request_line": "POST /operations/bf8b691cd6b5be2000d99ac08dac1b58 HTTP/1.1\r\n",
+      "body_b64": "eyJvcGVyYXRpb25faWQiOiAiYmY4YjY5MWNkNmI1YmUyMDAwZDk5YWMwOGRhYzFiNTgiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAibm9ybWFsIHJlcXVlc3QifQ==",
+      "body_sha256": "45070835cb40975c7b04c76d03bb6133874694db5e7c7e0a01617571c8fe85ae",
+      "session": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "error": "TLS shutdown: ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine"
+    }
+  ],
+  "events": [
+    {
+      "stage": "client.process_start",
+      "monotonic_ns": 372418756400,
+      "utc_ns": 1797773679325896500
+    },
+    {
+      "stage": "tcp.accept",
+      "monotonic_ns": 372433108100,
+      "utc_ns": 1797773679340248100,
+      "peer": [
+        "127.0.0.1",
+        53278
+      ],
+      "local": [
+        "127.0.0.1",
+        53277
+      ]
+    },
+    {
+      "stage": "ssl.wrap_socket.call",
+      "monotonic_ns": 372433281500,
+      "utc_ns": 1797773679340421000
+    },
+    {
+      "stage": "ssl.do_handshake.call",
+      "monotonic_ns": 372433405900,
+      "utc_ns": 1797773679340545100
+    },
+    {
+      "stage": "ssl.do_handshake.return",
+      "monotonic_ns": 372436185500,
+      "utc_ns": 1797773679343325000,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.wrap_socket.return",
+      "monotonic_ns": 372436196000,
+      "utc_ns": 1797773679343335100,
+      "returned_none": false
+    },
+    {
+      "stage": "ssl.sendall.call",
+      "monotonic_ns": 372436583000,
+      "utc_ns": 1797773679343722400,
+      "bytes": 155
+    },
+    {
+      "stage": "ssl.sendall.return",
+      "monotonic_ns": 372436727400,
+      "utc_ns": 1797773679343866800,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.unwrap.call",
+      "monotonic_ns": 372436771000,
+      "utc_ns": 1797773679343910200
+    },
+    {
+      "stage": "ssl.unwrap.c_call.shutdown",
+      "monotonic_ns": 372436786400,
+      "utc_ns": 1797773679343925600
+    },
+    {
+      "stage": "ssl.unwrap.c_exception.shutdown",
+      "monotonic_ns": 372436914500,
+      "utc_ns": 1797773679344054000
+    },
+    {
+      "stage": "ssl.unwrap.return",
+      "monotonic_ns": 372436931000,
+      "utc_ns": 1797773679344070000,
+      "returned_none": true
+    },
+    {
+      "stage": "endpoint.handler_return",
+      "monotonic_ns": 372437069300,
+      "utc_ns": 1797773679344208700,
+      "error": "TLS shutdown: ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine"
+    },
+    {
+      "stage": "client.process_return",
+      "monotonic_ns": 372440052500,
+      "utc_ns": 1797773679347192000,
+      "returncode": 0
+    }
+  ],
+  "assessment": {
+    "application_complete": true,
+    "strict_pass": false,
+    "connection_count": 1,
+    "shutdown_errors": [
+      "TLS shutdown: ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine"
+    ],
+    "errors": [
+      "endpoint: Expected one TLS 1.3 connection with one exact normal HTTP request"
+    ]
+  },
+  "request_sha256": "45070835cb40975c7b04c76d03bb6133874694db5e7c7e0a01617571c8fe85ae",
+  "client_attempt_finished_at": [
+    "2026-12-20T13:34:39.3435826Z"
+  ]
+}
