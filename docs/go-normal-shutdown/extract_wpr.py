@@ -42,6 +42,8 @@ def metadata(event: ET.Element) -> tuple[dict[str, Any], dict[str, str]]:
             header[tag] = dict(node.attrib)
         elif tag in ("EventID", "Version", "Task", "Opcode"):
             header[tag] = node.text
+        elif tag in ("EventGuid", "EventName"):
+            header[tag] = (node.text or "").strip()
         elif tag == "Data":
             data[node.attrib.get("Name", "")] = (node.text or "").strip()
     return header, data

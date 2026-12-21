@@ -11,6 +11,17 @@ import extract_wpr
 
 
 class ProviderMetadataTests(unittest.TestCase):
+    def test_classic_extended_event_guid_is_retained(self) -> None:
+        event = ET.fromstring(  # noqa: S314 -- fixed synthetic literal
+            '<Event><System><Provider Guid="system-trace-guid"/></System>'
+            "<RenderingInfo><EventName>Process</EventName></RenderingInfo>"
+            "<ExtendedTracingInfo><EventGuid>process-class-guid</EventGuid>"
+            "</ExtendedTracingInfo></Event>"
+        )
+        header, _ = extract_wpr.metadata(event)
+        self.assertEqual(header["EventGuid"], "process-class-guid")
+        self.assertEqual(header["EventName"], "Process")
+
     def test_rendering_provider_does_not_erase_system_guid(self) -> None:
         event = ET.fromstring(  # noqa: S314 -- fixed synthetic literal, no external XML
             '<Event><System><Provider Guid="known-guid"/></System>'

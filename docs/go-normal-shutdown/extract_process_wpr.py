@@ -53,7 +53,7 @@ def extract(trace: Path, paired: Path) -> dict[str, Any]:
             continue
         header, data = metadata(event)
         provider = header.get("Provider", {})
-        classic = provider.get("Guid", "").lower() == PROCESS_GUID
+        classic = header.get("EventGuid", provider.get("Guid", "")).lower() == PROCESS_GUID
         modern = provider.get("Name") == "Microsoft-Windows-Kernel-Process"
         if classic or modern:
             text = data.get("ProcessId", data.get("ProcessID", "0"))
