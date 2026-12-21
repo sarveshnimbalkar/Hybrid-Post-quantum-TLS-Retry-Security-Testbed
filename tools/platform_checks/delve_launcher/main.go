@@ -83,7 +83,7 @@ func run() int {
 	outPath, errPath := filepath.Join(dir, "stdout.bin"), filepath.Join(dir, "stderr.bin")
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
-	args := []string{"exec", target, "--headless", "--listen=127.0.0.1:0", "--api-version=2", "--redirect=stdin=" + filepath.Join(dir, "stdin.bin"), "--redirect=stdout=" + outPath, "--redirect=stderr=" + errPath, "--"}
+	args := []string{"exec", target, "--headless", "--listen=127.0.0.1:0", "--api-version=2", "--redirect=stdin:" + filepath.Join(dir, "stdin.bin"), "--redirect=stdout:" + outPath, "--redirect=stderr:" + errPath, "--"}
 	args = append(args, os.Args[1:]...)
 	cmd := exec.CommandContext(ctx, dlv, args...)
 	logPath := filepath.Join(dir, "debugger.log")
