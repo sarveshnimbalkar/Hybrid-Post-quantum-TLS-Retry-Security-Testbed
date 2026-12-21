@@ -58,9 +58,13 @@ func frames(in []frame) []map[string]any {
 	return out
 }
 
-func traceFunctions(branches bool, notificationOnly bool) []string {
-	if branches && notificationOnly {
+func traceFunctions(branches bool, notificationOnly bool, writeMode ...bool) []string {
+	writes := len(writeMode) > 0 && writeMode[0]
+	if (branches && notificationOnly) || (writes && (branches || notificationOnly)) {
 		return nil
+	}
+	if writes {
+		return []string{"crypto/tls.(*Conn).closeNotify", "crypto/tls/conn.go:1035", "crypto/tls/conn.go:1037", "crypto/tls/conn.go:1478"}
 	}
 	if notificationOnly {
 		return []string{"crypto/tls.(*Conn).closeNotify"}
@@ -157,31 +161,52 @@ func run() int {
 	if err = client.Call("RPCServer.SetApiVersion", map[string]any{"APIVersion": 2}, &version); err != nil {
 		return fail(err)
 	}
-	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1", os.Getenv("NORMAL_GO_TRACE_NOTIFY_ONLY") == "1")
+	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1", os.Getenv("NORMAL_GO_TRACE_NOTIFY_ONLY") == "1", os.Getenv("NORMAL_GO_TRACE_WRITE") == "1")
 	if len(functions) == 0 {
 		return fail(fmt.Errorf("conflicting trace modes"))
 	}
 	record["trace_functions"] = functions
 	installed := map[int]string{}
+	locations := map[int]any{}
 	for index, function := range functions {
 		var breakpoint struct {
 			Breakpoint struct {
 				ID    int      `json:"id"`
+				File  string   `json:"file"`
+				Line  int      `json:"line"`
 				Addrs []uint64 `json:"addrs"`
 			}
 		}
 		spec := map[string]any{"Breakpoint": map[string]any{"name": fmt.Sprintf("NormalClose%d", index+1), "functionName": function, "continue": true, "goroutine": true, "stacktrace": 30, "LoadArgs": nil, "LoadLocals": nil}}
+		if strings.HasPrefix(function, "crypto/tls/conn.go:") {
+			var line int
+			if _, err = fmt.Sscanf(function, "crypto/tls/conn.go:%d", &line); err != nil {
+				return fail(err)
+			}
+			bp := spec["Breakpoint"].(map[string]any)
+			delete(bp, "functionName")
+			bp["file"], bp["line"] = "crypto/tls/conn.go", line
+		}
 		if err = client.Call("RPCServer.CreateBreakpoint", spec, &breakpoint); err != nil {
 			return fail(err)
 		}
 		if breakpoint.Breakpoint.ID <= 0 || len(breakpoint.Breakpoint.Addrs) == 0 {
 			return fail(fmt.Errorf("tracepoint has no resolved addresses: %s", function))
 		}
+		if strings.HasPrefix(function, "crypto/tls/conn.go:") && fmt.Sprintf("crypto/tls/conn.go:%d", breakpoint.Breakpoint.Line) != function {
+			return fail(fmt.Errorf("line marker moved: %s", function))
+		}
 		installed[breakpoint.Breakpoint.ID] = function
+		locations[breakpoint.Breakpoint.ID] = breakpoint.Breakpoint
 	}
 	record["installed_tracepoints"] = installed
+	record["resolved_tracepoints"] = locations
 	stacks := []map[string]any{}
-	for count := 0; count < 16; count++ {
+	limit := 16
+	if os.Getenv("NORMAL_GO_TRACE_WRITE") == "1" {
+		limit = 64
+	}
+	for count := 0; count < limit; count++ {
 		var response struct{ State state }
 		if err = client.Call("RPCServer.Command", map[string]any{"Name": "continue"}, &response); err != nil {
 			return fail(err)

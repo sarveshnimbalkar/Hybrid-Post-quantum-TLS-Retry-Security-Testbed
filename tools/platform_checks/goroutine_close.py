@@ -30,9 +30,13 @@ def trace_valid(trace: dict[str, object]) -> bool:
 
 
 def run(
-    output: Path, dlv: Path, branches: bool = False, notify_only: bool = False
+    output: Path,
+    dlv: Path,
+    branches: bool = False,
+    notify_only: bool = False,
+    write_completion: bool = False,
 ) -> dict[str, object]:
-    if branches and notify_only:
+    if sum((branches, notify_only, write_completion)) > 1:
         raise ValueError("Trace modes are mutually exclusive")
     output.mkdir(parents=True, exist_ok=False)
     before = clients.hashes()
@@ -77,6 +81,7 @@ def run(
                 NORMAL_GO_DLV=str(dlv),
                 NORMAL_GO_TRACE_BRANCH="1" if branches else "0",
                 NORMAL_GO_TRACE_NOTIFY_ONLY="1" if notify_only else "0",
+                NORMAL_GO_TRACE_WRITE="1" if write_completion else "0",
             )
             try:
                 row = go_shutdown.observe(
@@ -111,6 +116,7 @@ def run(
         traces=traces,
         branch_mode=branches,
         notification_only=notify_only,
+        write_completion=write_completion,
         tracing_complete=len(traces) == 3 and all(trace_valid(t) for t in traces),
         assessments=rows,
     )
@@ -125,8 +131,15 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--branches", action="store_true")
     mode.add_argument("--notify-only", action="store_true")
+    mode.add_argument("--write-completion", action="store_true")
     args = parser.parse_args()
-    result = run(args.output.resolve(), args.delve.resolve(), args.branches, args.notify_only)
+    result = run(
+        args.output.resolve(),
+        args.delve.resolve(),
+        args.branches,
+        args.notify_only,
+        args.write_completion,
+    )
     print(
         json.dumps(
             {

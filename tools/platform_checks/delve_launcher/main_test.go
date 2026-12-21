@@ -55,3 +55,13 @@ func TestUnwindErrorIsRetainedWithoutVariables(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestWriteMarkersAreIsolatedAndExact(t *testing.T) {
+	got := traceFunctions(false, false, true)
+	if len(got) != 4 || got[1] != "crypto/tls/conn.go:1035" || got[2] != "crypto/tls/conn.go:1037" || got[3] != "crypto/tls/conn.go:1478" {
+		t.Fatal(got)
+	}
+	if traceFunctions(true, false, true) != nil || traceFunctions(false, true, true) != nil {
+		t.Fatal("conflicting write mode")
+	}
+}

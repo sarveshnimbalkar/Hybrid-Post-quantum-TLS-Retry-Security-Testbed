@@ -1,0 +1,9 @@
+# Normal notification-write observation plan
+
+One new fixed population of three normal Windows requests. No repeats to seek failures or passes. Original client source, optimized build, default profile, request, endpoint, deadlines and strict assessment remain unchanged. Earlier populations are retained independently. The paper remains on hold.
+
+The pinned Go 1.27.4 conn.go source hash is `1d37dcde86dea47f8297cfc9dd8edaa1abf8b9adbf7121c1b241b4188680c0dc`. Source mismatch or unresolved/moved markers fails the diagnostic before requests continue. Delve's [pinned breakpoint API](https://github.com/go-delve/delve/blob/v1.28.0/service/api/types.go) supplies location-only tracepoints; no arguments, locals, keys, payload buffers, variable writes or function injection are requested.
+
+Markers: closeNotify entry; conn.go:1035 (write-error branch); :1037 (after c.write returned nil error); :1478 (sendAlertLocked returned). A write marker is relevant only when its complete stack contains sendAlertLocked, closeNotify and the original HTTP readLoop cleanup chain. Other handshake/application writes remain recorded separately. A nil-error write marker establishes local write-return success, not peer receipt or processing. The return marker alone establishes neither success nor failure.
+
+Tracepoints suspend execution, including unrelated writes, and can affect the shutdown race. Compare no pass rates as treatment effects. Missing markers are inconclusive; process termination or debugger failure may prevent them. There is a 64-stop bound and existing overall diagnostic timeouts. Controller receipt time is not target execution time. Compare with the original endpoint's recorded reset observation only as an instrumented timeline, never as unperturbed packet ordering. Preserve every failed/incomplete record. No behavior-changing repair is authorized by these observations.
