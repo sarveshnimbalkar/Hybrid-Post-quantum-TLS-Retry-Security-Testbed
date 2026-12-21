@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0" Author="Normal Go interoperability diagnostics">
+  <Profiles>
+    <SystemCollector Id="GoCloseSystem" Name="NormalGoCloseSystem">
+      <BufferSize Value="64"/>
+      <Buffers Value="128"/>
+    </SystemCollector>
+    <EventCollector Id="GoCloseEvents" Name="NormalGoCloseEvents">
+      <BufferSize Value="64"/>
+      <Buffers Value="128"/>
+    </EventCollector>
+    <SystemProvider Id="GoCloseSystemProvider">
+      <Keywords>
+        <Keyword Value="ProcessThread"/>
+        <Keyword Value="Loader"/>
+      </Keywords>
+    </SystemProvider>
+    <EventProvider Id="GoCloseTcp" Name="Microsoft-Windows-TCPIP" NonPagedMemory="true" Stack="true" Strict="true">
+      <Keywords><Keyword Value="0x0"/></Keywords>
+      <EventFilters FilterIn="true">
+        <EventId Value="1002"/>
+        <EventId Value="1017"/>
+        <EventId Value="1033"/>
+        <EventId Value="1038"/>
+        <EventId Value="1039"/>
+        <EventId Value="1040"/>
+        <EventId Value="1044"/>
+        <EventId Value="1184"/>
+        <EventId Value="1477"/>
+        <EventId Value="1479"/>
+      </EventFilters>
+      <StackFilters FilterIn="true">
+        <EventId Value="1038"/>
+        <EventId Value="1039"/>
+        <EventId Value="1044"/>
+        <EventId Value="1479"/>
+      </StackFilters>
+    </EventProvider>
+    <Profile Id="NormalGoClose.Verbose.Memory" Name="NormalGoClose" Description="Passive normal TCP close stacks" LoggingMode="Memory" DetailLevel="Verbose">
+      <Collectors>
+        <SystemCollectorId Value="GoCloseSystem">
+          <SystemProviderId Value="GoCloseSystemProvider"/>
+        </SystemCollectorId>
+        <EventCollectorId Value="GoCloseEvents">
+          <EventProviders><EventProviderId Value="GoCloseTcp"/></EventProviders>
+        </EventCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>

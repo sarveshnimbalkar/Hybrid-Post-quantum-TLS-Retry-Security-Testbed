@@ -1,0 +1,66 @@
+name: Passive close stacks for unchanged normal Go requests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      _NT_SYMBOL_PATH: ''
+      _NT_ALT_SYMBOL_PATH: ''
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Offline contracts for read-only executable retention
+        run: python -m unittest tools.platform_checks.test_go_binary_observe
+      - name: Start bounded passive close/reset stacks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/go-close-stacks | Out-Null
+          Copy-Item tools/platform_checks/normal_go_close.wprp artifacts/go-close-stacks/profile.wprp
+          wevtutil gp Microsoft-Windows-TCPIP /ge:true /f:xml > artifacts/go-close-stacks/provider.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wpr -profiledetails tools/platform_checks/normal_go_close.wprp!NormalGoClose > artifacts/go-close-stacks/profile-details.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wpr -start tools/platform_checks/normal_go_close.wprp!NormalGoClose
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NORMAL_GO_STACK_WPR_STARTED=1" >> $env:GITHUB_ENV
+      - name: Twelve unchanged normal Go operations with executable byte retention
+        run: python -m tools.platform_checks.go_binary_observe --output artifacts/go-close-stacks/normal
+      - name: Stop and decode this recording
+        if: always() && env.NORMAL_GO_STACK_WPR_STARTED == '1'
+        shell: pwsh
+        run: |
+          wpr -stop artifacts/go-close-stacks/close.etl -skipPdbGen
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tracerpt artifacts/go-close-stacks/close.etl -of XML -o artifacts/go-close-stacks/events.xml -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Read retained Go executable symbols without executing it
+        if: always()
+        shell: pwsh
+        run: |
+          $binary = "artifacts/go-close-stacks/normal/binary/existing-go.exe"
+          if (!(Test-Path $binary)) { throw "Exact original executable snapshot unavailable" }
+          go version -m $binary > artifacts/go-close-stacks/go-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go tool nm $binary > artifacts/go-close-stacks/go-symbols.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve every request, binary and passive trace
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: normal-go-close-stacks
+          path: artifacts/go-close-stacks/
+          retention-days: 7
+          if-no-files-found: warn
