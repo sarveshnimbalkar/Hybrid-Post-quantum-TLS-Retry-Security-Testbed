@@ -55,6 +55,10 @@ func frames(in []frame) []map[string]any {
 
 func run() int {
 	dir, target, dlv := os.Getenv("NORMAL_GO_TRACE_DIR"), os.Getenv("NORMAL_GO_TARGET"), os.Getenv("NORMAL_GO_DLV")
+	if dir == "" {
+		fmt.Fprintln(os.Stderr, "missing diagnostic trace directory")
+		return 2
+	}
 	record := map[string]any{"exit_observed": false, "target_argv": append([]string{target}, os.Args[1:]...), "stacks": []any{}}
 	fail := func(err error) int { record["error"] = err.Error(); return 2 }
 	defer func() {

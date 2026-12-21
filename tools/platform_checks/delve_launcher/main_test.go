@@ -1,6 +1,20 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
+
+func TestMissingDirectoryDoesNotWriteToWorkingDirectory(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("NORMAL_GO_TRACE_DIR", "")
+	if run() != 2 {
+		t.Fatal("missing configuration passed")
+	}
+	if _, err := os.Stat("trace.json"); !os.IsNotExist(err) {
+		t.Fatal("unexpected working-directory trace")
+	}
+}
 
 func TestFramesRetainOnlyLocations(t *testing.T) {
 	out := frames([]frame{{PC: 0x123, File: "client.go", Line: 7}})
