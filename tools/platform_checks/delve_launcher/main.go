@@ -1,0 +1,185 @@
+// Diagnostic launcher only. The existing client is executed, never rebuilt here.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/rpc/jsonrpc"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+type frame struct {
+	PC       uint64 `json:"pc"`
+	File     string `json:"file"`
+	Line     int    `json:"line"`
+	Function *struct {
+		Name string `json:"name"`
+	} `json:"function"`
+}
+type thread struct {
+	ID  int   `json:"id"`
+	GID int64 `json:"goroutineID"`
+	BP  *struct {
+		ID    int  `json:"id"`
+		Trace bool `json:"continue"`
+	} `json:"breakPoint"`
+	Info *struct {
+		Stack []frame `json:"stacktrace"`
+	} `json:"breakPointInfo"`
+}
+type state struct {
+	Pid        int
+	Exited     bool `json:"exited"`
+	ExitStatus int  `json:"exitStatus"`
+	Threads    []thread
+}
+
+func frames(in []frame) []map[string]any {
+	out := []map[string]any{}
+	for _, f := range in {
+		name := ""
+		if f.Function != nil {
+			name = f.Function.Name
+		}
+		out = append(out, map[string]any{"pc": fmt.Sprintf("0x%x", f.PC), "function": name, "file": f.File, "line": f.Line})
+	}
+	return out
+}
+
+func run() int {
+	dir, target, dlv := os.Getenv("NORMAL_GO_TRACE_DIR"), os.Getenv("NORMAL_GO_TARGET"), os.Getenv("NORMAL_GO_DLV")
+	record := map[string]any{"exit_observed": false, "target_argv": append([]string{target}, os.Args[1:]...), "stacks": []any{}}
+	fail := func(err error) int { record["error"] = err.Error(); return 2 }
+	defer func() {
+		b, e := json.MarshalIndent(record, "", "  ")
+		if e == nil {
+			_ = os.WriteFile(filepath.Join(dir, "trace.json"), append(b, '\n'), 0600)
+		}
+	}()
+	if dir == "" || target == "" || dlv == "" {
+		return fail(fmt.Errorf("missing diagnostic launcher configuration"))
+	}
+	input, err := io.ReadAll(io.LimitReader(os.Stdin, 32769))
+	if err != nil {
+		return fail(err)
+	}
+	if len(input) > 32768 {
+		return fail(fmt.Errorf("diagnostic envelope exceeds bound"))
+	}
+	if err = os.WriteFile(filepath.Join(dir, "stdin.bin"), input, 0600); err != nil {
+		return fail(err)
+	}
+	outPath, errPath := filepath.Join(dir, "stdout.bin"), filepath.Join(dir, "stderr.bin")
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
+	defer cancel()
+	args := []string{"exec", target, "--headless", "--listen=127.0.0.1:0", "--api-version=2", "--redirect=stdin=" + filepath.Join(dir, "stdin.bin"), "--redirect=stdout=" + outPath, "--redirect=stderr=" + errPath, "--"}
+	args = append(args, os.Args[1:]...)
+	cmd := exec.CommandContext(ctx, dlv, args...)
+	logPath := filepath.Join(dir, "debugger.log")
+	log, err := os.Create(logPath)
+	if err != nil {
+		return fail(err)
+	}
+	defer log.Close()
+	cmd.Stdout = log
+	cmd.Stderr = log
+	if err = cmd.Start(); err != nil {
+		return fail(err)
+	}
+	defer func() {
+		cleanup := exec.Command("taskkill", "/PID", fmt.Sprint(cmd.Process.Pid), "/T", "/F")
+		_ = cleanup.Run()
+		_ = cmd.Wait()
+	}()
+	var conn net.Conn
+	deadline := time.Now().Add(15 * time.Second)
+	for time.Now().Before(deadline) {
+		data, _ := os.ReadFile(logPath)
+		for _, line := range strings.Split(string(data), "\n") {
+			const prefix = "API server listening at: "
+			if strings.HasPrefix(line, prefix) {
+				address := strings.TrimSpace(strings.TrimPrefix(line, prefix))
+				host, _, e := net.SplitHostPort(address)
+				if e != nil || host != "127.0.0.1" {
+					return fail(fmt.Errorf("debugger address is not loopback"))
+				}
+				conn, err = net.DialTimeout("tcp", address, time.Second)
+				break
+			}
+		}
+		if conn != nil {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if conn == nil {
+		return fail(fmt.Errorf("debugger listener unavailable: %v", err))
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
+	client := jsonrpc.NewClient(conn)
+	defer func() {
+		_ = conn.SetDeadline(time.Now().Add(time.Second))
+		var ignored any
+		_ = client.Call("RPCServer.Detach", map[string]any{"Kill": true}, &ignored)
+	}()
+	var version any
+	if err = client.Call("RPCServer.SetApiVersion", map[string]any{"APIVersion": 2}, &version); err != nil {
+		return fail(err)
+	}
+	var breakpoint any
+	spec := map[string]any{"Breakpoint": map[string]any{"name": "NormalClose", "functionName": "crypto/tls.(*Conn).Close", "continue": true, "goroutine": true, "stacktrace": 30, "LoadArgs": nil, "LoadLocals": nil}}
+	if err = client.Call("RPCServer.CreateBreakpoint", spec, &breakpoint); err != nil {
+		return fail(err)
+	}
+	stacks := []map[string]any{}
+	for count := 0; count < 16; count++ {
+		var response struct{ State state }
+		if err = client.Call("RPCServer.Command", map[string]any{"Name": "continue"}, &response); err != nil {
+			return fail(err)
+		}
+		s := response.State
+		record["target_pid"] = s.Pid
+		if s.Exited {
+			record["exit_observed"] = true
+			record["exit_status"] = s.ExitStatus
+			record["stacks"] = stacks
+			for _, stream := range []struct {
+				path string
+				out  *os.File
+			}{{outPath, os.Stdout}, {errPath, os.Stderr}} {
+				file, e := os.Open(stream.path)
+				if e != nil {
+					return fail(e)
+				}
+				_, e = io.Copy(stream.out, file)
+				_ = file.Close()
+				if e != nil {
+					return fail(e)
+				}
+			}
+			return s.ExitStatus
+		}
+		found := false
+		for _, t := range s.Threads {
+			if t.BP != nil && t.BP.Trace && t.Info != nil {
+				stacks = append(stacks, map[string]any{"thread_id": t.ID, "goroutine_id": t.GID, "frames": frames(t.Info.Stack)})
+				found = true
+			}
+		}
+		record["stacks"] = stacks
+		if !found {
+			return fail(fmt.Errorf("unexpected debugger stop; no normal-close tracepoint"))
+		}
+	}
+	return fail(fmt.Errorf("tracepoint population exceeds diagnostic bound"))
+}
+
+func main() { os.Exit(run()) }
