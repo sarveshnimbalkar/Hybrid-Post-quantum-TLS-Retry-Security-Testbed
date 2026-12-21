@@ -168,6 +168,7 @@ func run() int {
 	record["trace_functions"] = functions
 	installed := map[int]string{}
 	locations := map[int]any{}
+	tlsSource := ""
 	for index, function := range functions {
 		var breakpoint struct {
 			Breakpoint struct {
@@ -185,7 +186,10 @@ func run() int {
 			}
 			bp := spec["Breakpoint"].(map[string]any)
 			delete(bp, "functionName")
-			bp["file"], bp["line"] = "crypto/tls/conn.go", line
+			if tlsSource == "" {
+				return fail(fmt.Errorf("notification source path unresolved"))
+			}
+			bp["file"], bp["line"] = tlsSource, line
 		}
 		if err = client.Call("RPCServer.CreateBreakpoint", spec, &breakpoint); err != nil {
 			return fail(err)
@@ -195,6 +199,12 @@ func run() int {
 		}
 		if strings.HasPrefix(function, "crypto/tls/conn.go:") && fmt.Sprintf("crypto/tls/conn.go:%d", breakpoint.Breakpoint.Line) != function {
 			return fail(fmt.Errorf("line marker moved: %s", function))
+		}
+		if function == "crypto/tls.(*Conn).closeNotify" {
+			tlsSource = breakpoint.Breakpoint.File
+			if !strings.HasSuffix(strings.ReplaceAll(tlsSource, "\\", "/"), "/crypto/tls/conn.go") {
+				return fail(fmt.Errorf("unexpected notification source path"))
+			}
 		}
 		installed[breakpoint.Breakpoint.ID] = function
 		locations[breakpoint.Breakpoint.ID] = breakpoint.Breakpoint
