@@ -1,0 +1,21 @@
+# Normal Windows Go notification-write investigation
+
+| Fixed population | Application HTTP | Strict shutdown | Interpretation |
+|---|---:|---:|---|
+| [50815513993](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50815513993) | 0/3 | 0/3 | All three targets stopped during debugger setup; shortened source path unresolved. No TLS requests executed. Retained separately. |
+| [50815882028](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50815882028) | 3/3 | 3/3 | All three reached the nil-error TLS-helper write branch and notification-send return marker. Underlying Write was not separately marked. |
+| [50816208401](https://github.com/sarveshnimbalkar/Hybrid-Post-quantum-TLS-Retry-Security-Testbed/actions/runs/50816208401) | 3/3 | 3/3 | All three observed underlying Write return, then the nil-error TLS-helper branch in the same notification goroutine, followed by notification-send return. |
+
+The final artifact archive was downloaded in full and its SHA256 matched GitHub’s artifact digest. In the last population each underlying return precedes its nil-error marker by debugger stop order; the paired markers exclude the helper’s buffering-only path for those observed notification writes. The existing client passes its direct loopback TCP connection to tls.Client, without an intervening custom transport wrapper. This establishes local Write completion without error, not peer delivery.
+
+There were six actual normal requests in the two successful setup populations. No reset occurred in either population. These populations do not replace the earlier notification-entry-only failure (50812039468, request 01), in which entry was observed but write completion was not measured. Whether its notification write completed before its reset remains unresolved.
+
+The target remains the existing optimized Go client: no target-source changes, build-flag changes, group narrowing, faults, request retries, altered deadlines, socket options or endpoint behavior. Its actual exit status is preserved separately from debugger setup outcomes. The original strict endpoint assessment remains authoritative. The new workflow is manual-only, with the existing pinned SDKs and checksum-pinned isolated Delve.
+
+Line-marker source hashes are verified before target continuation. Full source paths come from the debugger's resolved notification-entry breakpoint. Location records contain only PCs, source locations, goroutine/thread identifiers and controller receipt times. No arguments, locals, keys, payload memory, variable writes or injected calls are requested. Full raw records and optimized targets are preserved outside Git; committed manifests bind their sizes and hashes.
+
+A nil-error TLS-helper return can include buffering. A separate underlying Write-return marker is needed to exclude that path; see [source/control-flow notes](WRITE_SOURCE_NOTES.md). Local write success does not establish peer receipt or processing. Debugger pauses can change scheduling; these small pass counts do not establish a fix or treatment effect. Controller UTC timestamps and Python exception-observation timestamps are not packet timestamps, and clock adjustment/observation delay limit ordering claims. Missing markers remain inconclusive.
+
+Reproduce offline with `python docs/go-normal-shutdown/check_notify_write.py` and the eight controls in `test_notify_write.py`. The checker binds saved records to workflow source commits, recomputes interpretations, verifies forwarded arguments/streams and declared attempt/connection populations, and checks original model input and golden hashes. It sends no TLS requests.
+
+No behavior-changing repair or published-result change is applied. Original model verdicts, predictions, schemas and golden data remain unchanged. Research paper work stays on hold. The remaining measurement is write completion during a reset-bearing operation, ideally without per-write debugger pauses; passive operating-system send-completion metadata would require reliable endpoint/caller correlation before it could answer that question. No additional identical batches are planned simply to seek a reset.

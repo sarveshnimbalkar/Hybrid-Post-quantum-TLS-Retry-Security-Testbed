@@ -12,7 +12,7 @@ predictions and golden values remain frozen.
 | Ordinary Java/socket interoperability | Both directions passed on laptop macOS and hosted Windows/macOS. [Acceptance](platform-checks/README.md) |
 | Ordinary Java/Python TLS interoperability | Six normal exchanges passed on each tested native platform. [Acceptance](normal-native-tls/README.md) |
 | Existing Java, Go and curl normal requests | Three requests per client passed on each tested platform; all original client sources unchanged. [Acceptance](existing-clients-normal/README.md) |
-| Windows Go shutdown diagnosis | Normal notification-only tracing reproduced one reset despite entering closeNotify through HTTP readLoop cleanup. New fixed populations: HTTP 6/6; strict shutdown 5/6. Notification write completion/peer receipt and intermittent cause remain unresolved; no repair applied. [Saved observations](go-normal-shutdown/BRANCH_RESULT.md) |
+| Windows Go shutdown diagnosis | Notification-only tracing reproduced a reset after closeNotify entry. New write-marker populations completed HTTP/strict shutdown 6/6; final three observed underlying Write return followed by nil-error return. No reset occurred in these batches, so completion during failing operations remains unresolved. No repair applied. [Write observations](go-normal-shutdown/WRITE_RESULT.md) |
 | Held behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code under the exact-behavior requirement. They are not completed fixes. [Limits](legacy-cleanup-2026-12-19/README.md) |
 | Original Windows installation | Unavailable; its historical environment/failure cause cannot be reconstructed from current runner passes. |
 
