@@ -22,6 +22,7 @@ type frame struct {
 	Function *struct {
 		Name string `json:"name"`
 	} `json:"function"`
+	Err string
 }
 type thread struct {
 	ID  int   `json:"id"`
@@ -48,9 +49,21 @@ func frames(in []frame) []map[string]any {
 		if f.Function != nil {
 			name = f.Function.Name
 		}
-		out = append(out, map[string]any{"pc": fmt.Sprintf("0x%x", f.PC), "function": name, "file": f.File, "line": f.Line})
+		row := map[string]any{"pc": fmt.Sprintf("0x%x", f.PC), "function": name, "file": f.File, "line": f.Line}
+		if f.Err != "" {
+			row["unwind_error"] = f.Err
+		}
+		out = append(out, row)
 	}
 	return out
+}
+
+func traceFunctions(branches bool) []string {
+	functions := []string{"crypto/tls.(*Conn).Close"}
+	if branches {
+		functions = append(functions, "crypto/tls.(*Conn).closeNotify", "net.(*conn).Close")
+	}
+	return functions
 }
 
 func run() int {
@@ -138,11 +151,26 @@ func run() int {
 	if err = client.Call("RPCServer.SetApiVersion", map[string]any{"APIVersion": 2}, &version); err != nil {
 		return fail(err)
 	}
-	var breakpoint any
-	spec := map[string]any{"Breakpoint": map[string]any{"name": "NormalClose", "functionName": "crypto/tls.(*Conn).Close", "continue": true, "goroutine": true, "stacktrace": 30, "LoadArgs": nil, "LoadLocals": nil}}
-	if err = client.Call("RPCServer.CreateBreakpoint", spec, &breakpoint); err != nil {
-		return fail(err)
+	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1")
+	record["trace_functions"] = functions
+	installed := map[int]string{}
+	for index, function := range functions {
+		var breakpoint struct {
+			Breakpoint struct {
+				ID    int      `json:"id"`
+				Addrs []uint64 `json:"addrs"`
+			}
+		}
+		spec := map[string]any{"Breakpoint": map[string]any{"name": fmt.Sprintf("NormalClose%d", index+1), "functionName": function, "continue": true, "goroutine": true, "stacktrace": 30, "LoadArgs": nil, "LoadLocals": nil}}
+		if err = client.Call("RPCServer.CreateBreakpoint", spec, &breakpoint); err != nil {
+			return fail(err)
+		}
+		if breakpoint.Breakpoint.ID <= 0 || len(breakpoint.Breakpoint.Addrs) == 0 {
+			return fail(fmt.Errorf("tracepoint has no resolved addresses: %s", function))
+		}
+		installed[breakpoint.Breakpoint.ID] = function
 	}
+	record["installed_tracepoints"] = installed
 	stacks := []map[string]any{}
 	for count := 0; count < 16; count++ {
 		var response struct{ State state }
@@ -174,7 +202,11 @@ func run() int {
 		found := false
 		for _, t := range s.Threads {
 			if t.BP != nil && t.BP.Trace && t.Info != nil {
-				stacks = append(stacks, map[string]any{"thread_id": t.ID, "goroutine_id": t.GID, "frames": frames(t.Info.Stack)})
+				function, known := installed[t.BP.ID]
+				if !known {
+					return fail(fmt.Errorf("unregistered tracepoint %d", t.BP.ID))
+				}
+				stacks = append(stacks, map[string]any{"thread_id": t.ID, "goroutine_id": t.GID, "frames": frames(t.Info.Stack), "trace_function": function, "stop_index": count, "observed_utc_ns": fmt.Sprint(time.Now().UnixNano())})
 				found = true
 			}
 		}

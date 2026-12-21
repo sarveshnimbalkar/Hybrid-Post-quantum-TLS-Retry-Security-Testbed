@@ -29,7 +29,7 @@ def trace_valid(trace: dict[str, object]) -> bool:
     )
 
 
-def run(output: Path, dlv: Path) -> dict[str, object]:
+def run(output: Path, dlv: Path, branches: bool = False) -> dict[str, object]:
     output.mkdir(parents=True, exist_ok=False)
     before = clients.hashes()
     env = dict(
@@ -71,6 +71,7 @@ def run(output: Path, dlv: Path) -> dict[str, object]:
                 NORMAL_GO_TRACE_DIR=str(trace_dir),
                 NORMAL_GO_TARGET=str(target),
                 NORMAL_GO_DLV=str(dlv),
+                NORMAL_GO_TRACE_BRANCH="1" if branches else "0",
             )
             try:
                 row = go_shutdown.observe(
@@ -103,6 +104,7 @@ def run(output: Path, dlv: Path) -> dict[str, object]:
         launcher_compile=launcher_record,
         delve_sha256=hashlib.sha256(dlv.read_bytes()).hexdigest(),
         traces=traces,
+        branch_mode=branches,
         tracing_complete=len(traces) == 3 and all(trace_valid(t) for t in traces),
         assessments=rows,
     )
@@ -114,8 +116,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--delve", type=Path, required=True)
+    parser.add_argument("--branches", action="store_true")
     args = parser.parse_args()
-    result = run(args.output.resolve(), args.delve.resolve())
+    result = run(args.output.resolve(), args.delve.resolve(), args.branches)
     print(
         json.dumps(
             {

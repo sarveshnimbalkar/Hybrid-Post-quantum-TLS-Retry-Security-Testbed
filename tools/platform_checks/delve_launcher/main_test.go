@@ -28,3 +28,20 @@ func TestEmptyFramesRemainEmpty(t *testing.T) {
 		t.Fatal("unexpected frames")
 	}
 }
+
+func TestBranchModeDoesNotChangeDefaultFunctions(t *testing.T) {
+	if got := traceFunctions(false); len(got) != 1 || got[0] != "crypto/tls.(*Conn).Close" {
+		t.Fatal(got)
+	}
+	got := traceFunctions(true)
+	if len(got) != 3 || got[1] != "crypto/tls.(*Conn).closeNotify" || got[2] != "net.(*conn).Close" {
+		t.Fatal(got)
+	}
+}
+
+func TestUnwindErrorIsRetainedWithoutVariables(t *testing.T) {
+	out := frames([]frame{{Err: "synthetic unavailable frame"}})
+	if out[0]["unwind_error"] != "synthetic unavailable frame" || len(out[0]) != 5 {
+		t.Fatal(out)
+	}
+}
