@@ -1,0 +1,83 @@
+{
+  "exit_observed": true,
+  "exit_status": 0,
+  "installed_tracepoints": {
+    "1": "crypto/tls.(*Conn).closeNotify"
+  },
+  "stacks": [
+    {
+      "frames": [
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/crypto/tls/conn.go",
+          "function": "crypto/tls.(*Conn).closeNotify",
+          "line": 1470,
+          "pc": "0x7ff79f74eace"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/crypto/tls/conn.go",
+          "function": "crypto/tls.(*Conn).Close",
+          "line": 1446,
+          "pc": "0x7ff79f74e9c9"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+          "function": "net/http.(*persistConn).closeLocked",
+          "line": 3185,
+          "pc": "0x7ff79f83a317"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+          "function": "net/http.(*persistConn).close",
+          "line": 3170,
+          "pc": "0x7ff79f83a1c5"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+          "function": "net/http.(*persistConn).readLoop.func1",
+          "line": 2457,
+          "pc": "0x7ff79f83e0c7"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+          "function": "net/http.(*persistConn).readLoop",
+          "line": 2651,
+          "pc": "0x7ff79f837d56"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+          "function": "net/http.(*Transport).dialConn.gowrap2",
+          "line": 2123,
+          "pc": "0x7ff79f83d757"
+        },
+        {
+          "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/runtime/asm_amd64.s",
+          "function": "runtime.goexit",
+          "line": 1264,
+          "pc": "0x7ff79f627e61"
+        }
+      ],
+      "goroutine_id": 9,
+      "observed_utc_ns": "1797860051653237100",
+      "stop_index": 0,
+      "thread_id": 9692,
+      "trace_function": "crypto/tls.(*Conn).closeNotify"
+    }
+  ],
+  "target_argv": [
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-rce9jr42\\existing-go.exe",
+    "--port",
+    "65379",
+    "--ca",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\goroutine-close-rce9jr42\\cert.pem",
+    "--operation",
+    "edd3822302e22bb58ea6d97ea8669427",
+    "--groups",
+    "H,C",
+    "--profile",
+    "default"
+  ],
+  "target_pid": 4884,
+  "trace_functions": [
+    "crypto/tls.(*Conn).closeNotify"
+  ]
+}
