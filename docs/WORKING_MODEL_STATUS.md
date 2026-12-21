@@ -12,7 +12,7 @@ predictions and golden values remain frozen.
 | Ordinary Java/socket interoperability | Both directions passed on laptop macOS and hosted Windows/macOS. [Acceptance](platform-checks/README.md) |
 | Ordinary Java/Python TLS interoperability | Six normal exchanges passed on each tested native platform. [Acceptance](normal-native-tls/README.md) |
 | Existing Java, Go and curl normal requests | Three requests per client passed on each tested platform; all original client sources unchanged. [Acceptance](existing-clients-normal/README.md) |
-| Windows Go shutdown diagnosis | Normal HTTP completion confirmed; intermittent strict teardown failure reproduced after response. Three passive capture modes did not expose correlated failing connection events. Cause unresolved; no repair applied. [Evidence](go-normal-shutdown/PASSIVE_COVERAGE.md) |
+| Windows Go shutdown diagnosis | WPR established client-side reset transmission and server receipt on exact test socket pairs. New batch: HTTP 12/12, strict shutdown 10/12; reset events occur in both passing and failing cases. Twelve actual Go process lifetimes matched despite earlier compiler PID reuse. Exact close call and differing SSL outcomes remain unresolved; no repair applied. [Evidence](go-normal-shutdown/WPR_RESULT.md) |
 | Held behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code under the exact-behavior requirement. They are not completed fixes. [Limits](legacy-cleanup-2026-12-19/README.md) |
 | Original Windows installation | Unavailable; its historical environment/failure cause cannot be reconstructed from current runner passes. |
 
@@ -23,5 +23,6 @@ No failed shutdown has been converted into PASS or hidden by a later clean run.
 
 Remaining functional work is the Windows Go close-cause diagnosis and any
 subsequent explicitly reviewed behavior change. A connection-visible Windows
-trace of a failing normal request is needed before claiming a cause or repair.
+trace now establishes reset direction, but a matching call-site observation is
+still needed before claiming the precise cause or a repair.
 These limits prevent an honest claim that every remaining issue is fixed.

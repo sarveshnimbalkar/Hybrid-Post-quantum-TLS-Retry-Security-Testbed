@@ -1,0 +1,131 @@
+{
+  "case": 10,
+  "sample": 0,
+  "argv": [
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\go-normal-shutdown-dqxvzpbn\\existing-go.exe",
+    "--port",
+    "49852",
+    "--ca",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\go-normal-shutdown-dqxvzpbn\\cert.pem",
+    "--operation",
+    "15f6249e309a9d81e6d90842dea09bdf",
+    "--groups",
+    "H,C",
+    "--profile",
+    "default"
+  ],
+  "captures": [
+    {
+      "request_line": "POST /operations/15f6249e309a9d81e6d90842dea09bdf HTTP/1.1\r\n",
+      "body_b64": "eyJvcGVyYXRpb25faWQiOiAiMTVmNjI0OWUzMDlhOWQ4MWU2ZDkwODQyZGVhMDliZGYiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAibm9ybWFsIHJlcXVlc3QifQ==",
+      "body_sha256": "1c4c9a67ad7d3b2810b1441b6661660cdca2d9a0e4b3b7d0f414e510bc6aa5c8",
+      "session": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "error": "TLS shutdown: ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+    }
+  ],
+  "events": [
+    {
+      "stage": "client.process_start",
+      "monotonic_ns": 152592527500,
+      "utc_ns": 1797841663358289600
+    },
+    {
+      "stage": "tcp.accept",
+      "monotonic_ns": 152601325400,
+      "utc_ns": 1797841663367087500,
+      "peer": [
+        "127.0.0.1",
+        49853
+      ],
+      "local": [
+        "127.0.0.1",
+        49852
+      ]
+    },
+    {
+      "stage": "ssl.wrap_socket.call",
+      "monotonic_ns": 152601388200,
+      "utc_ns": 1797841663367150000
+    },
+    {
+      "stage": "ssl.do_handshake.call",
+      "monotonic_ns": 152601443100,
+      "utc_ns": 1797841663367204900
+    },
+    {
+      "stage": "ssl.do_handshake.return",
+      "monotonic_ns": 152603079700,
+      "utc_ns": 1797841663368841900,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.wrap_socket.return",
+      "monotonic_ns": 152603087300,
+      "utc_ns": 1797841663368849100,
+      "returned_none": false
+    },
+    {
+      "stage": "ssl.sendall.call",
+      "monotonic_ns": 152603314900,
+      "utc_ns": 1797841663369076700,
+      "bytes": 155
+    },
+    {
+      "stage": "ssl.sendall.return",
+      "monotonic_ns": 152603389700,
+      "utc_ns": 1797841663369151500,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.unwrap.call",
+      "monotonic_ns": 152603401900,
+      "utc_ns": 1797841663369163700
+    },
+    {
+      "stage": "ssl.unwrap.c_call.shutdown",
+      "monotonic_ns": 152603415000,
+      "utc_ns": 1797841663369176800
+    },
+    {
+      "stage": "ssl.unwrap.c_exception.shutdown",
+      "monotonic_ns": 152603552700,
+      "utc_ns": 1797841663369314600
+    },
+    {
+      "stage": "ssl.unwrap.return",
+      "monotonic_ns": 152603558000,
+      "utc_ns": 1797841663369319800,
+      "returned_none": true
+    },
+    {
+      "stage": "endpoint.handler_return",
+      "monotonic_ns": 152603647900,
+      "utc_ns": 1797841663369409700,
+      "error": "TLS shutdown: ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+    },
+    {
+      "stage": "client.process_return",
+      "monotonic_ns": 152605102400,
+      "utc_ns": 1797841663370864600,
+      "returncode": 0
+    }
+  ],
+  "assessment": {
+    "application_complete": true,
+    "strict_pass": false,
+    "connection_count": 1,
+    "shutdown_errors": [
+      "TLS shutdown: ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+    ],
+    "errors": [
+      "endpoint: Expected one TLS 1.3 connection with one exact normal HTTP request"
+    ]
+  },
+  "request_sha256": "1c4c9a67ad7d3b2810b1441b6661660cdca2d9a0e4b3b7d0f414e510bc6aa5c8",
+  "client_attempt_finished_at": [
+    "2026-12-21T08:27:43.3689016Z"
+  ]
+}
