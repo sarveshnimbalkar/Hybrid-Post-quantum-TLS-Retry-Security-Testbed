@@ -1,0 +1,279 @@
+{
+  "declared_count": 3,
+  "observed_count": 3,
+  "application_completed": 3,
+  "strict_passed": 2,
+  "source_unchanged": true,
+  "binary_sha256": "19e62f7661488e265caaee2a27271f90ad8d2f0c97842c6a86ec956b65ac0b3a",
+  "compile": {
+    "version": {
+      "argv": [
+        "D:\\hostedtoolcache\\windows\\go\\1.27.4\\x64\\bin\\go.exe",
+        "version"
+      ],
+      "returncode": 0,
+      "stdout": "go version go1.27.4 windows/amd64\n",
+      "stderr": ""
+    },
+    "compile": {
+      "argv": [
+        "D:\\hostedtoolcache\\windows\\go\\1.27.4\\x64\\bin\\go.exe",
+        "build",
+        "-mod=readonly",
+        "-o",
+        "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\existing-go.exe",
+        "main.go"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "launcher_compile": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\go\\1.27.4\\x64\\bin\\go.EXE",
+      "build",
+      "-o",
+      "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\close-launcher.exe",
+      "D:\\a\\Hybrid-Post-quantum-TLS-Retry-Security-Testbed\\Hybrid-Post-quantum-TLS-Retry-Security-Testbed\\tools\\platform_checks\\delve_launcher\\main.go"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "delve_sha256": "316223648aff910a73f82944e1a10e50f9ca4b0384e29293a8d728c047b3400f",
+  "traces": [
+    {
+      "exit_observed": true,
+      "exit_status": 0,
+      "stacks": [
+        {
+          "frames": [
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/crypto/tls/conn.go",
+              "function": "crypto/tls.(*Conn).Close",
+              "line": 1422,
+              "pc": "0x7ff77081e96e"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).closeLocked",
+              "line": 3185,
+              "pc": "0x7ff77090a317"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).close",
+              "line": 3170,
+              "pc": "0x7ff77090a1c5"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop.func1",
+              "line": 2457,
+              "pc": "0x7ff77090e0c7"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop",
+              "line": 2651,
+              "pc": "0x7ff770907d56"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*Transport).dialConn.gowrap2",
+              "line": 2123,
+              "pc": "0x7ff77090d757"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/runtime/asm_amd64.s",
+              "function": "runtime.goexit",
+              "line": 1264,
+              "pc": "0x7ff7706f7e61"
+            }
+          ],
+          "goroutine_id": 18,
+          "thread_id": 9636
+        }
+      ],
+      "target_argv": [
+        "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\existing-go.exe",
+        "--port",
+        "53089",
+        "--ca",
+        "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\cert.pem",
+        "--operation",
+        "6c8c7e14ce5965b79e5ce78738927923",
+        "--groups",
+        "H,C",
+        "--profile",
+        "default"
+      ],
+      "target_pid": 1648
+    },
+    {
+      "exit_observed": true,
+      "exit_status": 0,
+      "stacks": [
+        {
+          "frames": [
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/crypto/tls/conn.go",
+              "function": "crypto/tls.(*Conn).Close",
+              "line": 1422,
+              "pc": "0x7ff77081e96e"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).closeLocked",
+              "line": 3185,
+              "pc": "0x7ff77090a317"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).close",
+              "line": 3170,
+              "pc": "0x7ff77090a1c5"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop.func1",
+              "line": 2457,
+              "pc": "0x7ff77090e0c7"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop",
+              "line": 2651,
+              "pc": "0x7ff770907d56"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*Transport).dialConn.gowrap2",
+              "line": 2123,
+              "pc": "0x7ff77090d757"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/runtime/asm_amd64.s",
+              "function": "runtime.goexit",
+              "line": 1264,
+              "pc": "0x7ff7706f7e61"
+            }
+          ],
+          "goroutine_id": 18,
+          "thread_id": 3680
+        }
+      ],
+      "target_argv": [
+        "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\existing-go.exe",
+        "--port",
+        "53093",
+        "--ca",
+        "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\cert.pem",
+        "--operation",
+        "2e1e85a3803f2032c7320d38c3dcdb7d",
+        "--groups",
+        "H,C",
+        "--profile",
+        "default"
+      ],
+      "target_pid": 4820
+    },
+    {
+      "exit_observed": true,
+      "exit_status": 0,
+      "stacks": [
+        {
+          "frames": [
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/crypto/tls/conn.go",
+              "function": "crypto/tls.(*Conn).Close",
+              "line": 1422,
+              "pc": "0x7ff77081e96e"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).closeLocked",
+              "line": 3185,
+              "pc": "0x7ff77090a317"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).close",
+              "line": 3170,
+              "pc": "0x7ff77090a1c5"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop.func1",
+              "line": 2457,
+              "pc": "0x7ff77090e0c7"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*persistConn).readLoop",
+              "line": 2651,
+              "pc": "0x7ff770907d56"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/net/http/transport.go",
+              "function": "net/http.(*Transport).dialConn.gowrap2",
+              "line": 2123,
+              "pc": "0x7ff77090d757"
+            },
+            {
+              "file": "D:/hostedtoolcache/windows/go/1.27.4/x64/src/runtime/asm_amd64.s",
+              "function": "runtime.goexit",
+              "line": 1264,
+              "pc": "0x7ff7706f7e61"
+            }
+          ],
+          "goroutine_id": 34,
+          "thread_id": 3972
+        }
+      ],
+      "target_argv": [
+        "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\existing-go.exe",
+        "--port",
+        "53097",
+        "--ca",
+        "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\goroutine-close-8zo_944v\\cert.pem",
+        "--operation",
+        "a5d5b7e35c4628c27899fd334f87acb9",
+        "--groups",
+        "H,C",
+        "--profile",
+        "default"
+      ],
+      "target_pid": 10152
+    }
+  ],
+  "tracing_complete": true,
+  "assessments": [
+    {
+      "application_complete": true,
+      "strict_pass": true,
+      "connection_count": 1,
+      "shutdown_errors": [],
+      "errors": []
+    },
+    {
+      "application_complete": true,
+      "strict_pass": false,
+      "connection_count": 1,
+      "shutdown_errors": [
+        "TLS shutdown: ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+      ],
+      "errors": [
+        "endpoint: Expected one TLS 1.3 connection with one exact normal HTTP request"
+      ]
+    },
+    {
+      "application_complete": true,
+      "strict_pass": true,
+      "connection_count": 1,
+      "shutdown_errors": [],
+      "errors": []
+    }
+  ]
+}

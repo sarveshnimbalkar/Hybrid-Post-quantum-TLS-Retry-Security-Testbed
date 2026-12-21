@@ -12,7 +12,7 @@ predictions and golden values remain frozen.
 | Ordinary Java/socket interoperability | Both directions passed on laptop macOS and hosted Windows/macOS. [Acceptance](platform-checks/README.md) |
 | Ordinary Java/Python TLS interoperability | Six normal exchanges passed on each tested native platform. [Acceptance](normal-native-tls/README.md) |
 | Existing Java, Go and curl normal requests | Three requests per client passed on each tested platform; all original client sources unchanged. [Acceptance](existing-clients-normal/README.md) |
-| Windows Go shutdown diagnosis | Endpoint reset direction established. Two later normal stack batches each completed HTTP 12/12 and strict shutdown 10/12, retaining four failures. Their failing reset events execute in Python/native TLS context; captured Go stacks in other contexts end at the syscall transition. Earlier disconnect ordering was observed, but the exact higher Go caller remains unassigned. No repair applied. [Stack evidence](go-normal-shutdown/STACK_RESULT.md), [earlier evidence](go-normal-shutdown/WPR_RESULT.md) |
+| Windows Go shutdown diagnosis | Goroutine tracing identifies HTTP readLoop's deferred cleanup → persistConn.close → closeLocked → tls.Conn.Close in all three normal operations, including one reset failure. HTTP 3/3; strict shutdown 2/3. Earlier populations remain preserved. Intermittent error causality remains open; no repair applied. [Caller evidence](go-normal-shutdown/GOROUTINE_RESULT.md) |
 | Held behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code under the exact-behavior requirement. They are not completed fixes. [Limits](legacy-cleanup-2026-12-19/README.md) |
 | Original Windows installation | Unavailable; its historical environment/failure cause cannot be reconstructed from current runner passes. |
 
@@ -23,7 +23,7 @@ No failed shutdown has been converted into PASS or hidden by a later clean run.
 
 Remaining functional work is the Windows Go close-cause diagnosis and any
 subsequent explicitly reviewed behavior change. A connection-visible Windows
-trace now establishes reset direction and execution context. A goroutine-aware
-caller observation for the earlier Go close is still needed before naming that
-caller or claiming a repair; the captured native stacks do not contain it.
+trace establishes reset direction and execution context. The Go caller is now
+observed for three normal operations. Further causal evidence is needed before
+claiming why shutdown fails intermittently or applying a behavioral repair.
 These limits prevent an honest claim that every remaining issue is fixed.
