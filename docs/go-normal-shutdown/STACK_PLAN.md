@@ -32,6 +32,23 @@ Paper stays on hold; stop at 20 percent remaining five-hour usage. A passing run
 does not establish a fix, and a call observed in one batch does not retroactively
 explain older records that lacked stacks.
 
+## Separately declared earlier-disconnect observation
+
+The first batch (50769330309) completed HTTP 12/12 and strict shutdown 10/12;
+both failures remain retained. In both, matched reset stacks execute in the
+endpoint Python process, not the Go process. Go-context stacks in other cases
+stop at the syscall/g0 transition. The first filter did not include the earlier
+graceful-disconnect request/completion events, so it cannot establish whether
+a Go close preceded the server-context reset.
+
+One additional batch of twelve fresh normal operations uses a separate profile
+adding event/stack IDs 1042 and 1043. All original client/endpoint settings and
+the binary-copy procedure remain identical. This tests that missing earlier
+phase, not whether more requests can obtain PASS. The first population is never
+replaced, and a later passing case is not a repair. Module bounds, stack match
+identifiers, process/thread context and lifetimes remain mandatory; missing
+goroutine frames cannot be reconstructed by guessing.
+
 References: [WPR event stacks](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/eventprovider),
 [event-specific stack filters](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/stackfilters),
 [Microsoft's process/loader requirement](https://devblogs.microsoft.com/performance-diagnostics/authoring-custom-profile-part3/).
