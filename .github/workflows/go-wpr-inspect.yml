@@ -28,6 +28,7 @@ jobs:
           mkdir -p compact
           python3 docs/go-normal-shutdown/inspect_wpr.py saved/events.xml compact/event-inventory.json
           python3 docs/go-normal-shutdown/extract_wpr.py saved/events.xml saved/observations compact/paired-tcp-events.json
+          python3 docs/go-normal-shutdown/extract_process_wpr.py saved/events.xml compact/paired-tcp-events.json compact/client-process-events.json
           python3 - <<'PY'
           import hashlib, json, os, shutil
           from pathlib import Path
