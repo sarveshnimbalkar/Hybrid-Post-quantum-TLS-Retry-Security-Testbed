@@ -1,0 +1,48 @@
+name: Normal Go close with passive WPR Network recording
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.11'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Start passive Network recording in bounded memory mode
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/wpr-go-close | Out-Null
+          wpr -profiles > artifacts/wpr-go-close/profiles.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wpr -profiledetails Network > artifacts/wpr-go-close/network-profile.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wpr -start Network
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NORMAL_GO_WPR_STARTED=1" >> $env:GITHUB_ENV
+      - name: Twelve unchanged normal Go operations
+        run: python -m tools.platform_checks.go_shutdown --output artifacts/wpr-go-close/observations
+      - name: Stop this recording and decode lifecycle metadata
+        if: always() && env.NORMAL_GO_WPR_STARTED == '1'
+        shell: pwsh
+        run: |
+          wpr -status > artifacts/wpr-go-close/status.txt
+          wpr -stop artifacts/wpr-go-close/network.etl -skipPdbGen
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tracerpt artifacts/wpr-go-close/network.etl -of XML -o artifacts/wpr-go-close/events.xml -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all normal observations and passive records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: normal-go-wpr-close
+          path: artifacts/wpr-go-close/
+          retention-days: 7
+          if-no-files-found: warn
