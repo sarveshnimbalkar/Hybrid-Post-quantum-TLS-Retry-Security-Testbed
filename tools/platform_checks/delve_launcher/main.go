@@ -64,7 +64,7 @@ func traceFunctions(branches bool, notificationOnly bool, writeMode ...bool) []s
 		return nil
 	}
 	if writes {
-		return []string{"crypto/tls.(*Conn).closeNotify", "crypto/tls/conn.go:1035", "crypto/tls/conn.go:1037", "crypto/tls/conn.go:1478"}
+		return []string{"crypto/tls.(*Conn).closeNotify", "crypto/tls/conn.go:1035", "crypto/tls/conn.go:1037", "crypto/tls/conn.go:1478", "crypto/tls/conn.go:954"}
 	}
 	if notificationOnly {
 		return []string{"crypto/tls.(*Conn).closeNotify"}
