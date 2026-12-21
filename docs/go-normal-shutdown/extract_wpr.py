@@ -36,6 +36,8 @@ def metadata(event: ET.Element) -> tuple[dict[str, Any], dict[str, str]]:
     data = {}
     for node in event.iter():
         tag = node.tag.rsplit("}", 1)[-1]
+        if tag == "Provider" and not node.attrib:
+            continue
         if tag in ("Provider", "TimeCreated", "Execution"):
             header[tag] = dict(node.attrib)
         elif tag in ("EventID", "Version", "Task", "Opcode"):

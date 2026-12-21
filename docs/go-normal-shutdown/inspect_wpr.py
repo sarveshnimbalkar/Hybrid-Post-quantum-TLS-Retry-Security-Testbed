@@ -22,8 +22,8 @@ for _, event in ET.iterparse(path, events=["end"]):  # noqa: S314
     data = {}
     for node in event.iter():
         tag = node.tag.rsplit("}", 1)[-1]
-        if tag == "Provider":
-            provider = node.attrib.get("Name", node.attrib.get("Guid", ""))
+        if tag == "Provider" and node.attrib:
+            provider = node.attrib.get("Name") or node.attrib.get("Guid", "")
         elif tag == "EventID":
             ident = node.text or ""
         elif tag == "Opcode":
