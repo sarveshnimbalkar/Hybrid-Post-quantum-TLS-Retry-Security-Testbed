@@ -30,12 +30,22 @@ func TestEmptyFramesRemainEmpty(t *testing.T) {
 }
 
 func TestBranchModeDoesNotChangeDefaultFunctions(t *testing.T) {
-	if got := traceFunctions(false); len(got) != 1 || got[0] != "crypto/tls.(*Conn).Close" {
+	if got := traceFunctions(false, false); len(got) != 1 || got[0] != "crypto/tls.(*Conn).Close" {
 		t.Fatal(got)
 	}
-	got := traceFunctions(true)
+	got := traceFunctions(true, false)
 	if len(got) != 3 || got[1] != "crypto/tls.(*Conn).closeNotify" || got[2] != "net.(*conn).Close" {
 		t.Fatal(got)
+	}
+}
+
+func TestNotificationOnlyDoesNotInstallPostNotificationMarker(t *testing.T) {
+	got := traceFunctions(false, true)
+	if len(got) != 1 || got[0] != "crypto/tls.(*Conn).closeNotify" {
+		t.Fatal(got)
+	}
+	if len(traceFunctions(true, true)) != 0 {
+		t.Fatal("conflicting modes accepted")
 	}
 }
 

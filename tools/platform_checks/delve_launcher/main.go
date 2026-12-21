@@ -58,7 +58,13 @@ func frames(in []frame) []map[string]any {
 	return out
 }
 
-func traceFunctions(branches bool) []string {
+func traceFunctions(branches bool, notificationOnly bool) []string {
+	if branches && notificationOnly {
+		return nil
+	}
+	if notificationOnly {
+		return []string{"crypto/tls.(*Conn).closeNotify"}
+	}
 	functions := []string{"crypto/tls.(*Conn).Close"}
 	if branches {
 		functions = append(functions, "crypto/tls.(*Conn).closeNotify", "net.(*conn).Close")
@@ -151,7 +157,10 @@ func run() int {
 	if err = client.Call("RPCServer.SetApiVersion", map[string]any{"APIVersion": 2}, &version); err != nil {
 		return fail(err)
 	}
-	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1")
+	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1", os.Getenv("NORMAL_GO_TRACE_NOTIFY_ONLY") == "1")
+	if len(functions) == 0 {
+		return fail(fmt.Errorf("conflicting trace modes"))
+	}
 	record["trace_functions"] = functions
 	installed := map[int]string{}
 	for index, function := range functions {
