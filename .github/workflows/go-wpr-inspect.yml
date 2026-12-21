@@ -1,0 +1,51 @@
+name: Offline inventory of saved normal Go WPR trace
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing WPR normal-request run to inspect without sending traffic
+        required: true
+        default: '50760084741'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: normal-go-wpr-close
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: saved
+      - name: Inventory schemas and preserve compact original records
+        env:
+          WPR_SOURCE_RUN: ${{ inputs.run_id }}
+        run: |
+          mkdir -p compact
+          python3 docs/go-normal-shutdown/inspect_wpr.py saved/events.xml compact/event-inventory.json
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          root = Path('saved')
+          manifest = {}
+          for p in sorted(root.rglob('*')):
+              if p.is_file():
+                  with p.open('rb') as stream:
+                      manifest[str(p.relative_to(root))] = {'bytes': p.stat().st_size, 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()}
+          Path('compact/artifact-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          Path('compact/source-run.json').write_text(json.dumps({'run_id': os.environ['WPR_SOURCE_RUN'], 'method': 'offline artifact read; no TLS execution'}) + '\n')
+          shutil.copytree(root / 'observations', Path('compact/observations'))
+          for name in ('profiles.txt', 'network-profile.txt', 'status.txt'):
+              shutil.copyfile(root / name, Path('compact') / name)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: normal-go-wpr-compact
+          path: compact/
+          retention-days: 7
+          if-no-files-found: warn
