@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -50,12 +51,74 @@ type attemptRecord struct {
 	Connections      []connectionRecord `json:"connections"`
 }
 
-func requestOnce(opts requestOptions, groups string, ordinal int) attemptRecord {
+// normalShutdownConn preserves the TLS connection type seen by net/http.
+// The callback is installed only for the ordinary default-profile cleanup.
+type normalShutdownConn struct {
+	net.Conn
+	beforeClose func() error
+	once        sync.Once
+	closeErr    error
+}
+
+func (c *normalShutdownConn) Close() error {
+	c.once.Do(func() {
+		var finishErr error
+		if c.beforeClose != nil {
+			finishErr = c.beforeClose()
+		}
+		c.closeErr = c.Conn.Close()
+		if c.closeErr == nil {
+			c.closeErr = finishErr
+		}
+	})
+	return c.closeErr
+}
+
+type normalShutdownPeer interface {
+	CloseWrite() error
+	Read([]byte) (int, error)
+}
+
+// Read through TLS before releasing the socket, rather than discarding raw data.
+// The existing read deadline bounds peer waiting; no new wait budget is added.
+// Go also maps record-boundary TCP EOF to io.EOF: this is not an alert receipt.
+func finishNormalTLS(peer normalShutdownPeer, closeWrite func() error, readTCP func([]byte) (int, error)) error {
+	if err := peer.CloseWrite(); err != nil {
+		return err
+	}
+	if err := closeWrite(); err != nil {
+		return err
+	}
+	if err := requireShutdownEOF(peer.Read, "TLS"); err != nil {
+		return err
+	}
+	// Finish the TCP receive half as well: TLS EOF can precede the peer's FIN.
+	return requireShutdownEOF(readTCP, "TCP")
+}
+
+func requireShutdownEOF(read func([]byte) (int, error), layer string) error {
+	var b [1]byte
+	n, err := read(b[:])
+	if n != 0 {
+		return errors.New("unexpected data during " + layer + " shutdown")
+	}
+	if err == io.EOF {
+		return nil
+	}
+	if err == nil {
+		return io.ErrNoProgress
+	}
+	return err
+}
+
+func requestOnce(opts requestOptions, groups string, ordinal int, normalCleanup ...bool) attemptRecord {
 	record := attemptRecord{Ordinal: ordinal, ConfiguredGroups: groups, StartedAt: stamp(), Connections: []connectionRecord{}}
 	ctx, cancel := context.WithTimeout(context.Background(), opts.timeout)
 	defer cancel()
 	var mu sync.Mutex
 	connections := []connectionRecord{}
+	cleanups := []*normalShutdownConn{}
+	orderly := len(normalCleanup) > 0 && normalCleanup[0]
 	curves := []tls.CurveID{}
 	for _, g := range strings.Split(groups, ",") {
 		if g == "H" {
@@ -79,9 +142,28 @@ func requestOnce(opts requestOptions, groups string, ordinal int) attemptRecord 
 			row.LocalAddress = raw.LocalAddr().String()
 			row.RemoteAddress = raw.RemoteAddr().String()
 			_ = raw.SetDeadline(time.Now().Add(opts.timeout))
-			secured := tls.Client(raw, config.Clone())
+			wire := raw
+			var cleanup *normalShutdownConn
+			var ready atomic.Bool
+			if orderly {
+				cleanup = &normalShutdownConn{Conn: raw}
+				wire = cleanup
+			}
+			secured := tls.Client(wire, config.Clone())
+			if cleanup != nil {
+				cleanup.beforeClose = func() error {
+					// Failed/canceled handshakes must release the socket without waiting.
+					if !ready.Load() || ctx.Err() != nil {
+						return nil
+					}
+					return finishNormalTLS(secured, func() error {
+						return raw.(*net.TCPConn).CloseWrite() // DialContext above always uses tcp4.
+					}, raw.Read)
+				}
+			}
 			err = secured.HandshakeContext(dialCtx)
 			if err == nil {
+				ready.Store(true)
 				state := secured.ConnectionState()
 				group := state.CurveID.String()
 				row.SelectedGroup = &group
@@ -89,6 +171,9 @@ func requestOnce(opts requestOptions, groups string, ordinal int) attemptRecord 
 				row.FinishedAt = stamp()
 				mu.Lock()
 				connections[index] = row
+				if cleanup != nil {
+					cleanups = append(cleanups, cleanup)
+				}
 				mu.Unlock()
 				return secured, nil
 			}
@@ -127,6 +212,15 @@ func requestOnce(opts requestOptions, groups string, ordinal int) attemptRecord 
 	}
 	if err != nil {
 		record.Error = err.Error()
+	}
+	// Complete normal-profile teardown synchronously before emitting its record.
+	// The HTTP error/JSON contract is unchanged: net/http owns close errors, while
+	// the independent strict endpoint check continues to reject failed shutdowns.
+	mu.Lock()
+	pending := append([]*normalShutdownConn(nil), cleanups...)
+	mu.Unlock()
+	for _, cleanup := range pending {
+		_ = cleanup.Close()
 	}
 	record.FinishedAt = stamp()
 	mu.Lock()
@@ -188,7 +282,7 @@ func run(args []string, input io.Reader, output io.Writer) int {
 	opts := requestOptions{*port, roots, time.Duration(*timeout) * time.Millisecond, *operation, payload}
 	attempts := []attemptRecord{}
 	for i, offer := range plan {
-		attempt := requestOnce(opts, offer, i+1)
+		attempt := requestOnce(opts, offer, i+1, *profile == "default")
 		attempts = append(attempts, attempt)
 		if !retryable(attempt.Status, attempt.Error) {
 			break

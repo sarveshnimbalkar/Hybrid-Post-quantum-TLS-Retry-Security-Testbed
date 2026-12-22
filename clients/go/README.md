@@ -33,5 +33,20 @@ policies are not claims of automatic Go library retry. Each wrapper request uses
 a fresh Transport. Per-request socket/TLS traces report actual connection calls;
 server and wire evidence must independently establish what arrived.
 
+Normal/default-profile teardown is completed before emitting the attempt record.
+The client sends its TLS shutdown notification, half-closes TCP sending, waits
+for TLS-reader EOF and TCP EOF, then releases the socket once. Peer reads retain
+the existing read deadline; no sleeps, retries or new timeout budget are added.
+Request bytes, trust and hostname checks, group configuration, JSON fields and
+HTTP error/exit policy are unchanged. Other wrapper policies retain their
+existing behavior. Go can map record-boundary TCP EOF to TLS-reader EOF, so that
+EOF alone is not evidence of receiving a TLS shutdown alert. The independent
+strict endpoint check remains required and is unchanged.
+
+Local repair verification is recorded in
+[`docs/go-normal-shutdown/CLEANUP_REPAIR.md`](../../docs/go-normal-shutdown/CLEANUP_REPAIR.md).
+Native Windows execution of the repaired build is still required; cross-building
+Windows executables is compile verification, not a native runtime result.
+
 Use the pinned portable toolchain documented in `docs/PHASE3_GO.md`. No external
 Go module dependencies are needed.
