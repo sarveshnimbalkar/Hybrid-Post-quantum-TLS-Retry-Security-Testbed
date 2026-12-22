@@ -14,10 +14,14 @@ from tools.platform_checks import check, go_shutdown
 from tools.platform_checks import existing_clients as clients
 
 
-def trace_valid(trace: dict[str, object]) -> bool:
+def trace_valid(trace: dict[str, object], exit_snapshot: bool = False) -> bool:
     stacks = trace.get("stacks")
     if trace.get("exit_observed") is not True or not isinstance(stacks, list):
         return False
+    if exit_snapshot:
+        return trace.get("snapshot_complete") is True and any(
+            isinstance(s, dict) and s.get("trace_function") == "os.Exit" for s in stacks
+        )
     return any(
         isinstance(s, dict)
         and isinstance(s.get("goroutine_id"), int)
@@ -35,9 +39,11 @@ def run(
     branches: bool = False,
     notify_only: bool = False,
     write_completion: bool = False,
+    exit_snapshot: bool = False,
 ) -> dict[str, object]:
-    if sum((branches, notify_only, write_completion)) > 1:
+    if sum((branches, notify_only, write_completion, exit_snapshot)) > 1:
         raise ValueError("Trace modes are mutually exclusive")
+    count = 12 if exit_snapshot else 3
     output.mkdir(parents=True, exist_ok=False)
     before = clients.hashes()
     env = dict(
@@ -71,7 +77,7 @@ def run(
             env,
             timeout=180,
         )
-        for index in range(3):
+        for index in range(count):
             trace_dir = output / f"trace-{index + 1:02}"
             trace_dir.mkdir()
             case_env = dict(
@@ -82,6 +88,7 @@ def run(
                 NORMAL_GO_TRACE_BRANCH="1" if branches else "0",
                 NORMAL_GO_TRACE_NOTIFY_ONLY="1" if notify_only else "0",
                 NORMAL_GO_TRACE_WRITE="1" if write_completion else "0",
+                NORMAL_GO_TRACE_EXIT="1" if exit_snapshot else "0",
             )
             try:
                 row = go_shutdown.observe(
@@ -104,7 +111,7 @@ def run(
         after_hash = hashlib.sha256(target.read_bytes()).hexdigest()
     unchanged = before == clients.hashes() and binary_hash == after_hash
     result = dict(
-        declared_count=3,
+        declared_count=count,
         observed_count=len(rows),
         application_completed=sum(r["application_complete"] is True for r in rows),
         strict_passed=sum(r["strict_pass"] is True for r in rows),
@@ -117,7 +124,9 @@ def run(
         branch_mode=branches,
         notification_only=notify_only,
         write_completion=write_completion,
-        tracing_complete=len(traces) == 3 and all(trace_valid(t) for t in traces),
+        exit_snapshot=exit_snapshot,
+        tracing_complete=len(traces) == count
+        and all(trace_valid(t, exit_snapshot) for t in traces),
         assessments=rows,
     )
     check.write_json(output / "summary.json", result)
@@ -132,6 +141,7 @@ def main() -> int:
     mode.add_argument("--branches", action="store_true")
     mode.add_argument("--notify-only", action="store_true")
     mode.add_argument("--write-completion", action="store_true")
+    mode.add_argument("--exit-snapshot", action="store_true")
     args = parser.parse_args()
     result = run(
         args.output.resolve(),
@@ -139,6 +149,7 @@ def main() -> int:
         args.branches,
         args.notify_only,
         args.write_completion,
+        args.exit_snapshot,
     )
     print(
         json.dumps(
@@ -157,8 +168,8 @@ def main() -> int:
     )
     return (
         0
-        if result["observed_count"] == 3
-        and result["strict_passed"] == 3
+        if result["observed_count"] == result["declared_count"]
+        and result["strict_passed"] == result["declared_count"]
         and result["source_unchanged"]
         and result["tracing_complete"]
         else 1

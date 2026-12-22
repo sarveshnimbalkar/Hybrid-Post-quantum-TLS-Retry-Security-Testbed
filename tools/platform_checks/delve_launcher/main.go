@@ -58,6 +58,66 @@ func frames(in []frame) []map[string]any {
 	return out
 }
 
+type rpcCaller interface{ Call(string, any, any) error }
+type goroutinePage struct {
+	Goroutines []struct {
+		ID int64 `json:"id"`
+	}
+	Nextg         int
+	TooManyGroups bool
+}
+
+// Snapshot only execution metadata. Never request arguments, locals or defers.
+func snapshotGoroutines(client rpcCaller) ([]map[string]any, error) {
+	rows := []map[string]any{}
+	seen := map[int64]bool{}
+	start := 0
+	incomplete := false
+	for page := 0; page < 4; page++ {
+		var list goroutinePage
+		if err := client.Call("RPCServer.ListGoroutines", map[string]any{"Start": start, "Count": 64}, &list); err != nil {
+			return rows, err
+		}
+		if list.TooManyGroups {
+			return rows, fmt.Errorf("goroutine listing truncated")
+		}
+		for _, g := range list.Goroutines {
+			if g.ID <= 0 || seen[g.ID] {
+				return rows, fmt.Errorf("invalid/duplicate goroutine identity")
+			}
+			seen[g.ID] = true
+			var stack struct{ Locations []frame }
+			row := map[string]any{"goroutine_id": g.ID}
+			err := client.Call("RPCServer.Stacktrace", map[string]any{"Id": g.ID, "Depth": 40, "Full": false, "Defers": false, "Opts": 0, "Cfg": nil}, &stack)
+			if err != nil {
+				row["error"] = err.Error()
+				incomplete = true
+			}
+			row["frames"] = frames(stack.Locations)
+			if len(stack.Locations) == 0 {
+				incomplete = true
+			}
+			for _, f := range stack.Locations {
+				if f.Err != "" {
+					incomplete = true
+				}
+			}
+			rows = append(rows, row)
+		}
+		if list.Nextg < 0 {
+			if incomplete || len(rows) == 0 {
+				return rows, fmt.Errorf("goroutine stacks incomplete")
+			}
+			return rows, nil
+		}
+		if list.Nextg <= start {
+			return rows, fmt.Errorf("goroutine pagination did not advance")
+		}
+		start = list.Nextg
+	}
+	return rows, fmt.Errorf("goroutine listing exceeded four pages")
+}
+
 func traceFunctions(branches bool, notificationOnly bool, writeMode ...bool) []string {
 	writes := len(writeMode) > 0 && writeMode[0]
 	if (branches && notificationOnly) || (writes && (branches || notificationOnly)) {
@@ -161,9 +221,16 @@ func run() int {
 	if err = client.Call("RPCServer.SetApiVersion", map[string]any{"APIVersion": 2}, &version); err != nil {
 		return fail(err)
 	}
+	exitSnapshot := os.Getenv("NORMAL_GO_TRACE_EXIT") == "1"
 	functions := traceFunctions(os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1", os.Getenv("NORMAL_GO_TRACE_NOTIFY_ONLY") == "1", os.Getenv("NORMAL_GO_TRACE_WRITE") == "1")
 	if len(functions) == 0 {
 		return fail(fmt.Errorf("conflicting trace modes"))
+	}
+	if exitSnapshot {
+		if os.Getenv("NORMAL_GO_TRACE_BRANCH") == "1" || os.Getenv("NORMAL_GO_TRACE_NOTIFY_ONLY") == "1" || os.Getenv("NORMAL_GO_TRACE_WRITE") == "1" {
+			return fail(fmt.Errorf("conflicting exit snapshot mode"))
+		}
+		functions = []string{"os.Exit"}
 	}
 	record["trace_functions"] = functions
 	installed := map[int]string{}
@@ -249,6 +316,14 @@ func run() int {
 				function, known := installed[t.BP.ID]
 				if !known {
 					return fail(fmt.Errorf("unregistered tracepoint %d", t.BP.ID))
+				}
+				if exitSnapshot && function == "os.Exit" {
+					rows, snapshotErr := snapshotGoroutines(client)
+					record["exit_goroutines"] = rows
+					record["snapshot_complete"] = snapshotErr == nil
+					if snapshotErr != nil {
+						record["snapshot_error"] = snapshotErr.Error()
+					}
 				}
 				stacks = append(stacks, map[string]any{"thread_id": t.ID, "goroutine_id": t.GID, "frames": frames(t.Info.Stack), "trace_function": function, "stop_index": count, "observed_utc_ns": fmt.Sprint(time.Now().UnixNano())})
 				found = true
