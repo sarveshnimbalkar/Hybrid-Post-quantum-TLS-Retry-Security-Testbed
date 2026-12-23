@@ -45,8 +45,9 @@ strict endpoint check remains required and is unchanged.
 
 Local repair verification is recorded in
 [`docs/go-normal-shutdown/CLEANUP_REPAIR.md`](../../docs/go-normal-shutdown/CLEANUP_REPAIR.md).
-Native Windows execution of the repaired build is still required; cross-building
-Windows executables is compile verification, not a native runtime result.
+Native Windows ARM64 and Windows x64 compatibility each pass 12/12 strict
+shutdowns; the exact tested configuration is recorded in
+[`WINDOWS_NATIVE_RESULT.md`](../../docs/go-normal-shutdown/WINDOWS_NATIVE_RESULT.md).
 
 Use the pinned portable toolchain documented in `docs/PHASE3_GO.md`. No external
 Go module dependencies are needed.

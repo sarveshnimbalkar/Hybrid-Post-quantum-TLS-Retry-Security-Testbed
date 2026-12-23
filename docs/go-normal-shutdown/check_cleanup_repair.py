@@ -131,5 +131,5 @@ if (
 ):
     raise ValueError("Golden invariants changed")
 print(
-    "Final local strict acceptance 12/12; development populations retained; 11 contracts and model/golden hashes unchanged. Native Windows runtime not verified."
+    "Final local strict acceptance 12/12; development populations retained; 11 contracts and model/golden hashes unchanged. Native Windows acceptance is verified separately by check_windows_native.py."
 )
