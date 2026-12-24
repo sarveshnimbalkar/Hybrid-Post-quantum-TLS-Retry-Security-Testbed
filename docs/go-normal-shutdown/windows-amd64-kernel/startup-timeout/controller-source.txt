@@ -1,0 +1,117 @@
+"""One declared Windows-only normal TLS population per existing target binary."""
+import ctypes
+import hashlib
+import json
+import os
+import platform
+import ssl
+import subprocess
+import sys
+import winreg
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "source"))
+
+
+def results_volume():
+    label = ctypes.create_unicode_buffer(260)
+    query = ctypes.windll.kernel32.GetVolumeInformationW
+    query.argtypes = [ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_wchar), ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+    query.restype = ctypes.c_int
+    for letter in "DEFGHIJKLMNOPQRSTUVWXYZ":
+        root = letter + ":\\"
+        if query(root, label, len(label), None, None, None, None, 0) and label.value == "PQC64DATA":
+            return Path(root)
+    raise RuntimeError("Dedicated results volume PQC64DATA not found")
+
+
+def digest_files():
+    manifest = json.loads((HERE / "bundle-manifest.json").read_text())
+    for name, expected in manifest.items():
+        if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != expected:
+            raise RuntimeError("Test bundle changed: " + name)
+    return manifest
+
+
+def main():
+    if os.name != "nt":
+        raise RuntimeError("This runner requires the native Windows kernel")
+    try:
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\MiniNT")
+    except FileNotFoundError:
+        pass
+    else:
+        key.Close()
+        raise RuntimeError("Full installed Windows required; WinPE is not acceptance")
+    out = results_volume() / "native-go-cleanup"
+    out.mkdir(exist_ok=False)
+    from tools.platform_checks import go_shutdown
+    if platform.machine() != "AMD64":
+        raise RuntimeError("Full amd64 Windows kernel required")
+    process_machine, native_machine = ctypes.c_ushort(), ctypes.c_ushort()
+    kernel = ctypes.windll.kernel32
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.IsWow64Process2.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ushort), ctypes.POINTER(ctypes.c_ushort)]
+    if not kernel.IsWow64Process2(kernel.GetCurrentProcess(), ctypes.byref(process_machine), ctypes.byref(native_machine)):
+        raise RuntimeError("Native machine query failed")
+    if native_machine.value != 0x8664 or process_machine.value != 0:
+        raise RuntimeError("Native amd64 kernel/process identity not established")
+    before = digest_files()
+    inventory = dict(system=platform.system(), release=platform.release(), version=platform.version(),
+                     machine=platform.machine(), python=sys.version, openssl=ssl.OPENSSL_VERSION,
+                     source_and_binary_sha256=before, declared_per_binary=12,
+                     python_executable=sys.executable, phase="installed Windows, not WinPE",
+                     architecture_notes="Full amd64 Windows kernel and amd64 processes; CPU emulated by QEMU on an Apple Silicon host.")
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion") as key:
+        inventory["windows_edition"] = {name: winreg.QueryValueEx(key, name)[0] for name in ("ProductName", "EditionID", "CurrentBuild", "DisplayVersion")}
+    inventory["process_machine"] = process_machine.value
+    inventory["native_machine"] = native_machine.value
+    inventory["cpu_emulation"] = True
+    inventory["kernel_version"] = tuple(sys.getwindowsversion().platform_version)
+    (out / "inventory.json").write_text(json.dumps(inventory, indent=2)+"\n")
+    variants = {}
+    for arch in ("amd64",):
+        folder = out / arch
+        folder.mkdir()
+        binary = HERE / "bin" / ("go-" + arch + ".exe")
+        version = subprocess.run([str(binary), "--version"], capture_output=True, timeout=30)
+        (folder / "version.stdout.bin").write_bytes(version.stdout)
+        (folder / "version.stderr.bin").write_bytes(version.stderr)
+        rows = []
+        for index in range(12):
+            try:
+                row = go_shutdown.observe(binary, HERE / "fixture", dict(os.environ), folder / ("request-%02d" % (index+1)), index)
+            except Exception as error:
+                row = dict(application_complete=False, strict_pass=False,
+                           shutdown_errors=[], errors=[type(error).__name__ + ": " + str(error)])
+            rows.append(row)
+        unchanged = before == digest_files()
+        summary = go_shutdown.summarize(rows, unchanged)
+        summary["version_exit_status"] = version.returncode
+        if version.returncode != 0:
+            summary["all_clean"] = False
+        (folder / "cases.json").write_text(json.dumps(rows, indent=2)+"\n")
+        (folder / "summary.json").write_text(json.dumps(summary, indent=2)+"\n")
+        variants[arch] = summary
+    complete = all(row["all_clean"] for row in variants.values())
+    (out / "result.json").write_text(json.dumps(dict(variants=variants, all_clean=complete,
+         no_faults=True, no_group_narrowing=True, no_request_retries=True), indent=2)+"\n")
+    return 0 if complete else 1
+
+
+if __name__ == "__main__":
+    try:
+        status = main()
+    except Exception as error:
+        try:
+            target = results_volume() / "native-validation-setup-error.txt"
+        except Exception:
+            target = Path(os.environ.get("SystemDrive", "C:") + "\\") / "native-validation-setup-error.txt"
+        target.write_text(type(error).__name__ + ": " + str(error) + "\n")
+        status = 2
+    # Shuts down only this newly created Windows guest, after preserving records.
+    if os.name == "nt":
+        system32 = Path(os.environ["SystemRoot"]) / "System32"
+        subprocess.run([str(system32 / "shutdown.exe"), "/s", "/t", "0"], check=False)
+    raise SystemExit(status)

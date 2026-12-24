@@ -1,0 +1,70 @@
+"""One-time, version-only Windows runtime inventory. No TLS requests."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import time
+import winreg
+
+from run_native import digest_files, results_volume
+
+HERE = Path(__file__).resolve().parent
+
+
+def main():
+    if os.name != "nt" or platform.machine() != "AMD64":
+        raise RuntimeError("Installed amd64 Windows required")
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\MiniNT"):
+            pass
+    except FileNotFoundError:
+        pass
+    else:
+        raise RuntimeError("WinPE is not an installed Windows runtime")
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-version-inventory.cmd"
+    startup.unlink(missing_ok=True)
+    out = results_volume() / "runtime-inventory-cpu1"
+    out.mkdir(exist_ok=False)
+    process_machine, native_machine = ctypes.c_ushort(), ctypes.c_ushort()
+    kernel = ctypes.windll.kernel32
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.IsWow64Process2.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ushort), ctypes.POINTER(ctypes.c_ushort)]
+    if not kernel.IsWow64Process2(kernel.GetCurrentProcess(), ctypes.byref(process_machine), ctypes.byref(native_machine)):
+        raise RuntimeError("Native machine query failed")
+    if (native_machine.value, process_machine.value) != (0x8664, 0):
+        raise RuntimeError("Native amd64 kernel/process identity not established")
+    before = digest_files()
+    record = dict(system=platform.system(), machine=platform.machine(),
+                  native_machine=native_machine.value, process_machine=process_machine.value,
+                  kernel_version=tuple(sys.getwindowsversion().platform_version),
+                  python=sys.version, cpu_count=os.cpu_count(), cpu_emulation=True,
+                  script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  source_and_binary_sha256=before, timeout_seconds=30, tls_requests=0,
+                  started_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    (out / "inventory.json").write_text(json.dumps(record, indent=2) + "\n")
+    start = time.monotonic()
+    try:
+        result = subprocess.run([str(HERE / "bin/go-amd64.exe"), "--version"], capture_output=True, timeout=30)
+        stdout, stderr = result.stdout, result.stderr
+        status = dict(timed_out=False, exit_status=result.returncode)
+    except subprocess.TimeoutExpired as error:
+        stdout, stderr = error.stdout or b"", error.stderr or b""
+        status = dict(timed_out=True, exit_status=None, error="Go --version exceeded unchanged 30-second timeout")
+    status.update(elapsed_seconds=time.monotonic() - start, source_unchanged=before == digest_files(), tls_requests=0)
+    (out / "stdout.bin").write_bytes(stdout)
+    (out / "stderr.bin").write_bytes(stderr)
+    (out / "result.json").write_text(json.dumps(status, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        (results_volume() / "runtime-inventory-cpu1-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"), "/s", "/t", "0"], check=False)

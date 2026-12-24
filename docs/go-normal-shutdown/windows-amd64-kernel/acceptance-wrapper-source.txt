@@ -1,0 +1,36 @@
+"""Run the original fixed normal cohort once in a separate output directory."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import run_native
+
+
+if __name__ == "__main__":
+    volume = run_native.results_volume()
+    parent = volume / "cpu1-acceptance"
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-acceptance-cpu1.cmd"
+    try:
+        startup.unlink(missing_ok=True)
+        parent.mkdir(exist_ok=False)
+        (parent / "controller-environment.json").write_text(json.dumps(dict(
+            cpu_count=os.cpu_count(), cpu_emulation=True,
+            wrapper_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            original_controller_sha256=hashlib.sha256((HERE / "run_native.py").read_bytes()).hexdigest(),
+            original_controller_unchanged=True,
+            scope="Fixed 12 normal TLS requests; original timeouts and assessments unchanged",
+        ), indent=2) + "\n")
+        if os.cpu_count() != 1:
+            raise RuntimeError("Declared single-vCPU diagnostic environment differs")
+        run_native.results_volume = lambda: parent
+        status = run_native.main()
+        (parent / "controller-exit-status.txt").write_text(str(status) + "\n")
+    except Exception as error:
+        (volume / "cpu1-acceptance-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"), "/s", "/t", "0"], check=False)

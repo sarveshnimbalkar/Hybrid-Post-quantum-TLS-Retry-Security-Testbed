@@ -3,8 +3,8 @@
 This status separates completed engineering from unresolved observations.
 Research paper work remains on hold. Verdict logic, schemas, predictions and
 golden values remain frozen. The explicitly authorized normal Go connection
-cleanup is repaired and validated on macOS and native Windows ARM64, with
-Windows x64 compatibility checked separately.
+cleanup is repaired and validated on macOS, native Windows ARM64, Windows x64
+compatibility, and a full amd64 Windows kernel with CPU emulation on this laptop.
 
 | Work | Status and record |
 | --- | --- |
@@ -15,6 +15,7 @@ Windows x64 compatibility checked separately.
 | Ordinary Java/Python TLS interoperability | Six normal exchanges passed on each tested native platform. [Acceptance](normal-native-tls/README.md) |
 | Existing Java, Go and curl normal requests | Three requests per client passed on each tested platform; all original client sources unchanged. [Acceptance](existing-clients-normal/README.md) |
 | Windows Go shutdown diagnosis / repair | Cleanup repair 5214d4bf validated: final native macOS strict 12/12; native Windows ARM64 strict 12/12; Windows x64 compatibility strict 12/12. Zero shutdown errors in these cohorts; historical failures retained. Nine race-enabled cleanup controls pass. [Native acceptance and scope](go-normal-shutdown/WINDOWS_NATIVE_RESULT.md) |
+| Full amd64 Windows normal Go verification | Completed locally: application and strict shutdown 12/12, zero endpoint errors, one-vCPU QEMU CPU emulation. Earlier zero-request startup failure retained. Physical amd64 hardware remains untested. [Record and offline verifier](go-normal-shutdown/WINDOWS_AMD64_RESULT.md) |
 | Held behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code under the exact-behavior requirement. They are not completed fixes. [Limits](legacy-cleanup-2026-12-19/README.md) |
 | Original Windows installation | Unavailable; its historical environment/failure cause cannot be reconstructed from current runner passes. |
 
@@ -24,7 +25,8 @@ historical; the isolated platform additions did not rerun experimental studies.
 No failed shutdown has been converted into PASS or hidden by a later clean run.
 
 The authorized normal-cleanup repair and its local native Windows validation
-are complete for the recorded configurations. The x64 Windows binary was run
-through Windows compatibility on an ARM64 kernel, not on a native amd64 kernel.
+are complete for the recorded configurations. The earlier x64 compatibility run
+used an ARM64 kernel. A separate full amd64-kernel/process cohort now passes on
+this laptop with QEMU CPU emulation; it is not a physical amd64 hardware test.
 Historical failures remain unchanged; finite acceptance is not universal OS or
 cryptographic assurance. No original verdict, schema or golden data changed.

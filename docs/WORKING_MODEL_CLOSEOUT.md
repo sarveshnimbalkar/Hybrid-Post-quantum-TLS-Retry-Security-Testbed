@@ -2,6 +2,8 @@
 
 **Authorized normal-cleanup repair and native Windows acceptance completed locally.** Native macOS, native Windows ARM64, and Windows x64 compatibility each pass strict normal shutdown 12/12 in the recorded configurations.
 
+A separate full amd64 Windows-kernel/process cohort also passes application and strict shutdown 12/12, with zero endpoint errors, under QEMU CPU emulation on this laptop. [Architecture scope and records](go-normal-shutdown/WINDOWS_AMD64_RESULT.md). Physical amd64 hardware remains untested.
+
 | Scope | State |
 |---|---|
 | Recorded typing, audit, legacy cleanup and Vulture triage | Completed scope unchanged; see [current status](WORKING_MODEL_STATUS.md) |
@@ -9,6 +11,7 @@
 | Normal/default Go cleanup | Repaired locally in 5214d4bf: TLS notification, TCP send-half-close, TLS/TCP EOF and synchronized physical close |
 | Local repair acceptance | Nine race-enabled cleanup tests; go vet; final macOS normal HTTP/strict shutdown 12/12; 11 application/schema contract checks |
 | Windows / Intel macOS builds | Windows amd64/arm64 and macOS amd64 compile; native Windows ARM64 and Windows x64 compatibility each pass 12/12 strict shutdowns |
+| Full amd64 Windows kernel/processes | Normal Go cohort passed 12/12 strict shutdowns on the settled one-vCPU emulated guest; initial 30-second version-startup failure retained with zero TLS requests |
 | Historical Windows failures | All retained unchanged; exit-only workflow remains HTTP 12/12 and strict 8/12 |
 | Verdicts, schemas, predictions and golden data | No changes; original 157 input hashes remain identical |
 | Held unrelated behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code |
