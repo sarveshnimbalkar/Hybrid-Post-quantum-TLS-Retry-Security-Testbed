@@ -1,0 +1,96 @@
+"""Bounded version-only startup comparison; no TLS requests or changed deadlines."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import time
+import winreg
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from run_native import digest_files, results_volume
+
+
+def clocks():
+    kernel = ctypes.windll.kernel32
+    kernel.GetTickCount64.restype = ctypes.c_ulonglong
+    idle, system, user = (ctypes.c_ulonglong() for _ in range(3))
+    if not kernel.GetSystemTimes(ctypes.byref(idle), ctypes.byref(system), ctypes.byref(user)):
+        raise OSError("GetSystemTimes failed")
+    return dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                wall=time.time(), monotonic=time.monotonic(), uptime_ms=kernel.GetTickCount64(),
+                idle_100ns=idle.value, kernel_100ns=system.value, user_100ns=user.value)
+
+
+def probe(out, index, trace=False):
+    env = dict(os.environ)
+    if trace:
+        env["GODEBUG"] = "inittrace=1"
+    before = clocks()
+    try:
+        result = subprocess.run([str(HERE / "bin/go-amd64.exe"), "--version"],
+                                capture_output=True, timeout=30, env=env)
+        stdout, stderr = result.stdout, result.stderr
+        row = dict(timed_out=False, exit_status=result.returncode)
+    except subprocess.TimeoutExpired as error:
+        stdout, stderr = error.stdout or b"", error.stderr or b""
+        row = dict(timed_out=True, exit_status=None)
+    row.update(index=index, initialization_trace=trace, timeout_seconds=30,
+               before=before, after=clocks(), tls_requests=0)
+    (out / (str(index) + ".stdout.bin")).write_bytes(stdout)
+    (out / (str(index) + ".stderr.bin")).write_bytes(stderr)
+    (out / (str(index) + ".json")).write_text(json.dumps(row, indent=2) + "\n")
+    return row
+
+
+def main():
+    if os.name != "nt" or platform.machine() != "AMD64" or os.cpu_count() != 2:
+        raise RuntimeError("Declared full amd64 Windows, two-vCPU environment required")
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\MiniNT"):
+            pass
+    except FileNotFoundError:
+        pass
+    else:
+        raise RuntimeError("WinPE is not runtime acceptance")
+    process_machine, native_machine = ctypes.c_ushort(), ctypes.c_ushort()
+    kernel = ctypes.windll.kernel32
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.IsWow64Process2.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ushort), ctypes.POINTER(ctypes.c_ushort)]
+    if not kernel.IsWow64Process2(kernel.GetCurrentProcess(), ctypes.byref(process_machine), ctypes.byref(native_machine)):
+        raise RuntimeError("Native architecture query failed")
+    if (native_machine.value, process_machine.value) != (0x8664, 0):
+        raise RuntimeError("Native amd64 kernel/process identity required")
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-cold-start-study.cmd"
+    startup.unlink(missing_ok=True)
+    out = results_volume() / "cold-start-cpu2-study"
+    out.mkdir(exist_ok=False)
+    before = digest_files()
+    inventory = dict(machine=platform.machine(), cpu_count=os.cpu_count(), cpu_emulation=True,
+                     native_machine=native_machine.value, process_machine=process_machine.value,
+                     kernel_version=tuple(sys.getwindowsversion().platform_version), python=sys.version,
+                     script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                     source_and_binary_sha256=before, clocks=clocks(),
+                     relevant_environment={k: os.environ.get(k) for k in ("GOMAXPROCS", "GODEBUG")},
+                     declared_plain_probes=3, trace_rule="One additional inittrace probe only if a plain probe fails",
+                     timeout_seconds=30, tls_requests=0)
+    (out / "inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
+    rows = [probe(out, index) for index in range(1, 4)]
+    if any(row["timed_out"] or row["exit_status"] != 0 for row in rows):
+        rows.append(probe(out, 4, trace=True))
+    (out / "result.json").write_text(json.dumps(dict(probes=rows,
+        source_unchanged=before == digest_files(), tls_requests=0), indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        (results_volume() / "cold-start-cpu2-study-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"), "/s", "/t", "0"], check=False)
