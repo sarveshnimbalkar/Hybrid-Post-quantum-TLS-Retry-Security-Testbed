@@ -1,0 +1,60 @@
+"""Validate ETW APIs and provider coverage without launching Go or TLS."""
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from native_etw import Session, PROVIDERS
+from run_native import results_volume
+from run_fresh_followup import command
+
+if __name__ == "__main__":
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-native-etw-preflight.cmd"
+    startup.unlink(missing_ok=True)
+    out = results_volume() / "native-api-preflight"
+    out.mkdir(exist_ok=False)
+    system32 = Path(os.environ["SystemRoot"]) / "System32"
+    session = None
+    workload_complete = False
+    report_complete = False
+    try:
+        if not ctypes.windll.shell32.IsUserAnAdmin():
+            raise RuntimeError("Standard UAC elevation required")
+        for name, guid in PROVIDERS.items():
+            row = command(out, "query-" + name, [str(system32 / "logman.exe"), "query", "providers", name], 120)
+            if guid.lower() not in row.stdout.decode("utf-8", errors="replace").lower():
+                raise RuntimeError("Provider GUID differs: " + name)
+        (out / "source-hashes.json").write_text(json.dumps({name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+            for name in ("native_etw.py", "run_native_preflight.py")}, indent=2) + "\n")
+        session = Session(out / "preflight.etl")
+        session.start()
+        marker = out / "preflight-marker.txt"
+        marker.write_text("Task-owned file I/O marker; no Go or TLS\n")
+        if "Task-owned" not in marker.read_text():
+            raise RuntimeError("File marker read failed")
+        before = time.monotonic()
+        child = subprocess.run([str(system32 / "cmd.exe"), "/d", "/c", "exit", "0"], capture_output=True, timeout=30)
+        (out / "workload.json").write_text(json.dumps(dict(child_exit=child.returncode,
+            elapsed_seconds=time.monotonic() - before, go_launches=0, tls_requests=0), indent=2) + "\n")
+        workload_complete = child.returncode == 0
+    except Exception as error:
+        (out / "error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        if session is not None:
+            try:
+                (out / "session-statistics.json").write_text(json.dumps(session.stop(), indent=2) + "\n")
+                command(out, "trace-report", [str(system32 / "tracerpt.exe"), str(out / "preflight.etl"),
+                    "-o", str(out / "events.xml"), "-of", "XML", "-summary", str(out / "summary.txt"),
+                    "-report", str(out / "report.xml"), "-y"], 180)
+                report_complete = True
+            except Exception as error:
+                (out / "finalization-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+        (out / "completion.json").write_text(json.dumps(dict(workload_complete=workload_complete,
+            report_complete=report_complete, go_launches=0, tls_requests=0), indent=2) + "\n")
+        subprocess.run([str(system32 / "shutdown.exe"), "/s", "/t", "0"], check=False)

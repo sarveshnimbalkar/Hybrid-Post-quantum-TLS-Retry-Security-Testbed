@@ -1,0 +1,94 @@
+"""Small Windows ETW controller for bounded process/file tracing."""
+import ctypes as C
+import time
+import uuid
+
+U32 = C.c_uint32
+U64 = C.c_uint64
+
+
+class GUID(C.Structure):
+    _fields_ = [("Data1", U32), ("Data2", C.c_uint16), ("Data3", C.c_uint16), ("Data4", C.c_ubyte * 8)]
+
+
+class WNODE(C.Structure):
+    _fields_ = [("BufferSize", U32), ("ProviderId", U32), ("HistoricalContext", U64),
+                ("TimeStamp", C.c_int64), ("Guid", GUID), ("ClientContext", U32), ("Flags", U32)]
+
+
+class PROPERTIES(C.Structure):
+    _fields_ = [("Wnode", WNODE), ("BufferSize", U32), ("MinimumBuffers", U32),
+                ("MaximumBuffers", U32), ("MaximumFileSize", U32), ("LogFileMode", U32),
+                ("FlushTimer", U32), ("EnableFlags", U32), ("AgeLimit", C.c_int32),
+                ("NumberOfBuffers", U32), ("FreeBuffers", U32), ("EventsLost", U32),
+                ("BuffersWritten", U32), ("LogBuffersLost", U32), ("RealTimeBuffersLost", U32),
+                ("LoggerThreadId", C.c_void_p), ("LogFileNameOffset", U32), ("LoggerNameOffset", U32)]
+
+
+PROVIDERS = {
+    "Microsoft-Windows-Kernel-Process": "22fb2cd6-0e7b-422b-a0c7-2fad1fd0e716",
+    "Microsoft-Windows-Kernel-File": "edd08927-9cc4-4e65-b970-c2560fb5c289",
+}
+
+
+class Session:
+    def __init__(self, path, name="PQCNativeStartupTrace"):
+        if C.sizeof(PROPERTIES) != 120 or C.sizeof(WNODE) != 48:
+            raise RuntimeError("Expected Windows amd64 ETW structure layout")
+        self.name = name
+        session = (name + "\0").encode("utf-16-le")
+        filename = (str(path) + "\0").encode("utf-16-le")
+        size = C.sizeof(PROPERTIES) + len(session) + len(filename)
+        self.buffer = C.create_string_buffer(size)
+        self.p = C.cast(self.buffer, C.POINTER(PROPERTIES))
+        self.p.contents.Wnode.BufferSize = size
+        self.p.contents.Wnode.Guid = GUID.from_buffer_copy(uuid.uuid4().bytes_le)
+        self.p.contents.Wnode.ClientContext = 1
+        self.p.contents.Wnode.Flags = 0x00020000
+        self.p.contents.BufferSize = 64
+        self.p.contents.MinimumBuffers = 16
+        self.p.contents.MaximumBuffers = 64
+        self.p.contents.MaximumFileSize = 128
+        self.p.contents.LogFileMode = 2
+        self.p.contents.FlushTimer = 1
+        self.p.contents.LoggerNameOffset = C.sizeof(PROPERTIES)
+        self.p.contents.LogFileNameOffset = C.sizeof(PROPERTIES) + len(session)
+        C.memmove(C.addressof(self.buffer) + self.p.contents.LoggerNameOffset, session, len(session))
+        C.memmove(C.addressof(self.buffer) + self.p.contents.LogFileNameOffset, filename, len(filename))
+        self.handle = U64()
+        self.active = False
+        self.calls = []
+        self.api = C.WinDLL("advapi32", use_last_error=True)
+        self.api.StartTraceW.argtypes = [C.POINTER(U64), C.c_wchar_p, C.POINTER(PROPERTIES)]
+        self.api.StartTraceW.restype = U32
+        self.api.EnableTraceEx2.argtypes = [U64, C.POINTER(GUID), U32, C.c_ubyte, U64, U64, U32, C.c_void_p]
+        self.api.EnableTraceEx2.restype = U32
+        self.api.ControlTraceW.argtypes = [U64, C.c_wchar_p, C.POINTER(PROPERTIES), U32]
+        self.api.ControlTraceW.restype = U32
+
+    def call(self, label, function, *args):
+        before = time.monotonic()
+        code = int(function(*args))
+        self.calls.append(dict(api=label, status=code, elapsed_seconds=time.monotonic() - before))
+        if code:
+            raise OSError(code, label + " failed")
+
+    def start(self):
+        self.call("StartTraceW", self.api.StartTraceW, C.byref(self.handle), self.name, self.p)
+        self.active = True
+        # The caller stops the owned session in finally, including partial-enable failures.
+        for name, text in PROVIDERS.items():
+            guid = GUID.from_buffer_copy(uuid.UUID(text).bytes_le)
+            self.call("EnableTraceEx2:" + name, self.api.EnableTraceEx2,
+                      self.handle, C.byref(guid), 1, 5, U64(0xffffffffffffffff), U64(0), 10000, None)
+
+    def stop(self):
+        if self.active:
+            self.call("ControlTraceW:STOP", self.api.ControlTraceW, self.handle, self.name, self.p, 1)
+            self.active = False
+        props = self.p.contents
+        return dict(events_lost=props.EventsLost, buffers_lost=props.LogBuffersLost,
+                    buffers_written=props.BuffersWritten, buffer_kib=props.BufferSize,
+                    maximum_file_mib=props.MaximumFileSize,
+                    circular_wrap_possible=props.BuffersWritten * props.BufferSize > props.MaximumFileSize * 1024,
+                    calls=self.calls)
