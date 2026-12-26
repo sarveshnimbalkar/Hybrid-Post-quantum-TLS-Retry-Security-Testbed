@@ -1,0 +1,55 @@
+"""First Go launches with process/thread/image ETW, without CPU sampling."""
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from run_native import results_volume
+from run_cold_start_study import main as run_probes
+from run_fresh_followup import command
+
+if __name__ == "__main__":
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-process-lifecycle-trace.cmd"
+    startup.unlink(missing_ok=True)
+    out = results_volume() / "process-lifecycle-trace"
+    out.mkdir(exist_ok=False)
+    system32 = Path(os.environ["SystemRoot"]) / "System32"
+    logman = str(system32 / "logman.exe")
+    started = False
+    probes_completed = False
+    trace_completed = False
+    report_completed = False
+    try:
+        if not ctypes.windll.shell32.IsUserAnAdmin():
+            raise RuntimeError("Standard UAC elevation required")
+        (out / "wrapper-sha256.txt").write_text(hashlib.sha256(Path(__file__).read_bytes()).hexdigest() + "\n")
+        command(out, "provider-query", [logman, "query", "providers", "Microsoft-Windows-Kernel-Process"], 120)
+        command(out, "trace-start", [logman, "create", "trace", "PQCGoStartupLifecycle", "-o", str(out / "startup.etl"),
+            "-p", "Microsoft-Windows-Kernel-Process", "0xffffffffffffffff", "5", "-f", "bincirc", "-max", "128", "-bs", "64", "-nb", "16", "64", "-ets"], 120)
+        started = True
+        run_probes()
+        probes_completed = True
+    except Exception as error:
+        (out / "error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        if started:
+            try:
+                command(out, "trace-stop", [logman, "stop", "PQCGoStartupLifecycle", "-ets"], 120)
+                trace_completed = (out / "startup.etl").is_file() and (out / "startup.etl").stat().st_size > 0
+                command(out, "trace-report", [str(system32 / "tracerpt.exe"), str(out / "startup.etl"),
+                    "-o", str(out / "events.xml"), "-of", "XML", "-summary", str(out / "summary.txt"),
+                    "-report", str(out / "report.xml"), "-y"], 180)
+                report_completed = True
+            except Exception as error:
+                (out / "trace-finalization-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+        (out / "completion.json").write_text(json.dumps(dict(probes_completed=probes_completed,
+            trace_completed=trace_completed, report_completed=report_completed, tls_requests=0,
+            original_go_timeout_seconds=30, first_login_capture=False,
+            provider="Microsoft-Windows-Kernel-Process", coverage="Process/thread/image lifecycle; no sampled CPU stacks",
+            prior_wpr_attempts_preserved=True), indent=2) + "\n")
+        subprocess.run([str(system32 / "shutdown.exe"), "/s", "/t", "0"], check=False)

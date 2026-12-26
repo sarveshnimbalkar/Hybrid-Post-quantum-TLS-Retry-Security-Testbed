@@ -1,0 +1,80 @@
+"""Prepared first-logon trace wrapper; package beside the pinned probe helpers."""
+import hashlib
+import json
+import os
+import ctypes
+import datetime
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from run_native import results_volume
+from run_cold_start_study import main as run_probes
+
+
+def command(out, name, argv, timeout):
+    start = dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), monotonic=time.monotonic())
+    try:
+        result = subprocess.run(argv, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        (out / (name + ".stdout.bin")).write_bytes(error.stdout or b"")
+        (out / (name + ".stderr.bin")).write_bytes(error.stderr or b"")
+        (out / (name + ".timing.json")).write_text(json.dumps(dict(start=start,
+            elapsed_seconds=time.monotonic() - start["monotonic"], timeout_seconds=timeout,
+            timed_out=True, exit_status=None), indent=2) + "\n")
+        raise
+    (out / (name + ".stdout.bin")).write_bytes(result.stdout)
+    (out / (name + ".stderr.bin")).write_bytes(result.stderr)
+    (out / (name + ".status.txt")).write_text(str(result.returncode) + "\n")
+    (out / (name + ".timing.json")).write_text(json.dumps(dict(start=start,
+        elapsed_seconds=time.monotonic() - start["monotonic"], timeout_seconds=timeout,
+        timed_out=False, exit_status=result.returncode), indent=2) + "\n")
+    if result.returncode:
+        raise RuntimeError(name + " failed; trace must not be reported as complete")
+    return result
+
+
+if __name__ == "__main__":
+    startup = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-fresh-trace-followup.cmd"
+    startup.unlink(missing_ok=True)
+    volume = results_volume()
+    out = volume / "fresh-install-followup-trace"
+    out.mkdir(exist_ok=False)
+    wpr = Path(os.environ["SystemRoot"]) / "System32/wpr.exe"
+    started = False
+    probes_completed = False
+    trace_completed = False
+    try:
+        (out / "wrapper-sha256.txt").write_text(hashlib.sha256(Path(__file__).read_bytes()).hexdigest() + "\n")
+        (out / "environment.json").write_text(json.dumps(dict(cpu_count=os.cpu_count(),
+            admin=bool(ctypes.windll.shell32.IsUserAnAdmin()),
+            kernel_version=tuple(sys.getwindowsversion().platform_version),
+            python=sys.version, cpu_emulation=True,
+            relevant_environment={k: os.environ.get(k) for k in ("GOMAXPROCS", "GODEBUG")}), indent=2) + "\n")
+        if not ctypes.windll.shell32.IsUserAnAdmin():
+            raise RuntimeError("Standard UAC elevation required for WPR")
+        if not wpr.is_file():
+            raise RuntimeError("Required WPR is unavailable; do not substitute an untraced pass")
+        profiles = command(out, "wpr-profiles", [str(wpr), "-profiles"], 120)
+        if b"GeneralProfile" not in profiles.stdout:
+            raise RuntimeError("Required GeneralProfile not listed")
+        command(out, "wpr-start", [str(wpr), "-start", "GeneralProfile", "-filemode"], 120)
+        started = True
+        run_probes()
+        probes_completed = True
+    except Exception as error:
+        (out / "error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        if started:
+            try:
+                command(out, "wpr-stop", [str(wpr), "-stop", str(out / "startup.etl")], 180)
+                trace_completed = (out / "startup.etl").is_file() and (out / "startup.etl").stat().st_size > 0
+            except Exception as error:
+                (out / "trace-stop-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+        (out / "completion.json").write_text(json.dumps(dict(probes_completed=probes_completed,
+            trace_completed=trace_completed, tls_requests=0,
+            original_go_timeout_seconds=30, recorder_management_timeouts=[120,120,180], first_login_capture=False, first_go_launch_after_prior_recorder_failure=True, observer_overhead="WPR runs before first Go launch"), indent=2) + "\n")
+        subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"), "/s", "/t", "0"], check=False)
