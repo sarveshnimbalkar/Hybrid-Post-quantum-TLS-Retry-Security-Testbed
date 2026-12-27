@@ -1,0 +1,123 @@
+"""One predeclared ordinary cold-boot attempt with deadline-failure diagnostics."""
+import ctypes
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+sys.path.insert(0,str(HERE / "source"))
+from native_etw import Session
+from run_native import digest_files,results_volume
+from run_cold_start_study import clocks
+
+OUT = results_volume() / "fresh-install-replay-02"
+OUT.mkdir(exist_ok=False)
+OriginalPopen = subprocess.Popen
+spawn_record = None
+
+
+def save(name,value):
+    (OUT/name).write_text(json.dumps(value,indent=2)+"\n")
+
+
+class CapturingPopen(OriginalPopen):
+    def __init__(self,*args,**kwargs):
+        global spawn_record
+        before = clocks()
+        super().__init__(*args,**kwargs)
+        spawn_record = dict(before=before,after=clocks(),pid=self.pid)
+
+    def communicate(self,*args,**kwargs):
+        try:
+            return super().communicate(*args,**kwargs)
+        except subprocess.TimeoutExpired:
+            save("deadline-failure.json",dict(clocks=clocks(),pid=self.pid,
+                poll=self.poll(),verdict="TIMEOUT",timeout_seconds=30,
+                diagnostic_capture_budget_seconds=15))
+            helper = OriginalPopen([sys.executable,str(HERE/"dump_child.py"),str(self.pid),str(OUT)],
+                stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            try:
+                stdout,stderr = helper.communicate(timeout=15)
+                save("dump-helper.json",dict(exit_status=helper.returncode,timed_out=False))
+            except subprocess.TimeoutExpired:
+                helper.kill()
+                stdout,stderr = helper.communicate()
+                save("dump-helper.json",dict(exit_status=helper.returncode,timed_out=True))
+            (OUT/"dump-helper.stdout.bin").write_bytes(stdout)
+            (OUT/"dump-helper.stderr.bin").write_bytes(stderr)
+            raise
+
+
+session = None
+version = None
+try:
+    if not ctypes.windll.shell32.IsUserAnAdmin() or os.cpu_count()!=2:
+        raise RuntimeError("Elevated two-vCPU guest required")
+    save("environment.json",dict(cpu_count=os.cpu_count(),first_ever_launch=True,
+        cold_boot_existing_guest=False,first_login_fresh_install=True,admin=True,clocks=clocks(),
+        relevant_environment={k:os.environ.get(k) for k in ("GOMAXPROCS","GODEBUG")},
+        source_hashes={n:hashlib.sha256((HERE/n).read_bytes()).hexdigest()
+            for n in ("run_repro.py","dump_child.py","native_etw.py")}))
+    usage = shutil.disk_usage(OUT)
+    save("live-storage.json",dict(total=usage.total,free=usage.free,trace_reservation_mib=128))
+    if usage.free <= 128*1024*1024:
+        raise OSError(112,"Insufficient results space for trace reservation")
+    session = Session(OUT/"replay.etl",name="PQCColdReplayTrace")
+    session.start()
+    from tools.platform_checks import go_shutdown
+    baseline = digest_files()
+    save("bundle-before.json",baseline)
+    before = clocks()
+    try:
+        subprocess.Popen = CapturingPopen
+        result = subprocess.run([str(HERE/"bin/go-amd64.exe"),"--version"],capture_output=True,timeout=30)
+        version = dict(timed_out=False,exit_status=result.returncode,before=before,after=clocks())
+        (OUT/"version.stdout.bin").write_bytes(result.stdout)
+        (OUT/"version.stderr.bin").write_bytes(result.stderr)
+    except subprocess.TimeoutExpired as error:
+        version = dict(timed_out=True,exit_status=None,before=before,after=clocks())
+        (OUT/"version.stdout.bin").write_bytes(error.stdout or b"")
+        (OUT/"version.stderr.bin").write_bytes(error.stderr or b"")
+    finally:
+        subprocess.Popen = OriginalPopen
+        save("version.json",version)
+        if spawn_record is not None:
+            save("spawn.json",spawn_record)
+    if version is None or version["timed_out"] or version["exit_status"]!=0:
+        raise RuntimeError("Version preflight failed; no TLS acceptance claimed")
+    rows = []
+    for index in range(12):
+        try:
+            row = go_shutdown.observe(HERE/"bin/go-amd64.exe",HERE/"fixture-current",dict(os.environ),OUT/("request-%02d"%(index+1)),index)
+        except Exception as error:
+            row = dict(application_complete=False,strict_pass=False,shutdown_errors=[],errors=[type(error).__name__+": "+str(error)])
+        rows.append(row)
+        save("cases.json",rows)
+    save("result.json",go_shutdown.summarize(rows,baseline==digest_files()))
+except Exception as error:
+    save("error.json",dict(type=type(error).__name__,error=str(error)))
+finally:
+    subprocess.Popen = OriginalPopen
+    if session is not None:
+        try:
+            save("session-statistics.json",session.stop())
+        except OSError as error:
+            save("trace-error.json",dict(error=str(error)))
+    if (OUT/"replay.etl").is_file():
+        try:
+            decoded = subprocess.run([str(Path(os.environ["SystemRoot"])/"System32/tracerpt.exe"),str(OUT/"replay.etl"),"-o",str(OUT/"events.xml"),"-of","XML","-summary",str(OUT/"summary.txt"),"-y"],capture_output=True,timeout=180)
+            (OUT/"decode.stdout.bin").write_bytes(decoded.stdout)
+            (OUT/"decode.stderr.bin").write_bytes(decoded.stderr)
+            save("decode.json",dict(exit_status=decoded.returncode,timed_out=False))
+        except subprocess.TimeoutExpired:
+            save("decode.json",dict(exit_status=None,timed_out=True))
+    save("completion.json",dict(version_completed=version is not None,
+        version_timed_out=version["timed_out"] if version else None,
+        timeout_seconds=30,post_timeout_diagnostic_budget_seconds=15,
+        tls_result_present=(OUT/"result.json").is_file()))
+    subprocess.run([str(Path(os.environ["SystemRoot"])/"System32/shutdown.exe"),"/s","/t","0"],check=False)

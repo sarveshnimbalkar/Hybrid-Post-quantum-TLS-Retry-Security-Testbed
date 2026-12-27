@@ -6,6 +6,8 @@ The remaining identified local runtime investigation is also complete. See the [
 
 A subsequently requested [instrumented cold-boot replay](go-normal-shutdown/COLD_REPLAY_RESULT.md) completed with a 4.986-second version pass, strict normal TLS 12/12 and zero trace loss. No failing run was reproduced. Its offline verifier includes the prior verification chain; the recorder-storage preparation failure is retained separately.
 
+A further [fresh-install first-login retry](go-normal-shutdown/FRESH_REPLAY_02_RESULT.md) completed with a 6.365-second first version pass, strict normal TLS 12/12 and zero trace loss. The historical timeout remains unexplained; the failure-only dump helper was not exercised.
+
 A separate full amd64 Windows-kernel/process cohort also passes application and strict shutdown 12/12, with zero endpoint errors, under QEMU CPU emulation on this laptop. [Architecture scope and records](go-normal-shutdown/WINDOWS_AMD64_RESULT.md). Physical amd64 hardware remains untested.
 
 | Scope | State |

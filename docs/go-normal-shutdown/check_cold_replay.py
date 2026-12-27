@@ -128,14 +128,14 @@ def check_timing() -> None:
     )
 
 
-def check_tls() -> None:
+def check_tls(data: Path = DATA) -> None:
     sys.path.insert(0, str(ROOT.parents[1]))
     from tools.platform_checks import existing_clients, go_shutdown
 
-    cases = load("observations/cases.json")
+    cases = json.loads((data / "observations/cases.json").read_text())
     require(len(cases) == 12, "TLS case count differs")
     for index, expected in enumerate(cases, 1):
-        folder = DATA / "observations" / f"request-{index:02d}"
+        folder = data / "observations" / f"request-{index:02d}"
         row = json.loads((folder / "observation.json").read_text())
         argv = row["argv"]
         require(
@@ -161,13 +161,16 @@ def check_tls() -> None:
         )
     summary = go_shutdown.summarize(cases, True)
     require(
-        summary == load("observations/result.json") and summary["all_clean"] is True,
+        summary == json.loads((data / "observations/result.json").read_text())
+        and summary["all_clean"] is True,
         "Original normal TLS summary differs",
     )
 
 
-def check_private(root: Path) -> None:
-    for name, expected in load("private-capture-hashes.json").items():
+def check_private(root: Path, data_root: Path = DATA) -> None:
+    for name, expected in json.loads(
+        (data_root / "private-capture-hashes.json").read_text()
+    ).items():
         path = root / name
         require(path.stat().st_size == expected["bytes"], "Private capture size differs")
         digest = hashlib.sha256()
@@ -213,7 +216,7 @@ def check_private(root: Path) -> None:
         )
         for s in starts
     ]
-    expected = load("trace-summary.json")
+    expected = json.loads((data_root / "trace-summary.json").read_text())
     require(
         dict(counts) == expected["provider_counts"]
         and dict(matches) == expected["go_event_counts"],
