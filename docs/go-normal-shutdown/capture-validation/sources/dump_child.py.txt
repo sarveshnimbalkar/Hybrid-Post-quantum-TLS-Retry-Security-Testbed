@@ -1,0 +1,40 @@
+"""Capture a normal startup process only after its deadline has already failed."""
+import ctypes as C
+import json
+import msvcrt
+from pathlib import Path
+import sys
+
+pid = int(sys.argv[1])
+out = Path(sys.argv[2])
+kernel = C.WinDLL("kernel32",use_last_error=True)
+kernel.OpenProcess.argtypes = [C.c_uint32,C.c_int,C.c_uint32]
+kernel.OpenProcess.restype = C.c_void_p
+kernel.CloseHandle.argtypes = [C.c_void_p]
+kernel.GetExitCodeProcess.argtypes = [C.c_void_p,C.POINTER(C.c_uint32)]
+kernel.GetProcessTimes.argtypes = [C.c_void_p]+[C.POINTER(C.c_uint64)]*4
+report = dict(pid=pid)
+handle = kernel.OpenProcess(0x410,False,pid)
+try:
+    if not handle:
+        raise C.WinError(C.get_last_error())
+    code = C.c_uint32()
+    report["exit_query_ok"] = bool(kernel.GetExitCodeProcess(handle,C.byref(code)))
+    report["exit_code"] = code.value
+    values = [C.c_uint64() for _ in range(4)]
+    report["times_query_ok"] = bool(kernel.GetProcessTimes(handle,*[C.byref(x) for x in values]))
+    report["times_100ns"] = dict(zip(["creation","exit","kernel","user"],[x.value for x in values]))
+    api = C.WinDLL("dbghelp",use_last_error=True).MiniDumpWriteDump
+    api.argtypes = [C.c_void_p,C.c_uint32,C.c_void_p,C.c_uint32,C.c_void_p,C.c_void_p,C.c_void_p]
+    api.restype = C.c_int
+    with (out / "timeout.dmp").open("wb") as stream:
+        report["dump_written"] = bool(api(handle,pid,msvcrt.get_osfhandle(stream.fileno()),0,None,None,None))
+        report["dump_winerror"] = 0 if report["dump_written"] else C.get_last_error()
+except OSError as error:
+    report["error"] = str(error)
+finally:
+    if handle:
+        kernel.CloseHandle(handle)
+    (out / "process-snapshot.json").write_text(json.dumps(report,indent=2)+"\n")
+
+raise SystemExit(0 if report.get("dump_written") else 1)

@@ -1,0 +1,77 @@
+EEE...
+======================================================================
+ERROR: test_decode_error_preserves_timeout (__main__.TimeoutCaptureTests.test_decode_error_preserves_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 4, in preserve_timeout
+    return operation()
+           ^^^^^^^^^^^
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 30, in operation
+    raise original
+subprocess.TimeoutExpired: Command '['go-amd64.exe', '--version']' timed out after 30 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 51, in test_decode_error_preserves_timeout
+    self.check_capture_error(ValueError("decode failed"))
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 37, in check_capture_error
+    MODULE.preserve_timeout(operation, capture)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 6, in preserve_timeout
+    capture(timeout)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 34, in capture
+    raise capture_error
+ValueError: decode failed
+
+======================================================================
+ERROR: test_helper_launch_error_preserves_timeout (__main__.TimeoutCaptureTests.test_helper_launch_error_preserves_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 4, in preserve_timeout
+    return operation()
+           ^^^^^^^^^^^
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 30, in operation
+    raise original
+subprocess.TimeoutExpired: Command '['go-amd64.exe', '--version']' timed out after 30 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 45, in test_helper_launch_error_preserves_timeout
+    self.check_capture_error(OSError("launch failed"))
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 37, in check_capture_error
+    MODULE.preserve_timeout(operation, capture)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 6, in preserve_timeout
+    capture(timeout)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 34, in capture
+    raise capture_error
+OSError: launch failed
+
+======================================================================
+ERROR: test_permission_error_preserves_timeout (__main__.TimeoutCaptureTests.test_permission_error_preserves_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 4, in preserve_timeout
+    return operation()
+           ^^^^^^^^^^^
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 30, in operation
+    raise original
+subprocess.TimeoutExpired: Command '['go-amd64.exe', '--version']' timed out after 30 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 48, in test_permission_error_preserves_timeout
+    self.check_capture_error(PermissionError("no access"))
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 37, in check_capture_error
+    MODULE.preserve_timeout(operation, capture)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/timeout_capture.py", line 6, in preserve_timeout
+    capture(timeout)
+  File "/var/folders/rl/k2kppscj369cgvr1rq7w5rn40000gn/T/tmpxx0pwpbu/test_timeout_capture.py", line 34, in capture
+    raise capture_error
+PermissionError: no access
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (errors=3)

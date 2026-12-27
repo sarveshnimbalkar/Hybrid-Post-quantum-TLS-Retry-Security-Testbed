@@ -1,0 +1,66 @@
+"""Normal TLS cohort, then healthy-control dump validation; no induced TLS failure."""
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+sys.path.insert(0,str(HERE/"source"))
+from run_native import digest_files,results_volume
+from timeout_capture import preserve_timeout
+from tools.platform_checks import go_shutdown
+
+OUT=results_volume()/"capture-validation"
+OUT.mkdir(exist_ok=False)
+
+
+def save(name,value):
+    (OUT/name).write_text(json.dumps(value,indent=2)+"\n")
+
+
+try:
+    before=digest_files()
+    save("inventory.json",dict(admin=bool(ctypes.windll.shell32.IsUserAnAdmin()),cpu_count=os.cpu_count(),
+        source_and_binary_sha256=before,source_hashes={n:hashlib.sha256((HERE/n).read_bytes()).hexdigest()
+        for n in ("run_validation.py","dump_child.py","timeout_capture.py","run_repro.py")},
+        validation_kind="healthy Python control after normal TLS; not a failing Go run"))
+    def unexpected_capture(error):
+        save("unexpected-timeout.json",dict(type=type(error).__name__,error=str(error)))
+    version=preserve_timeout(lambda:subprocess.run([str(HERE/"bin/go-amd64.exe"),"--version"],capture_output=True,timeout=30),unexpected_capture)
+    save("version.json",dict(exit_status=version.returncode,timeout_seconds=30))
+    if version.returncode!=0:raise RuntimeError("Version prerequisite failed")
+    rows=[]
+    for i in range(12):
+        rows.append(go_shutdown.observe(HERE/"bin/go-amd64.exe",HERE/"fixture-current",dict(os.environ),OUT/f"request-{i+1:02d}",i))
+        save("cases.json",rows)
+    save("result.json",go_shutdown.summarize(rows,before==digest_files()))
+    positive=OUT/"healthy-control";positive.mkdir()
+    result=subprocess.run([sys.executable,str(HERE/"dump_child.py"),str(os.getpid()),str(positive)],capture_output=True,timeout=30)
+    snapshot=json.loads((positive/"process-snapshot.json").read_text())
+    raw=(positive/"timeout.dmp").read_bytes()
+    signature,_,count,offset=struct.unpack_from("<4sIII",raw)
+    streams={}
+    for i in range(count):
+        kind,size,rva=struct.unpack_from("<III",raw,offset+i*12)
+        if rva+size>len(raw):raise ValueError("Dump stream outside file")
+        streams[kind]=dict(bytes=size,rva=rva)
+    valid=signature==b"MDMP" and 3 in streams and 4 in streams and snapshot.get("dump_written") is True and result.returncode==0
+    save("dump-validation.json",dict(validation_kind="healthy Python parent after completed TLS",target_pid=os.getpid(),
+        helper_exit_status=result.returncode,valid=valid,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
+        signature=signature.decode("ascii"),streams=streams,exit_code_at_capture=snapshot.get("exit_code")))
+    if not valid:raise RuntimeError("Healthy-control dump invalid")
+    negative=OUT/"invalid-pid-control";negative.mkdir()
+    result=subprocess.run([sys.executable,str(HERE/"dump_child.py"),"0",str(negative)],capture_output=True,timeout=30)
+    snapshot=json.loads((negative/"process-snapshot.json").read_text())
+    save("negative-validation.json",dict(validation_kind="invalid PID API error; no TLS fault",helper_exit_status=result.returncode,
+        error_recorded=bool(snapshot.get("error")),dump_created=(negative/"timeout.dmp").exists()))
+    if result.returncode==0 or not snapshot.get("error"):raise RuntimeError("Collector error was not surfaced")
+except Exception as error:
+    save("validation-error.json",dict(type=type(error).__name__,error=str(error)))
+finally:
+    subprocess.run([str(Path(os.environ["SystemRoot"])/"System32/shutdown.exe"),"/s","/t","0"],check=False)
