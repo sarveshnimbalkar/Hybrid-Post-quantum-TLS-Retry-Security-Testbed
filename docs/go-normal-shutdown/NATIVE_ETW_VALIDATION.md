@@ -18,3 +18,5 @@ The existing two-vCPU amd64 Windows guest was used for this recorder validation.
 A separate fresh installation was prepared to use this validated recorder at first login, with the pinned Go version command and its original 30-second timeout. Its first provisioning attempt stalled while creating the Windows setup-platform object, before image application or any Go launch. Private setup logs were preserved, and a same-configuration installer recovery was started. Fresh first-login Go capture remains pending until actual records establish completion.
 
 No production behavior, verdict, schema, prediction or golden hash changed. This is ordinary runtime diagnosis, with no fault injection or group narrowing. The original timeout remains unresolved. Research paper work is on hold and nothing was pushed.
+
+Subsequent local recovery completed the pending fresh installation and first-login capture: three ordinary Go launches passed, and the process/file trace had zero loss. See [the first-login result](FIRST_LOGIN_RESULT.md). The earlier provisioning failure and original timeout records remain unchanged.

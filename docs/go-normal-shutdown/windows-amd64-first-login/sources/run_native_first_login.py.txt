@@ -1,0 +1,61 @@
+"""Fresh first-login process/file recording with no recorder subprocess before Go."""
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from native_etw import Session
+from run_native import results_volume
+from run_cold_start_study import main as run_probes, clocks
+from run_fresh_followup import command
+
+if __name__ == "__main__":
+    out = results_volume() / "native-first-login-trace"
+    out.mkdir(exist_ok=False)
+    system32 = Path(os.environ["SystemRoot"]) / "System32"
+    session = None
+    started = False
+    probes_completed = False
+    trace_completed = False
+    report_completed = False
+    try:
+        if not ctypes.windll.shell32.IsUserAnAdmin() or os.cpu_count() != 2:
+            raise RuntimeError("Declared elevated two-vCPU first-login environment required")
+        (out / "source-hashes.json").write_text(json.dumps({name:hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+            for name in ("native_etw.py", "run_native_first_login.py", "run_cold_start_study.py", "run_fresh_followup.py")}, indent=2) + "\n")
+        (out / "environment.json").write_text(json.dumps(dict(cpu_count=os.cpu_count(),
+            admin=True, kernel_version=tuple(sys.getwindowsversion().platform_version), python=sys.version,
+            first_login_capture=True, recorder_subprocesses_before_go=0, cpu_emulation=True,
+            relevant_environment={k:os.environ.get(k) for k in ("GOMAXPROCS", "GODEBUG")}), indent=2) + "\n")
+        before = clocks()
+        session = Session(out / "startup.etl")
+        session.start()
+        started = True
+        (out / "recorder-window.json").write_text(json.dumps(dict(before=before, after=clocks(), calls=session.calls), indent=2) + "\n")
+        run_probes()
+        probes_completed = True
+    except Exception as error:
+        (out / "error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+    finally:
+        if session is not None:
+            try:
+                stats = session.stop()
+                (out / "session-statistics.json").write_text(json.dumps(stats, indent=2) + "\n")
+                trace_completed = started and (out / "startup.etl").is_file() and (out / "startup.etl").stat().st_size > 0
+                if trace_completed:
+                    command(out, "trace-report", [str(system32 / "tracerpt.exe"), str(out / "startup.etl"),
+                        "-o", str(out / "events.xml"), "-of", "XML", "-summary", str(out / "summary.txt"),
+                        "-report", str(out / "report.xml"), "-y"], 180)
+                    report_completed = True
+            except Exception as error:
+                (out / "finalization-error.txt").write_text(type(error).__name__ + ": " + str(error) + "\n")
+        (out / "completion.json").write_text(json.dumps(dict(probes_completed=probes_completed,
+            trace_completed=trace_completed, report_completed=report_completed, go_timeout_seconds=30,
+            first_login_capture=True, recorder_subprocesses_before_go=0, tls_requests=0,
+            coverage="Kernel process/thread/image and file events; no sampled CPU stacks"), indent=2) + "\n")
+        subprocess.run([str(system32 / "shutdown.exe"), "/s", "/t", "0"], check=False)
