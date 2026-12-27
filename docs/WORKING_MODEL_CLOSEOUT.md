@@ -4,6 +4,8 @@
 
 The remaining identified local runtime investigation is also complete. See the [current handoff](go-normal-shutdown/LOCAL_RUNTIME_CLOSEOUT.md) for the support-log correlation, retained limits and single offline verification command. The historical cold-start timeout has not been proven fixed.
 
+A subsequently requested [instrumented cold-boot replay](go-normal-shutdown/COLD_REPLAY_RESULT.md) completed with a 4.986-second version pass, strict normal TLS 12/12 and zero trace loss. No failing run was reproduced. Its offline verifier includes the prior verification chain; the recorder-storage preparation failure is retained separately.
+
 A separate full amd64 Windows-kernel/process cohort also passes application and strict shutdown 12/12, with zero endpoint errors, under QEMU CPU emulation on this laptop. [Architecture scope and records](go-normal-shutdown/WINDOWS_AMD64_RESULT.md). Physical amd64 hardware remains untested.
 
 | Scope | State |
