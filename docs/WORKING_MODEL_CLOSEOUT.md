@@ -2,6 +2,8 @@
 
 **Authorized normal-cleanup repair and native Windows acceptance completed locally.** Native macOS, native Windows ARM64, and Windows x64 compatibility each pass strict normal shutdown 12/12 in the recorded configurations.
 
+The remaining identified local runtime investigation is also complete. See the [current handoff](go-normal-shutdown/LOCAL_RUNTIME_CLOSEOUT.md) for the support-log correlation, retained limits and single offline verification command. The historical cold-start timeout has not been proven fixed.
+
 A separate full amd64 Windows-kernel/process cohort also passes application and strict shutdown 12/12, with zero endpoint errors, under QEMU CPU emulation on this laptop. [Architecture scope and records](go-normal-shutdown/WINDOWS_AMD64_RESULT.md). Physical amd64 hardware remains untested.
 
 | Scope | State |

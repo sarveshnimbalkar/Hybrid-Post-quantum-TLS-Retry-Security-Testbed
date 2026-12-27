@@ -1,0 +1,108 @@
+"""Read retained diagnostic metadata; never execute Go or make TLS requests."""
+import ctypes
+import datetime
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(sys.executable).parent.parent))
+from run_native import results_volume
+
+OUT = results_volume() / "retained-startup-inventory"
+OUT.mkdir(exist_ok=False)
+REPORT = dict(read_only=True, go_launches=0, tls_requests=0,
+    utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    admin=bool(ctypes.windll.shell32.IsUserAnAdmin()),
+    source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    errors=[], scans={})
+
+
+def metadata(path):
+    info = path.stat()
+    return dict(name=path.name, bytes=info.st_size,
+        mtime_utc=datetime.datetime.fromtimestamp(info.st_mtime, datetime.timezone.utc).isoformat())
+
+
+def directory(path):
+    try:
+        return sorted(path.iterdir(), key=lambda p:p.name.casefold())
+    except FileNotFoundError:
+        return []
+    except OSError as error:
+        REPORT["errors"].append(dict(path=str(path), type=type(error).__name__, error=str(error)))
+        return []
+
+
+def dump_scan(name, path):
+    files = directory(path)
+    dumps = [f for f in files if f.suffix.casefold() == ".dmp"]
+    REPORT["scans"][name] = dict(path=str(path), exists=path.is_dir(), files=len(files),
+        dump_count=len(dumps), go_dumps=[metadata(f) for f in dumps if "go-amd64" in f.name.casefold()])
+
+
+def wer_scan(name, path):
+    folders = [p for p in directory(path) if p.is_dir()]
+    matched = []
+    reports = 0
+    for folder in folders:
+        file = folder / "Report.wer"
+        if not file.is_file():
+            continue
+        reports += 1
+        try:
+            raw = file.read_bytes()
+            text = raw.decode("utf-16" if raw.startswith((b"\xff\xfe",b"\xfe\xff")) else "utf-8-sig",errors="replace")
+            if "go-amd64" in text.casefold():
+                selected = [line[:1000] for line in text.splitlines() if line.startswith(("AppName=","AppPath=","EventType=","EventTime=","Sig[","FriendlyEventName="))]
+                matched.append(dict(report=metadata(file), sha256=hashlib.sha256(raw).hexdigest(), fields=selected))
+        except OSError as error:
+            REPORT["errors"].append(dict(path=str(file),type=type(error).__name__,error=str(error)))
+    REPORT["scans"][name] = dict(path=str(path),exists=path.is_dir(),folders=len(folders),
+        reports_read=reports,go_reports=matched)
+
+
+def defender_scan(path):
+    files = [p for p in directory(path) if p.name.casefold().startswith("mplog-") and p.suffix.casefold()==".log"]
+    records = []
+    for file in files:
+        record = metadata(file)
+        hits = []
+        try:
+            with file.open("rb") as raw:
+                first = raw.read(4); raw.seek(0)
+                encoding = "utf-16" if first.startswith((b"\xff\xfe",b"\xfe\xff")) else "utf-8-sig"
+                with io.TextIOWrapper(raw, encoding=encoding, errors="replace") as text:
+                    lines = 0
+                    for lines, line in enumerate(text, 1):
+                        if "go-amd64" in line.casefold():
+                            hits.append(dict(line=lines,text=line.strip()[:1000],line_sha256=hashlib.sha256(line.encode("utf-8")).hexdigest()))
+                record.update(lines=lines,go_matches=hits)
+        except OSError as error:
+            record.update(error=type(error).__name__ + ": " + str(error))
+            REPORT["errors"].append(dict(path=str(file),type=type(error).__name__,error=str(error)))
+        records.append(record)
+    REPORT["scans"]["defender_support"] = dict(path=str(path),exists=path.is_dir(),files=len(files),records=records)
+
+
+try:
+    if not REPORT["admin"]:
+        raise PermissionError("Dedicated diagnostic requires standard UAC consent for retained system logs")
+    dump_scan("user_crash_dumps",Path(os.environ["LOCALAPPDATA"]) / "CrashDumps")
+    dump_scan("system_minidumps",Path(os.environ["SystemRoot"]) / "Minidump")
+    base = Path(os.environ["ProgramData"])
+    wer_scan("wer_archive",base / "Microsoft/Windows/WER/ReportArchive")
+    wer_scan("wer_queue",base / "Microsoft/Windows/WER/ReportQueue")
+    prefetch = Path(os.environ["SystemRoot"]) / "Prefetch"
+    REPORT["scans"]["prefetch"] = dict(path=str(prefetch),go_files=[metadata(p) for p in directory(prefetch) if p.name.casefold().startswith("go-amd64.exe-")])
+    defender_scan(base / "Microsoft/Windows Defender/Support")
+    REPORT["completed"] = True
+except (OSError,ValueError) as error:
+    REPORT["completed"] = False
+    REPORT["errors"].append(dict(type=type(error).__name__,error=str(error)))
+finally:
+    (OUT / "inventory.json").write_text(json.dumps(REPORT,indent=2)+"\n")
+    subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"),"/s","/t","0"],check=False)

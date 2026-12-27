@@ -18,6 +18,7 @@ compatibility, and a full amd64 Windows kernel with CPU emulation on this laptop
 | Full amd64 Windows normal Go verification | Completed locally: separate one-vCPU and two-vCPU cohorts each passed application and strict shutdown 12/12 with zero endpoint errors under QEMU CPU emulation. Earlier zero-request startup failure retained. Physical amd64 hardware remains untested. [Original cohort](go-normal-shutdown/WINDOWS_AMD64_RESULT.md), [two-vCPU cohort and verifier](go-normal-shutdown/PHASE_STARTUP_RESULT.md) |
 | Windows amd64 installer recovery / first-login trace | Completed locally: fresh installed-Windows first-login launches passed 3/3 (8.066s, 0.498s, 0.441s), unchanged 30-second timeout, zero trace loss, pinned payload unchanged. Historical timeout not reproduced; its cause remains unknown. No additional production change justified. [Result and offline verifier](go-normal-shutdown/FIRST_LOGIN_RESULT.md) |
 | Additional cold-start investigation | Completed bounded local study: explicit process-creation/output-wait timings passed 3/3 after reboot; original event logs queried read-only. No Go-specific event or reproduced failure established a cause. No further production repair justified. [Findings and limits](go-normal-shutdown/PHASE_STARTUP_RESULT.md) |
+| Final retained-evidence inventory | Completed without access errors: no Go crash dump/WER report in checked locations; Defender support-log scan correlation captured and verified. Historical cause remains unknown. [Current local handoff and single verifier](go-normal-shutdown/LOCAL_RUNTIME_CLOSEOUT.md) |
 | Held behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code under the exact-behavior requirement. They are not completed fixes. [Limits](legacy-cleanup-2026-12-19/README.md) |
 | Original Windows installation | Unavailable; its historical environment/failure cause cannot be reconstructed from current runner passes. |
 
@@ -25,6 +26,11 @@ The engineering records support the tested configurations, not universal support
 for every OS/runtime combination. The earlier pinned 405-test checkpoint is
 historical; the isolated platform additions did not rerun experimental studies.
 No failed shutdown has been converted into PASS or hidden by a later clean run.
+
+The identified local verification and evidence-review tasks are complete. The
+[current handoff](go-normal-shutdown/LOCAL_RUNTIME_CLOSEOUT.md) separates that
+completed work from historical uncertainty and hardware/access limits; earlier
+checkpoint files remain records of their own stage.
 
 The authorized normal-cleanup repair and its local native Windows validation
 are complete for the recorded configurations. The earlier x64 compatibility run

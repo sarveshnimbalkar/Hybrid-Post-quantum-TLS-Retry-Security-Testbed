@@ -1,0 +1,38 @@
+"""Snapshot one known relevant Defender log; read-only, zero Go/TLS workload."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0,str(Path(sys.executable).parent.parent))
+from run_native import results_volume
+
+out = results_volume() / "retained-support-context"
+out.mkdir(exist_ok=False)
+report = dict(read_only=True,go_launches=0,tls_requests=0,
+    admin=bool(ctypes.windll.shell32.IsUserAnAdmin()),
+    utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+try:
+    if not report["admin"]:
+        raise PermissionError("Standard UAC consent required")
+    path = Path(os.environ["ProgramData"]) / "Microsoft/Windows Defender/Support/MPLog-20261223-174259.log"
+    raw = path.read_bytes()
+    report.update(log_name=path.name,log_bytes=len(raw),log_sha256=hashlib.sha256(raw).hexdigest())
+    (out / "support-log.bin").write_bytes(raw)
+    encoding = "utf-16" if raw.startswith((b"\xff\xfe",b"\xfe\xff")) else ("utf-16-le" if b"\x00" in raw[:100] else "utf-8-sig")
+    text = raw.decode(encoding,errors="strict")
+    lines = text.splitlines()
+    hits = [i for i,line in enumerate(lines) if "go-amd64" in line.casefold()]
+    indices = sorted({j for i in hits for j in range(max(0,i-12),min(len(lines),i+13))})
+    report.update(encoding=encoding,line_count=len(lines),go_match_lines=[i+1 for i in hits],
+        contexts=[dict(line=i+1,text=lines[i]) for i in indices],completed=True)
+except (OSError,UnicodeError,ValueError) as error:
+    report.update(completed=False,error=type(error).__name__+": "+str(error))
+finally:
+    (out / "context.json").write_text(json.dumps(report,indent=2)+"\n")
+    subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"),"/s","/t","0"],check=False)
