@@ -1,0 +1,45 @@
+"""Read retained event logs around the original startup failure; no Go or TLS."""
+import ctypes
+import datetime
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(sys.executable).parent.parent))
+from run_native import results_volume
+
+out = results_volume() / "historical-event-query-wide"
+out.mkdir(exist_ok=False)
+system = Path(os.environ["SystemRoot"]) / "System32"
+query = "*[System[TimeCreated[@SystemTime>='2026-12-23T00:00:00.000Z' and @SystemTime<='2026-12-25T12:00:00.000Z']]]"
+channels = {
+    "application": "Application",
+    "system": "System",
+    "defender": "Microsoft-Windows-Windows Defender/Operational",
+    "code-integrity": "Microsoft-Windows-CodeIntegrity/Operational",
+    "wer": "Microsoft-Windows-WER-Diag/Operational",
+}
+rows = {}
+try:
+    for name, channel in channels.items():
+        argv = [str(system / "wevtutil.exe"), "qe", channel, "/q:" + query, "/f:xml", "/rd:false", "/c:2000"]
+        try:
+            result = subprocess.run(argv, capture_output=True, timeout=90)
+            (out / (name + ".xml")).write_bytes(result.stdout)
+            (out / (name + ".stderr.bin")).write_bytes(result.stderr)
+            rows[name] = dict(channel=channel,exit_status=result.returncode,timed_out=False,bytes=len(result.stdout))
+        except subprocess.TimeoutExpired as error:
+            (out / (name + ".partial.bin")).write_bytes(error.stdout or b"")
+            rows[name] = dict(channel=channel,timed_out=True,exit_status=None)
+        for order in ("false", "true"):
+            bound = subprocess.run([str(system / "wevtutil.exe"), "qe", channel, "/f:xml", "/c:1", "/rd:" + order], capture_output=True, timeout=90)
+            (out / (name + "-bound-" + order + ".xml")).write_bytes(bound.stdout)
+            rows[name]["bound_" + order + "_status"] = bound.returncode
+        (out / "status.json").write_text(json.dumps(rows,indent=2)+"\n")
+    (out / "inventory.json").write_text(json.dumps(dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        admin=bool(ctypes.windll.shell32.IsUserAnAdmin()),go_launches=0,tls_requests=0,
+        query=query,maximum_per_channel=2000,read_only=True),indent=2)+"\n")
+finally:
+    subprocess.run([str(system / "shutdown.exe"),"/s","/t","0"],check=False)

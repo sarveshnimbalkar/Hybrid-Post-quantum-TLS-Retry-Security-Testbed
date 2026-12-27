@@ -1,0 +1,103 @@
+"""Reboot-startup phase timings followed by unchanged ordinary TLS observations."""
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "source"))
+from run_native import digest_files, results_volume
+from run_cold_start_study import clocks
+
+
+def save(path, value):
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def version_probe(out, index):
+    before = clocks()
+    with subprocess.Popen([str(HERE / "bin/go-amd64.exe"), "--version"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child:
+        created = clocks()
+        row = dict(index=index, pid=child.pid, before=before, created=created,
+                   timeout_seconds=30, timed_out=False, poll_at_timeout=None)
+        try:
+            stdout, stderr = child.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            row["timed_out"] = True
+            row["poll_at_timeout"] = child.poll()
+            child.kill()
+            stdout, stderr = child.communicate()
+        row.update(after=clocks(), exit_status=child.returncode)
+    row["creation_seconds"] = created["monotonic"] - before["monotonic"]
+    row["communicate_seconds"] = row["after"]["monotonic"] - created["monotonic"]
+    row["total_seconds"] = row["after"]["monotonic"] - before["monotonic"]
+    (out / (str(index) + ".stdout.bin")).write_bytes(stdout)
+    (out / (str(index) + ".stderr.bin")).write_bytes(stderr)
+    save(out / (str(index) + ".json"), row)
+    return row
+
+
+def startup_path():
+    return Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\PQC-phase-study.cmd"
+
+
+def prepare():
+    target = startup_path()
+    if target.exists():
+        raise RuntimeError("Startup diagnostic already prepared")
+    target.write_text('@echo off\nfor %%D in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do if exist "%%D:\\phase-run.cmd" (call "%%D:\\phase-run.cmd" & exit /b)\n')
+    save(results_volume() / "phase-study-prepared.json", dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),go_launches=0,tls_requests=0))
+
+
+def run():
+    startup_path().unlink(missing_ok=True)
+    if platform.machine() != "AMD64" or os.cpu_count() != 2:
+        raise RuntimeError("Declared full amd64 two-vCPU environment required")
+    out = results_volume() / "phase-aware-study"
+    out.mkdir(exist_ok=False)
+    baseline = digest_files()
+    save(out / "inventory.json", dict(cpu_count=os.cpu_count(),machine=platform.machine(),
+         cpu_emulation=True,first_ever_launch=False,first_launch_after_reboot=True,
+         harness="Popen return / communicate separation; not the original subprocess.run controller",
+         environment={k:os.environ.get(k) for k in ("GODEBUG","GOMAXPROCS")},
+         source_and_binary_sha256=baseline,clocks=clocks(),declared_version_probes=3,declared_tls_requests=12,
+         added_file_sha256={n:hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in
+              ("run_phase_study.py","fixture-current/cert.pem","fixture-current/key.pem")}))
+    versions = [version_probe(out, index) for index in range(1,4)]
+    save(out / "versions.json", dict(probes=versions,tls_requests=0))
+    if any(row["timed_out"] or row["exit_status"] != 0 for row in versions):
+        raise RuntimeError("Startup prerequisite failed; no TLS acceptance claimed")
+    from tools.platform_checks import go_shutdown
+    rows = []
+    for index in range(12):
+        try:
+            row = go_shutdown.observe(HERE / "bin/go-amd64.exe", HERE / "fixture-current",
+                    dict(os.environ), out / ("request-%02d" % (index+1)), index)
+        except Exception as error:
+            row = dict(application_complete=False,strict_pass=False,shutdown_errors=[],
+                    errors=[type(error).__name__ + ": " + str(error)])
+        rows.append(row)
+        save(out / "cases.json", rows)
+    result = go_shutdown.summarize(rows, baseline == digest_files())
+    save(out / "result.json", result)
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:] == ["prepare"]:
+            prepare()
+        elif not sys.argv[1:]:
+            run()
+        else:
+            raise RuntimeError("Only optional prepare mode is supported")
+    except Exception as error:
+        save(results_volume() / "phase-study-error.json", dict(type=type(error).__name__,error=str(error)))
+    finally:
+        subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/shutdown.exe"),"/s","/t","0"],check=False)

@@ -13,6 +13,7 @@ A separate full amd64 Windows-kernel/process cohort also passes application and 
 | Windows / Intel macOS builds | Windows amd64/arm64 and macOS amd64 compile; native Windows ARM64 and Windows x64 compatibility each pass 12/12 strict shutdowns |
 | Full amd64 Windows kernel/processes | Normal Go cohort passed 12/12 strict shutdowns on the settled one-vCPU emulated guest; initial 30-second version-startup failure retained with zero TLS requests |
 | Fresh amd64 installer recovery and first login | Completed locally: three version launches passed the original 30-second timeout; native process/file trace complete with zero loss. [Capture](go-normal-shutdown/FIRST_LOGIN_RESULT.md) |
+| Additional two-vCPU startup / normal TLS diagnosis | Reboot phase timings passed 3/3; unchanged strict normal TLS assessment passed 12/12 with zero endpoint errors. Original retained logs queried read-only. [Findings](go-normal-shutdown/PHASE_STARTUP_RESULT.md) |
 | Historical Windows failures | All retained unchanged; exit-only workflow remains HTTP 12/12 and strict 8/12 |
 | Verdicts, schemas, predictions and golden data | No changes; original 157 input hashes remain identical |
 | Held unrelated behavior-changing proposals | T01, D03/D04 and R03/R04 remain outside active code |
