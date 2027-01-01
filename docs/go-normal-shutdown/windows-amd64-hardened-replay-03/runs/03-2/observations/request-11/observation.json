@@ -1,0 +1,126 @@
+{
+  "case": 11,
+  "sample": 1,
+  "argv": [
+    "F:\\pqc-native\\bin\\go-amd64.exe",
+    "--port",
+    "49693",
+    "--ca",
+    "F:\\pqc-native\\fixture-current\\cert.pem",
+    "--operation",
+    "395d00b8943fb6dcaeb6b3c84fb04eb4",
+    "--groups",
+    "H,C",
+    "--profile",
+    "default"
+  ],
+  "captures": [
+    {
+      "request_line": "POST /operations/395d00b8943fb6dcaeb6b3c84fb04eb4 HTTP/1.1\r\n",
+      "body_b64": "eyJvcGVyYXRpb25faWQiOiAiMzk1ZDAwYjg5NDNmYjZkY2FlYjZiM2M4NGZiMDRlYjQiLCAiYW1vdW50IjogMSwgIm1lc3NhZ2UiOiAiY2Fmw6lcclxubm9ybWFsIHJlcXVlc3QifQ==",
+      "body_sha256": "b443d7c050b1c8560adf77c744fdc28ec02b099f3b9e893b2b8f9a7d6cff57e6",
+      "session": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    }
+  ],
+  "events": [
+    {
+      "stage": "client.process_start",
+      "monotonic_ns": 282653797060,
+      "utc_ns": 1798811372175417600
+    },
+    {
+      "stage": "tcp.accept",
+      "monotonic_ns": 282863406103,
+      "utc_ns": 1798811372385027400,
+      "peer": [
+        "127.0.0.1",
+        49694
+      ],
+      "local": [
+        "127.0.0.1",
+        49693
+      ]
+    },
+    {
+      "stage": "ssl.wrap_socket.call",
+      "monotonic_ns": 282864133011,
+      "utc_ns": 1798811372385748500
+    },
+    {
+      "stage": "ssl.do_handshake.call",
+      "monotonic_ns": 282864995132,
+      "utc_ns": 1798811372386610600
+    },
+    {
+      "stage": "ssl.do_handshake.return",
+      "monotonic_ns": 282891571135,
+      "utc_ns": 1798811372413192500,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.wrap_socket.return",
+      "monotonic_ns": 282891720037,
+      "utc_ns": 1798811372413334700,
+      "returned_none": false
+    },
+    {
+      "stage": "ssl.sendall.call",
+      "monotonic_ns": 282895788151,
+      "utc_ns": 1798811372417405600,
+      "bytes": 155
+    },
+    {
+      "stage": "ssl.sendall.return",
+      "monotonic_ns": 282897416012,
+      "utc_ns": 1798811372419033400,
+      "returned_none": true
+    },
+    {
+      "stage": "ssl.unwrap.call",
+      "monotonic_ns": 282897697053,
+      "utc_ns": 1798811372419311700
+    },
+    {
+      "stage": "ssl.unwrap.c_call.shutdown",
+      "monotonic_ns": 282897783098,
+      "utc_ns": 1798811372419397400
+    },
+    {
+      "stage": "ssl.unwrap.c_return.shutdown",
+      "monotonic_ns": 282899079910,
+      "utc_ns": 1798811372420697600
+    },
+    {
+      "stage": "ssl.unwrap.return",
+      "monotonic_ns": 282899448952,
+      "utc_ns": 1798811372421063700,
+      "returned_none": false
+    },
+    {
+      "stage": "endpoint.handler_return",
+      "monotonic_ns": 282900282019,
+      "utc_ns": 1798811372421896700,
+      "error": null
+    },
+    {
+      "stage": "client.process_return",
+      "monotonic_ns": 282927137946,
+      "utc_ns": 1798811372448760700,
+      "returncode": 0
+    }
+  ],
+  "assessment": {
+    "application_complete": true,
+    "strict_pass": true,
+    "connection_count": 1,
+    "shutdown_errors": [],
+    "errors": []
+  },
+  "request_sha256": "b443d7c050b1c8560adf77c744fdc28ec02b099f3b9e893b2b8f9a7d6cff57e6",
+  "client_attempt_finished_at": [
+    "2027-01-01T13:49:32.4209961Z"
+  ]
+}

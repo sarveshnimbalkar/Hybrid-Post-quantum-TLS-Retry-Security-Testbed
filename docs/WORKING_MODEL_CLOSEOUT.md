@@ -8,6 +8,8 @@ A subsequently requested [instrumented cold-boot replay](go-normal-shutdown/COLD
 
 A further [fresh-install first-login retry](go-normal-shutdown/FRESH_REPLAY_02_RESULT.md) completed with a 6.365-second first version pass, strict normal TLS 12/12 and zero trace loss. The historical timeout remains unexplained; the failure-only dump helper was not exercised.
 
+The requested [hardened three-boot retry](go-normal-shutdown/HARDENED_REPLAY_03_RESULT.md) also completed without reproducing the timeout: three version passes, strict normal TLS 36/36 overall, and zero trace loss. Every run is retained separately; no failing-run dump was produced.
+
 A separate full amd64 Windows-kernel/process cohort also passes application and strict shutdown 12/12, with zero endpoint errors, under QEMU CPU emulation on this laptop. [Architecture scope and records](go-normal-shutdown/WINDOWS_AMD64_RESULT.md). Physical amd64 hardware remains untested.
 
 | Scope | State |
